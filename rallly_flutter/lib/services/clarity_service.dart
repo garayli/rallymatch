@@ -74,9 +74,11 @@ class ClarityService {
   /// Fed every auth event by the router's listener. Consent belongs to a
   /// person, not the device, so any sign-out — tapped, account deleted, token
   /// revoked elsewhere, failed refresh — forgets it and the next user is
-  /// asked. A cold start with no usable saved session counts too: a failed
-  /// restore emits `signedOut` before the router subscribes, and the stream
-  /// only replays the latest event (`initialSession` with no session).
+  /// asked. A cold start with no usable saved session counts too: a corrupt
+  /// saved session signs out during `Supabase.initialize`, before the router
+  /// subscribes, and the stream only replays the latest event
+  /// (`initialSession` with no session). An expired one that can't be
+  /// refreshed emits `signedOut` later.
   void onAuthStateChange(AuthState state) {
     final signedOut = state.event == AuthChangeEvent.signedOut ||
         (state.event == AuthChangeEvent.initialSession &&
