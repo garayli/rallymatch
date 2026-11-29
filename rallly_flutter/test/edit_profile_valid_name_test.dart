@@ -16,8 +16,8 @@ void main() {
       (tester) async {
     const player = Player(
       id: 'me',
-      name: 'Leyla Garaylı',
-      initials: 'LG',
+      name: 'Özge Çelik',
+      initials: 'ÖÇ',
       ntrpRating: 3.0,
       location: 'Merkez, Adıyaman',
     );
@@ -46,11 +46,11 @@ void main() {
     expect(find.text(l.signupNameNeedsSurname), findsNothing);
     expect(saveEnabled(), isTrue);
 
-    await tester.enterText(name, 'Leyla Garaylı Öz');
+    await tester.enterText(name, 'Özge Çelik Işıl');
     await tester.pump();
     expect(saveEnabled(), isTrue);
 
-    await tester.enterText(name, 'Leyla');
+    await tester.enterText(name, 'Özge');
     await tester.pump();
     expect(find.text(l.signupNameNeedsSurname), findsOneWidget);
     expect(saveEnabled(), isFalse);
@@ -61,7 +61,7 @@ void main() {
     expect(find.text(l.signupNameNeedsSurname), findsNothing);
     expect(saveEnabled(), isFalse);
 
-    await tester.enterText(name, '  Leyla   Garaylı ');
+    await tester.enterText(name, '  Özge   Çelik ');
     await tester.pump();
     expect(saveEnabled(), isTrue);
   });

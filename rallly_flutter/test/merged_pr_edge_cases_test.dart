@@ -43,30 +43,37 @@ void main() {
       });
     }
 
-    test('all mapped messages are distinct and localized', () {
+    test('all mapped messages are distinct within and differ across tr/en', () {
       final tr = AppLocalizationsTr(), en = AppLocalizationsEn();
-      final trSet = {
+      final trMsgs = [
         tr.authErrorRateLimit, tr.authErrorNoAccount, tr.authErrorInvalidEmail,
         tr.authErrorCodeInvalidOrExpired, tr.authErrorGeneric,
-      };
-      expect(trSet.length, 5);
-      expect(tr.authErrorGeneric, isNot(en.authErrorGeneric));
+      ];
+      final enMsgs = [
+        en.authErrorRateLimit, en.authErrorNoAccount, en.authErrorInvalidEmail,
+        en.authErrorCodeInvalidOrExpired, en.authErrorGeneric,
+      ];
+      expect(trMsgs.toSet().length, trMsgs.length);
+      expect(enMsgs.toSet().length, enMsgs.length);
+      for (var i = 0; i < trMsgs.length; i++) {
+        expect(trMsgs[i], isNot(enMsgs[i]), reason: 'key #$i is not localized');
+      }
     });
   });
 
   group('hasFullName extra cases', () {
     const cases = <String, bool>{
-      'Ömer Çağrı': true,
-      'İsmail Işık': true,
-      'Leyla\tGaraylı': true,
-      'Leyla\nGaraylı': true,
+      'Özge Çelik': true,
+      'İpek Işıl': true,
+      'Ada\tYılmaz': true,
+      'Ada\nYılmaz': true,
       'A Yılmaz': true,
-      'L G': true,
+      'A Y': true,
       '\t\n': false,
-      'Leyla\t': false,
-      "Leyla '": false,
-      'Leyla ’’': false,
-      'Leyla-Garaylı': false, // hyphenated is one word
+      'Ada\t': false,
+      "Ada '": false,
+      'Ada ’’': false,
+      'Ada-Yılmaz': false, // hyphenated is one word
     };
     cases.forEach((input, expected) {
       test('${input.replaceAll('\t', r'\t').replaceAll('\n', r'\n')} -> $expected',
@@ -75,10 +82,11 @@ void main() {
   });
 
   group('displayTrLocation extra cases', () {
-    test('uppercase / dotless / extra spaces still map Merkez', () {
+    test('uppercase / lowercase dotless-ı / extra spaces still map Merkez', () {
       expect(displayTrLocation('MERKEZ, ADIYAMAN'), 'Adıyaman');
       expect(displayTrLocation('  Merkez ,   Adıyaman  '), 'Adıyaman');
       expect(displayTrLocation('Merkez,Adıyaman'), 'Adıyaman');
+      expect(displayTrLocation('merkez, adıyaman'), 'Adıyaman');
     });
 
     test('non-Merkez canonicalisation is not applied (display unchanged)', () {
@@ -107,8 +115,17 @@ void main() {
           createdAt: '2026-01-01T00:00:00Z'),
     );
 
+    // Only these (event / session) pairs reset consent; userDeleted
+    // intentionally does not (signOut emits signedOut, which resets).
+    const resetting = {
+      'signedOut/no session',
+      'signedOut/session',
+      'initialSession/no session',
+    };
+
     late List<String> calls;
     setUp(() {
+      clarityService.consent.value = null;
       calls = [];
       clarityService
         ..sdkInitialize = ((_, __) => true)
@@ -125,8 +142,7 @@ void main() {
 
     for (final event in AuthChangeEvent.values) {
       for (final s in [null, 'session']) {
-        final resets = event == AuthChangeEvent.signedOut ||
-            (event == AuthChangeEvent.initialSession && s == null);
+        final resets = resetting.contains('${event.name}/${s ?? 'no session'}');
         test('${event.name} with ${s ?? 'no session'} -> '
             '${resets ? 'reset' : 'kept'}', () async {
           SharedPreferences.setMockInitialValues({'clarity_consent': true});
