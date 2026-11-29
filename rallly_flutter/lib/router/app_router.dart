@@ -13,6 +13,7 @@ import '../screens/messages_screen.dart';
 import '../screens/lobby_link_screen.dart';
 import '../models/models.dart';
 import '../services/analytics_service.dart';
+import '../services/clarity_service.dart';
 import '../services/data_service.dart';
 import '../theme/app_theme.dart';
 
@@ -22,6 +23,7 @@ class _GoRouterRefreshStream extends ChangeNotifier {
   _GoRouterRefreshStream() {
     _sub = supabase.auth.onAuthStateChange.listen((state) {
       unawaited(analyticsService.setUserId(state.session?.user.id));
+      clarityService.onAuthStateChange(state);
       notifyListeners();
     });
   }

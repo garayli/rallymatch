@@ -15,25 +15,29 @@ Future<void> askClarityConsentIfNeeded(BuildContext context) async {
   }
   _asking = true;
   final l = context.l10n;
-  final allowed = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (ctx) => AlertDialog(
-      title: Text(l.clarityConsentTitle),
-      content: Text(l.clarityConsentBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l.clarityConsentDecline),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l.clarityConsentAllow),
-        ),
-      ],
-    ),
-  );
-  _asking = false;
+  final bool? allowed;
+  try {
+    allowed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.clarityConsentTitle),
+        content: Text(l.clarityConsentBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.clarityConsentDecline),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.clarityConsentAllow),
+          ),
+        ],
+      ),
+    );
+  } finally {
+    _asking = false;
+  }
   if (allowed == null || !context.mounted) return;
   await clarityService.setConsent(allowed, context);
 }

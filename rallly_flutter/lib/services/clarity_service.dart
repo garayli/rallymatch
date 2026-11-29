@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthChangeEvent, AuthState;
 import '../config/clarity_config.dart';
 import 'clarity_sdk.dart';
 
@@ -30,6 +33,16 @@ class ClarityService {
 
   bool _started = false;
 
+  // SDK calls, swappable so tests can see what was sent.
+  @visibleForTesting
+  bool Function(BuildContext, String) sdkInitialize = clarityInitialize;
+  @visibleForTesting
+  bool Function(bool) sdkConsent = clarityConsent;
+  @visibleForTesting
+  bool Function() sdkPause = clarityPause;
+  @visibleForTesting
+  bool Function() sdkResume = clarityResume;
+
   /// Reads the saved answer. Called once before `runApp`.
   Future<void> load() async {
     try {
@@ -51,11 +64,37 @@ class ClarityService {
     } catch (e) {
       debugPrint('CLARITY ERROR (save): $e');
     }
-    if (!context.mounted) return;
-    if (allowed) {
+    if (!allowed) {
+      _stop(); // withdrawing must work even if the screen has gone
+    } else if (context.mounted) {
       start(context);
-    } else {
-      _stop();
+    }
+  }
+
+  /// Fed every auth event by the router's listener. Consent belongs to a
+  /// person, not the device, so any sign-out — tapped, account deleted, token
+  /// revoked elsewhere, failed refresh — forgets it and the next user is
+  /// asked. A cold start with no usable saved session counts too: a corrupt
+  /// saved session signs out during `Supabase.initialize`, before the router
+  /// subscribes, and the stream only replays the latest event
+  /// (`initialSession` with no session). An expired one that can't be
+  /// refreshed emits `signedOut` later.
+  void onAuthStateChange(AuthState state) {
+    final signedOut = state.event == AuthChangeEvent.signedOut ||
+        (state.event == AuthChangeEvent.initialSession &&
+            state.session == null);
+    if (signedOut) unawaited(reset());
+  }
+
+  /// Stops recording (synchronously, before any await) and forgets the answer.
+  Future<void> reset() async {
+    _stop();
+    consent.value = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_prefsKey);
+    } catch (e) {
+      debugPrint('CLARITY ERROR (reset): $e');
     }
   }
 
@@ -64,11 +103,11 @@ class ClarityService {
     if (!available || consent.value != true) return;
     try {
       if (!_started) {
-        _started = clarityInitialize(context, clarityProjectId);
+        _started = sdkInitialize(context, clarityProjectId);
       } else {
-        clarityResume();
+        sdkResume();
       }
-      clarityConsent(true);
+      sdkConsent(true);
     } catch (e) {
       debugPrint('CLARITY ERROR (start): $e');
     }
@@ -77,8 +116,8 @@ class ClarityService {
   void _stop() {
     if (!_started) return;
     try {
-      clarityConsent(false);
-      clarityPause();
+      sdkConsent(false);
+      sdkPause();
     } catch (e) {
       debugPrint('CLARITY ERROR (stop): $e');
     }
