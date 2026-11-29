@@ -316,9 +316,9 @@ We want to see where players get stuck, beyond the GA4 funnel numbers. Clarity r
 
 ### Decision
 - Mobile only: `ClarityService.available` is false on web and while `clarityProjectId` (`lib/config/clarity_config.dart`) is empty.
-- Opt-in, default off. A one-time dialog (`askClarityConsentIfNeeded`) appears in `MainShell` after the Match-tab tour; the answer is stored in prefs key `clarity_consent`. `Clarity.initialize` runs only after a yes. Profile → Privacy & Security has the switch to withdraw (`consent(false,false)` + `pause()`).
+- Opt-in, default off. A one-time dialog (`askClarityConsentIfNeeded`) appears in `MainShell` after the Match-tab tour; the answer is stored in prefs key `clarity_consent`. `Clarity.initialize` runs only after a yes. Profile → Privacy & Security has the switch to withdraw (`consent(false,false)` + `pause()`). Withdrawing stops recording even if the screen is gone by then. Consent belongs to the person, not the device: sign-out and account deletion call `clarityService.reset()` (pause, remove the pref, consent back to `null`), so the next user who logs in is asked again (updated 2026-11-29).
 - No custom user id or tags, so recordings are not linked to the Supabase account (unlike the GA4 user id).
-- `ClarityMask` wraps the auth, signup, edit-profile, messages (inbox + chat) screens and the guest name/phone fields in `log_result_screen.dart`. New screens with free text or personal data must be masked the same way. In the Clarity dashboard also set masking to Strict.
+- Masking is app-wide (2026-11-29): one `ClarityMask` in `MaterialApp.router`'s `builder:` (`main.dart`) covers every route plus all bottom sheets and dialogs, which render in the Navigator's overlay inside that child. This replaced the earlier per-screen masks (auth, signup, edit-profile, messages, guest fields), which left most screens and every sheet/dialog unmasked. No `ClarityUnmask` anywhere; add one only deliberately. In the Clarity dashboard also set masking to Strict.
 
 ### Consequences
 - Web has no session recording; GA4 remains the only web analytics.

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show SignOutScope;
 import '../l10n/data_error_message.dart';
 import '../l10n/l10n.dart';
 import '../main.dart' show supabase;
+import '../services/clarity_service.dart';
 import '../services/data_service.dart';
 import '../theme/app_theme.dart';
 
@@ -55,6 +56,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       });
       return;
     }
+    await clarityService.reset();
     // The server already removed the user, so the token is dead: the remote
     // logout may be refused, but the local session must go either way.
     try {

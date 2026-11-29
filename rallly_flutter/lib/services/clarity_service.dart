@@ -51,11 +51,23 @@ class ClarityService {
     } catch (e) {
       debugPrint('CLARITY ERROR (save): $e');
     }
-    if (!context.mounted) return;
-    if (allowed) {
+    if (!allowed) {
+      _stop(); // withdrawing must work even if the screen has gone
+    } else if (context.mounted) {
       start(context);
-    } else {
-      _stop();
+    }
+  }
+
+  /// Forgets the answer on sign-out / account deletion: consent belongs to a
+  /// person, not the device, so recording stops and the next user is asked.
+  Future<void> reset() async {
+    _stop();
+    consent.value = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_prefsKey);
+    } catch (e) {
+      debugPrint('CLARITY ERROR (reset): $e');
     }
   }
 

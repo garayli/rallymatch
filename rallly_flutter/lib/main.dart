@@ -11,6 +11,7 @@ import 'firebase_options.dart';
 import 'l10n/l10n.dart';
 import 'theme/app_theme.dart';
 import 'router/app_router.dart';
+import 'services/clarity_sdk.dart' show ClarityMask;
 import 'services/clarity_service.dart';
 
 Future<void> main() async {
@@ -175,6 +176,11 @@ class RallyApp extends StatelessWidget {
       darkTheme: RallyTheme.dark,
       themeMode: themeMode,
       routerConfig: appRouter,
+      // Mask every route, sheet and dialog from Clarity recordings (they all
+      // render in the Navigator's overlay, inside this child). Pass-through
+      // on web.
+      builder: (context, child) =>
+          ClarityMask(child: child ?? const SizedBox.shrink()),
     );
   }
 }
