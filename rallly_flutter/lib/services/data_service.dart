@@ -358,8 +358,12 @@ class MockDataService implements DataService {
       return;
     }
     final rows = await supabase.from('profiles').select().neq('id', uid);
+    // Skip accounts that never finished the signup wizard (the auth trigger's
+    // 'New Player' placeholder rows) so they don't show up as nameless cards.
     _cachedPlayers = (rows as List)
-        .map((r) => _playerFromRow(Map<String, dynamic>.from(r as Map), myNtrp))
+        .map((r) => Map<String, dynamic>.from(r as Map))
+        .where(isProfileComplete)
+        .map((r) => _playerFromRow(r, myNtrp))
         .toList();
   }
 
