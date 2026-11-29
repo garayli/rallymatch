@@ -57,7 +57,7 @@ Firebase client keys aren't real secrets, but they must be restricted so a key c
 
 | Key | State |
 |-----|-------|
-| Android | active — restricted to package `com.kortagel.app` + the debug and upload SHA-1s. Since 2026-11-08 this is the key auto-created by Firebase for the new app (name ends `…aGgE`, Firebase-only API allowlist); the old key (`…RjlA`, package `com.rallymatch.app`) is obsolete and can be deleted once the Play build is verified |
+| Android | active — restricted to package `com.kortagel.app` + the debug, upload and Play app-signing SHA-1s. Since 2026-11-08 this is the key auto-created by Firebase for the new app (name ends `…aGgE`, Firebase-only API allowlist); the old key (`…RjlA`, package `com.rallymatch.app`) is obsolete and can be deleted once the Play build is verified |
 | iOS | **deleted 2026-09-21** (was unrestricted and exposed in commit `489ab8f`). No iOS Xcode project existed. |
 | Browser | **deleted 2026-09-21** (same reason). No web domain existed; `flutter run -d chrome` has no working Firebase key until a new one is created. |
 
@@ -77,7 +77,7 @@ A different PC has a different debug keystore, so its debug builds are blocked u
 
 #### ✅ Done 2026-11-22: Play's app-signing SHA-1 added (steps kept for a re-sign)
 
-Repeat only if Play's app-signing key changes (e.g. a key upgrade/re-sign). Google Play re-signs every build it distributes (internal-testing track included) with its own certificate, so Play-installed builds carry a SHA-1 the Android key does not allow yet. Firebase calls from those builds fail with `403 Requests from this Android client application … are blocked`, while sideloaded builds signed with the debug/upload key keep working — so it stays invisible until testers install from Play.
+Repeat only if Play's app-signing key changes (e.g. a key upgrade/re-sign). Google Play re-signs every build it distributes (internal-testing track included) with its own certificate, so if that key changes, Play-installed builds carry a SHA-1 the Android key does not allow. Firebase calls from those builds fail with `403 Requests from this Android client application … are blocked`, while sideloaded builds signed with the debug/upload key keep working — so it stays invisible until testers install from Play.
 
 1. Play Console → your app → Test and release → App integrity → Play app signing → copy the SHA-1 of the **App signing key certificate** (menu names shift between Console versions).
 2. Add it to the Android key. Pass all three fingerprints (the update sets the whole list; lowercase hex, no colons):

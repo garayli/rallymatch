@@ -11,6 +11,7 @@ double _contrast(Color a, Color b) {
 // Kept apart from dark_theme_text_test.dart on purpose: that file's plain
 // test() builds RallyTheme, whose google_fonts fetch fails asynchronously in
 // the test binding; with a second test in the same file the error lands on it.
+// Keep this file to a single test for the same reason.
 void main() {
   testWidgets('dark theme TextField renders light input and readable hint',
       (tester) async {
