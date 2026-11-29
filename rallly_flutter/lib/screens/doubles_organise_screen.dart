@@ -9,7 +9,7 @@ import '../services/data_service.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../l10n/data_error_message.dart';
-import 'package:rallly/data/tr_locations.dart';
+import '../data/tr_locations.dart';
 
 class DoublesOrganiseScreen extends StatefulWidget {
   final bool isSingles;

@@ -20,7 +20,7 @@ import '../widgets/match_detail_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import 'package:rallly/data/tr_locations.dart';
+import '../data/tr_locations.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});

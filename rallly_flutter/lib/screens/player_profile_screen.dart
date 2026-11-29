@@ -8,7 +8,7 @@ import 'reputation_screen.dart';
 import 'messages_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import 'package:rallly/data/tr_locations.dart';
+import '../data/tr_locations.dart';
 
 class PlayerProfileScreen extends StatelessWidget {
   final Player player;

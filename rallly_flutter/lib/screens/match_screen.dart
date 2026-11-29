@@ -21,7 +21,7 @@ import '../widgets/rally_primitives.dart';
 import '../utils/lobby_state.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import 'package:rallly/data/tr_locations.dart';
+import '../data/tr_locations.dart';
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key});

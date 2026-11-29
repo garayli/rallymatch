@@ -134,7 +134,7 @@ Re-verify these don't regress (see `docs/project_notes/bugs.md`):
   - [x] (2026-11-22, user) **Release smoke test on a real phone, installed from the Play testing track** (not sideloaded): sign-in OTP, profile, match request, messages, push notification, Firebase events arriving
   - [ ] Data safety form (data-deletion URL `https://kortagel.com/delete-account/`), privacy policy URL, content rating, target audience, store listings (TR + EN)
   - [x] Closed testing — Alpha track created, email list "Internal" (21 testers) attached; sent for review 2026-11-22
-  - [ ] **14-day closed test** (personal account: ≥12 testers opted in continuously for 14 days; the clock starts once the review passes and testers join via the opt-in link). Next build must bump `pubspec.yaml` version (bump `+N` per upload). Keep a short "feedback → change" log here — the production-access application asks for it
+  - [ ] **14-day closed test** (personal account: ≥12 testers opted in continuously for 14 days; the clock starts once the review passes and testers join via the opt-in link). Next build must bump the `+N` in `pubspec.yaml` version. Keep a short "feedback → change" log here — the production-access application asks for it
     - [ ] Review approved → share opt-in link (testers must use the same Gmail as on the list)
     - [ ] Verify support@kortagel.com actually receives mail (used in privacy/delete-account pages and as the Play feedback address)
     - [ ] Tester feedback round 1 → plan, fix, upload to the Alpha track
