@@ -75,9 +75,9 @@ SHA-1 fingerprints the Android key allows, and where each comes from (`keytool` 
 
 A different PC has a different debug keystore, so its debug builds are blocked until that machine's SHA-1 is added too. The MacBook's (M1 Pro) debug SHA-1 was added on 2026-10-03 via Cloud Console. On macOS, `keytool` is at `/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool`.
 
-#### ⚠ At first Play Store upload: add Play's app-signing SHA-1
+#### ✅ Done 2026-11-22: Play's app-signing SHA-1 added (steps kept for a re-sign)
 
-Google Play re-signs every build it distributes (internal-testing track included) with its own certificate, so Play-installed builds carry a SHA-1 the Android key does not allow yet. Firebase calls from those builds fail with `403 Requests from this Android client application … are blocked`, while sideloaded builds signed with the debug/upload key keep working — so it stays invisible until testers install from Play.
+Repeat only if Play's app-signing key changes (e.g. a key upgrade/re-sign). Google Play re-signs every build it distributes (internal-testing track included) with its own certificate, so Play-installed builds carry a SHA-1 the Android key does not allow yet. Firebase calls from those builds fail with `403 Requests from this Android client application … are blocked`, while sideloaded builds signed with the debug/upload key keep working — so it stays invisible until testers install from Play.
 
 1. Play Console → your app → Test and release → App integrity → Play app signing → copy the SHA-1 of the **App signing key certificate** (menu names shift between Console versions).
 2. Add it to the Android key. Pass all three fingerprints (the update sets the whole list; lowercase hex, no colons):
@@ -189,7 +189,12 @@ Param values are canonical (Turkish data values, ADR-011), never localized label
 
 ## Microsoft Clarity (session recording, Android/iOS only) — ADR-017
 
-- Release: Closed testing - Alpha got **1.0.0 (2)** (versionCode 2, first build with Clarity) and was sent for review on 2026-11-22; **1.0.0 (3)** went live on Alpha on 2026-11-23; **1.0.0 (4)** (il/ilçe location picker, release notes en-US + tr-TR) was sent for review on 2026-11-25. Alpha targets 178 countries incl. Türkiye. Privacy policy with the Clarity text was deployed before that. Every new upload needs a higher `+N` in `pubspec.yaml`; Play rejects a bundle whose code is already used, and a draft that still includes the previous bundle fails with a "shadowed by higher version code" error until the old one is removed from it. The Play upload field can't be driven from the in-app browser (the page blocks fetching local files), so the `.aab` is dragged in by hand.
+- Release log (Closed testing - Alpha, targets 178 countries incl. Türkiye):
+  - **1.0.0 (2)**: versionCode 2, first build with Clarity; sent for review 2026-11-22.
+  - **1.0.0 (3)**: went live on Alpha 2026-11-23.
+  - **1.0.0 (4)**: il/ilçe location picker, release notes en-US + tr-TR; sent for review 2026-11-25.
+  - The privacy policy with the Clarity text was deployed before the first of these.
+- Uploading: every new upload needs a higher `+N` in `pubspec.yaml`; Play rejects a bundle whose code is already used, and a draft that still includes the previous bundle fails with a "shadowed by higher version code" error until the old one is removed from it. The Play upload field can't be driven from the in-app browser (the page blocks fetching local files), so the `.aab` is dragged in by hand.
 - Play developer profile (privacy): account declared **non-trader** on 2026-11-25 (as a trader, EU DSA rules show the legal name, address and phone publicly). Public developer email is `support@kortagel.com`. Keep personal names and numbers out of public fields (the developer name, the profile phone, the privacy policy, which names the data controller only as "L. Garaylı"). If the app ever earns money (paid features, ads, in-app purchases), the account has to be switched back to trader.
 
 - Code: `lib/services/clarity_service.dart`, `lib/config/clarity_config.dart` (`clarityProjectId`, empty = feature off), consent dialog `lib/widgets/clarity_consent_dialog.dart`, switch in `lib/screens/privacy_settings_screen.dart`. Pref key `clarity_consent`.

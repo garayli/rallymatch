@@ -177,6 +177,7 @@ class _SearchSheetState extends State<_SearchSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
+                  autofocus: true,
                   onChanged: (v) => setState(() => _query = v),
                   decoration: InputDecoration(
                     hintText: context.l10n.locationSearchHint,

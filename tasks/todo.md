@@ -116,7 +116,7 @@ Re-verify these don't regress (see `docs/project_notes/bugs.md`):
 - [x] Generated a real upload keystore (`android/app/upload-keystore.jks`, RSA 2048, 10000-day validity) and wired `signingConfigs.release` in `build.gradle.kts` to load credentials from `android/key.properties` (both already covered by `.gitignore` — confirmed via `git status`, neither is tracked). Falls back to the debug key only when `key.properties` is absent, so a fresh checkout without it still builds. Verified with `apksigner verify --print-certs`: the built release APK's signer DN matches the new keystore, not the debug cert.
   - **CRITICAL — user must back up `android/app/upload-keystore.jks` and its password (in `android/key.properties`) somewhere outside this machine/repo** (password manager, encrypted cloud storage). If lost, the app can never be updated on the Play Store under this listing again — Google cannot recover or reset it.
 - [x] `flutter build apk --release` succeeds end-to-end (53.2MB, cold build after `flutter clean` ~1015s) — first attempt hit a corrupted/stale build cache (`shared_preferences_android` resource merge failure, `XMLStreamException`/`AAPT: failed to read PNG signature`) likely from earlier abrupt `pkill -9`-killed `flutter run` sessions during device troubleshooting; `flutter clean` resolved it, unrelated to the signing/applicationId change itself
-- [ ] Bump `pubspec.yaml` version from `1.0.0+1` as needed for your release strategy
+- [ ] Bump `pubspec.yaml` version (`+N`) with every upload
 - [ ] App icons: confirm `flutter_launcher_icons` or manual `mipmap` assets are the real RallyMatch icon, not the Flutter default
 - [ ] Verify permissions declared in `AndroidManifest.xml` match actual usage (location for Map, camera/gallery for `image_picker`) — remove anything unused, add rationale strings where Android requires them
 - [ ] Privacy policy URL (required by Play Console) — needed since app handles user profiles, location, messaging
@@ -134,7 +134,7 @@ Re-verify these don't regress (see `docs/project_notes/bugs.md`):
   - [x] (2026-11-22, user) **Release smoke test on a real phone, installed from the Play testing track** (not sideloaded): sign-in OTP, profile, match request, messages, push notification, Firebase events arriving
   - [ ] Data safety form (data-deletion URL `https://kortagel.com/delete-account/`), privacy policy URL, content rating, target audience, store listings (TR + EN)
   - [x] Closed testing — Alpha track created, email list "Internal" (21 testers) attached; sent for review 2026-11-22
-  - [ ] **14-day closed test** (personal account: ≥12 testers opted in continuously for 14 days; the clock starts once the review passes and testers join via the opt-in link). Next build must bump `pubspec.yaml` version (now `1.0.0+1`). Keep a short "feedback → change" log here — the production-access application asks for it
+  - [ ] **14-day closed test** (personal account: ≥12 testers opted in continuously for 14 days; the clock starts once the review passes and testers join via the opt-in link). Next build must bump `pubspec.yaml` version (bump `+N` per upload). Keep a short "feedback → change" log here — the production-access application asks for it
     - [ ] Review approved → share opt-in link (testers must use the same Gmail as on the list)
     - [ ] Verify support@kortagel.com actually receives mail (used in privacy/delete-account pages and as the Play feedback address)
     - [ ] Tester feedback round 1 → plan, fix, upload to the Alpha track

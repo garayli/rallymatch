@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../main.dart' show CourtThemeProvider;
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
+import 'package:rallly/data/tr_locations.dart';
 
 // ─── Gradient Avatar ─────────────────────────────────────────────────────────
 class PlayerAvatar extends StatelessWidget {
@@ -205,7 +206,7 @@ class PlayerCard extends StatelessWidget {
                           size: 12, color: RallyColors.muted),
                       const SizedBox(width: 3),
                       Expanded(
-                        child: Text(player.location,
+                        child: Text(displayTrLocation(player.location),
                             style: const TextStyle(
                                 fontSize: 12, color: RallyColors.muted),
                             overflow: TextOverflow.ellipsis,
