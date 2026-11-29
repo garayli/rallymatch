@@ -1,0 +1,57 @@
+# Runs the two checks we otherwise run by hand before a PR.
+#
+# The Flutter project lives in rallly_flutter/, so every step runs there.
+#
+# lib/firebase_options.dart is gitignored (GitHub secret scanning flags the
+# API keys), but lib/main.dart imports it — a fresh clone does not compile
+# without it. CI copies the committed .example, whose placeholder keys are
+# fine because nothing here reaches Firebase at run time.
+#
+# Actions are pinned to a commit SHA: a tag can be moved to point at other
+# code, a SHA cannot.
+
+name: Flutter
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-test:
+    name: analyze + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rallly_flutter
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.6
+          channel: stable
+          cache: true
+
+      - name: Stub the gitignored Firebase config
+        run: cp lib/firebase_options.dart.example lib/firebase_options.dart
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
