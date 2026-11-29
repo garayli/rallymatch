@@ -7,6 +7,7 @@ import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
+import '../data/tr_district_coords.dart';
 import '../main.dart' show CourtThemeProvider;
 import 'player_profile_screen.dart';
 import '../l10n/l10n.dart';
@@ -21,8 +22,38 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   final _mapCtrl = MapController();
 
-  // Istanbul coordinates
-  static const _center = LatLng(41.0422, 29.0083); // Beşiktaş
+  // Used when the profile has no (or an unrecognised) location.
+  static const _fallbackCenter = LatLng(41.0422, 29.0083); // Istanbul, Beşiktaş
+
+  // The user's position, derived from profiles.location; null when unknown.
+  LatLng? _userPos;
+
+  static LatLng? _posFromProfile() {
+    final c = userMapCenter(dataService.getCurrentPlayer()?.location);
+    return c == null ? null : LatLng(c.$1, c.$2);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _userPos = _posFromProfile();
+    dataService.cacheVersion.addListener(_onDataChanged);
+  }
+
+  @override
+  void dispose() {
+    dataService.cacheVersion.removeListener(_onDataChanged);
+    _mapCtrl.dispose();
+    super.dispose();
+  }
+
+  // The profile can arrive (or change) after the screen is built.
+  void _onDataChanged() {
+    final pos = _posFromProfile();
+    if (!mounted || pos == _userPos) return;
+    setState(() => _userPos = pos);
+    _mapCtrl.move(pos ?? _fallbackCenter, _mapCtrl.camera.zoom);
+  }
 
   // Placeholder pins until profiles carry real coordinates.
   static const _playerSpots = [
@@ -51,6 +82,7 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final userPos = _userPos;
     return Scaffold(
       backgroundColor: RallyColors.bg,
       appBar: AppBar(
@@ -62,15 +94,15 @@ class _MapScreenState extends State<MapScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.my_location),
-            onPressed: () => _mapCtrl.move(_center, 14),
+            onPressed: userPos == null ? null : () => _mapCtrl.move(userPos, 14),
           ),
           const SizedBox(width: 8),
         ],
       ),
       body: FlutterMap(
         mapController: _mapCtrl,
-        options: const MapOptions(
-          initialCenter: _center,
+        options: MapOptions(
+          initialCenter: userPos ?? _fallbackCenter,
           initialZoom: 13.5,
           minZoom: 10,
           maxZoom: 18,
@@ -105,15 +137,25 @@ class _MapScreenState extends State<MapScreen> {
             )).toList(),
           ),
 
-          // "You are here" marker
-          const MarkerLayer(
-            markers: [
-              Marker(
-                point: _center,
-                width: 44,
-                height: 44,
-                child: _YouMarker(),
-              ),
+          // "You are here" marker — only when the profile gives a position
+          if (userPos != null)
+            MarkerLayer(
+              markers: [
+                Marker(
+                  point: userPos,
+                  width: 44,
+                  height: 44,
+                  child: const _YouMarker(),
+                ),
+              ],
+            ),
+
+          // Required credits for the tiles and the district coordinates
+          const RichAttributionWidget(
+            alignment: AttributionAlignment.bottomRight,
+            attributions: [
+              TextSourceAttribution('OpenStreetMap contributors'),
+              TextSourceAttribution('GeoNames (CC BY 4.0)'),
             ],
           ),
         ],
