@@ -22,6 +22,13 @@ void main() {
         l.authErrorCodeInvalidOrExpired),
     ('otp_invalid', 'nope', l.authErrorCodeInvalidOrExpired),
     (null, 'Token has expired or is invalid', l.authErrorCodeInvalidOrExpired),
+    ('validation_failed', 'Unable to validate email address: invalid format',
+        l.authErrorInvalidEmail),
+    ('email_address_invalid', 'Email address "x" is invalid',
+        l.authErrorInvalidEmail),
+    // Code-less email-format message must not read as a bad OTP code.
+    (null, 'Unable to validate email address: invalid format',
+        l.authErrorGeneric),
     // Unmapped errors must not leak raw English.
     ('unexpected_failure', 'Database error saving new user', l.authErrorGeneric),
     (null, 'Something exploded', l.authErrorGeneric),

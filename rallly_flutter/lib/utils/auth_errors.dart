@@ -18,6 +18,9 @@ String authErrorMessage(AppLocalizations l, AuthException e) {
     case 'user_not_found':
     case 'signup_disabled':
       return l.authErrorNoAccount;
+    case 'validation_failed':
+    case 'email_address_invalid':
+      return l.authErrorInvalidEmail;
     case 'otp_expired':
     case 'otp_invalid':
       return l.authErrorCodeInvalidOrExpired;
@@ -33,9 +36,8 @@ String authErrorMessage(AppLocalizations l, AuthException e) {
       lower.contains('user not found')) {
     return l.authErrorNoAccount;
   }
-  if (lower.contains('invalid') ||
-      lower.contains('expired') ||
-      lower.contains('otp')) {
+  if (lower.contains('token has expired') ||
+      lower.contains('expired or is invalid')) {
     return l.authErrorCodeInvalidOrExpired;
   }
   debugPrint('Unmapped auth error: ${e.code} ${e.message}');
