@@ -39,7 +39,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _saving = false;
 
   bool get _canSave =>
-      _nameCtrl.text.trim().isNotEmpty && _locationCtrl.text.trim().isNotEmpty;
+      hasFullName(_nameCtrl.text) && _locationCtrl.text.trim().isNotEmpty;
 
   Future<void> _save() async {
     if (!_canSave || _saving) return;
@@ -106,8 +106,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             onChanged: (_) => setState(() {}),
             inputFormatters: nameInputFormatters,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.person_outline, size: 18)),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.person_outline, size: 18),
+              errorText: _nameCtrl.text.trim().isNotEmpty &&
+                      !hasFullName(_nameCtrl.text)
+                  ? l.signupNameNeedsSurname
+                  : null,
+            ),
           ),
           _Label(l.signupLocationLabel, cp),
           LocationPicker(

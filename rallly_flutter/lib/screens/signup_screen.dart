@@ -74,8 +74,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   /// "Ad Soyad" needs both words — a lone first name was being followed by a
   /// surname typed into the location field below it.
-  bool get _hasFullName =>
-      _nameCtrl.text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length >= 2;
+  bool get _hasFullName => hasFullName(_nameCtrl.text);
 
   bool get _canProceed {
     switch (_step) {
@@ -203,7 +202,9 @@ class _SignupScreenState extends State<SignupScreen> {
                     locationCtrl: _locationCtrl,
                     nameFocus: _nameFocus,
                     showNameError: _showNameError && !_hasFullName,
-                    onChanged: () => setState(() {}),
+                    onChanged: () => setState(() {
+                      if (_hasFullName) _showNameError = false;
+                    }),
                   ),
                   _Step2(selected: _selectedSports, onChanged: () => setState(() {})),
                   _Step3(selected: _skillLevel, onSelect: (v) => setState(() => _skillLevel = v)),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rallly/l10n/app_localizations.dart';
+import 'package:rallly/l10n/app_localizations_tr.dart';
 import 'package:rallly/main.dart' show CourtThemeProvider;
 import 'package:rallly/screens/signup_screen.dart';
 import 'package:rallly/theme/app_theme.dart';
@@ -26,7 +27,7 @@ Widget _app() => CourtThemeProvider(
     );
 
 void main() {
-  const surnameError = 'Adını ve soyadını birlikte yaz';
+  final surnameError = AppLocalizationsTr().signupNameNeedsSurname;
 
   testWidgets('name field drops invalid characters and keeps real names',
       (tester) async {

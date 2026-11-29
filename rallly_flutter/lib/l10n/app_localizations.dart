@@ -929,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorRateLimit.
   ///
   /// In tr, this message translates to:
-  /// **'Çok fazla kod isteği gönderildi. Lütfen birkaç dakika bekleyip tekrar deneyin.'**
+  /// **'Çok sık denedin, biraz bekleyip tekrar dene.'**
   String get authErrorRateLimit;
 
   /// No description provided for @authErrorGeneric.
