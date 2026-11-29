@@ -458,7 +458,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authErrorRateLimit =>
-      'Çok fazla kod isteği gönderildi. Lütfen birkaç dakika bekleyip tekrar deneyin.';
+      'Çok sık denedin, biraz bekleyip tekrar dene.';
 
   @override
   String get authErrorGeneric =>

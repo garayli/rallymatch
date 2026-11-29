@@ -225,7 +225,7 @@
       }
     }
   },
-  "authErrorRateLimit": "Too many code requests. Please wait a few minutes and try again.",
+  "authErrorRateLimit": "Too many attempts. Please wait a bit and try again.",
   "authErrorGeneric": "Something went wrong. Please try again.",
   "authErrorNoAccount": "No account found for this email. Go back and choose \"Get started\" to sign up.",
   "authErrorInvalidEmail": "Please enter a valid email address.",

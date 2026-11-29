@@ -460,7 +460,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorRateLimit =>
-      'Too many code requests. Please wait a few minutes and try again.';
+      'Too many attempts. Please wait a bit and try again.';
 
   @override
   String get authErrorGeneric => 'Something went wrong. Please try again.';

@@ -225,7 +225,7 @@
       }
     }
   },
-  "authErrorRateLimit": "Çok fazla kod isteği gönderildi. Lütfen birkaç dakika bekleyip tekrar deneyin.",
+  "authErrorRateLimit": "Çok sık denedin, biraz bekleyip tekrar dene.",
   "authErrorGeneric": "Bir şeyler yanlış gitti. Lütfen tekrar deneyin.",
   "authErrorNoAccount": "Bu e-posta adresine ait bir hesap bulunamadı. Geri dönüp \"Başla\" ile kayıt olabilirsin.",
   "authErrorInvalidEmail": "Lütfen geçerli bir e-posta adresi girin.",

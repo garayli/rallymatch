@@ -7,3 +7,10 @@ final nameInputFormatters = <TextInputFormatter>[
     RegExp(r"[\p{L}\p{M} '’\-]", unicode: true),
   ),
 ];
+
+final _hasLetter = RegExp(r'\p{L}', unicode: true);
+
+/// True when [name] has at least two whitespace-separated words that each
+/// contain a letter ("Ada Yılmaz"; not "Ada" or "- -").
+bool hasFullName(String name) =>
+    name.trim().split(RegExp(r'\s+')).where(_hasLetter.hasMatch).length >= 2;

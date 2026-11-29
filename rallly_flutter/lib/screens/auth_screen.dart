@@ -11,6 +11,7 @@ import '../main.dart' show supabase;
 import '../services/analytics_service.dart';
 import '../services/data_service.dart';
 import '../l10n/l10n.dart';
+import '../utils/auth_errors.dart';
 import '../config/supabase_config.dart' show authRedirectUrl;
 
 // ─── Step 1: Enter email ──────────────────────────────────────────────────────
@@ -35,27 +36,6 @@ class _AuthEmailScreenState extends State<AuthEmailScreen> {
   bool _loading = false;
   String? _error;
 
-  String _translateError(AppLocalizations l, String msg, {String? code}) {
-    final lower = msg.toLowerCase();
-    // "For security purposes, you can only request this after N seconds"
-    // (a second tap within 60s) carries no "rate limit" wording, only a code.
-    if (code == 'over_email_send_rate_limit' ||
-        code == 'over_request_rate_limit' ||
-        lower.contains('rate limit') ||
-        lower.contains('email rate') ||
-        lower.contains('too many') ||
-        lower.contains('for security purposes')) {
-      return l.authErrorRateLimit;
-    }
-    // shouldCreateUser:false + unknown email → 422 otp_disabled.
-    if (code == 'otp_disabled' ||
-        lower.contains('signups not allowed') ||
-        lower.contains('user not found')) {
-      return l.authErrorNoAccount;
-    }
-    return l.authErrorGeneric;
-  }
-
   Future<void> _submit() async {
     final l = context.l10n;
     final email = _emailCtrl.text.trim();
@@ -79,7 +59,7 @@ class _AuthEmailScreenState extends State<AuthEmailScreen> {
       if (mounted) widget.onOtpSent(email);
     } on AuthException catch (e) {
       debugPrint('OTP SEND AUTH ERROR: ${e.statusCode} ${e.message}');
-      setState(() => _error = _translateError(l, e.message, code: e.code));
+      setState(() => _error = authErrorMessage(l, e));
     } catch (e) {
       debugPrint('OTP SEND ERROR: $e');
       setState(() => _error = l.authErrorGeneric);
@@ -263,21 +243,6 @@ class _AuthOtpScreenState extends State<AuthOtpScreen>
     _startResendTimer();
   }
 
-  String _translateError(AppLocalizations l, String msg) {
-    final lower = msg.toLowerCase();
-    if (lower.contains('rate limit') ||
-        lower.contains('email rate') ||
-        lower.contains('too many')) {
-      return l.authErrorRateLimit;
-    }
-    if (lower.contains('invalid') ||
-        lower.contains('expired') ||
-        lower.contains('otp')) {
-      return l.authErrorCodeInvalidOrExpired;
-    }
-    return msg;
-  }
-
   void _startResendTimer() {
     Future.doWhile(() async {
       await Future.delayed(const Duration(seconds: 1));
@@ -334,7 +299,7 @@ class _AuthOtpScreenState extends State<AuthOtpScreen>
       _triggerShake();
       setState(() {
         _loading = false;
-        _error = _translateError(l, e.message);
+        _error = authErrorMessage(l, e);
       });
     } catch (_) {
       _triggerShake();
@@ -533,8 +498,7 @@ class _AuthOtpScreenState extends State<AuthOtpScreen>
                             );
                           } on AuthException catch (e) {
                             if (mounted) {
-                              setState(
-                                  () => _error = _translateError(l, e.message));
+                              setState(() => _error = authErrorMessage(l, e));
                             }
                           } catch (_) {
                             if (mounted) {
