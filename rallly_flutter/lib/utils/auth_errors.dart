@@ -18,7 +18,8 @@ String authErrorMessage(AppLocalizations l, AuthException e) {
     case 'user_not_found':
     case 'signup_disabled':
       return l.authErrorNoAccount;
-    case 'validation_failed':
+    // Not 'validation_failed': it's Supabase's generic request-validation code
+    // and can come back from the OTP screen too.
     case 'email_address_invalid':
       return l.authErrorInvalidEmail;
     case 'otp_expired':

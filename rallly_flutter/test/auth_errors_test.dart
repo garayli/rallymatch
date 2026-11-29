@@ -22,8 +22,9 @@ void main() {
         l.authErrorCodeInvalidOrExpired),
     ('otp_invalid', 'nope', l.authErrorCodeInvalidOrExpired),
     (null, 'Token has expired or is invalid', l.authErrorCodeInvalidOrExpired),
+    // Generic validation code: also returned by verify, so no email-specific text.
     ('validation_failed', 'Unable to validate email address: invalid format',
-        l.authErrorInvalidEmail),
+        l.authErrorGeneric),
     ('email_address_invalid', 'Email address "x" is invalid',
         l.authErrorInvalidEmail),
     // Code-less email-format message must not read as a bad OTP code.
