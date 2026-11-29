@@ -324,3 +324,59 @@ We want to see where players get stuck, beyond the GA4 funnel numbers. Clarity r
 - Web has no session recording; GA4 remains the only web analytics.
 - The privacy policy (`web/privacy/index.html`, TR + EN, updated 2026-11-22) and the Play Data safety form must keep matching this.
 - iOS needs no extra code, but the SDK has not been run on an iOS build yet.
+
+---
+
+## ADR-018: Backfilling legacy data — survey first, then an explicit map
+
+**Date:** 2026-11-29 · **Status:** Accepted · First applied to `profiles.location`.
+
+### Context
+`profiles.location` held free text written before `LocationPicker` existed
+("Pendik", "Ankara Çankaya", "Tarabya", "Kurtköy"). `parseTrLocation()` returns
+null for those, so after the map started deriving the player's position from
+their location (see the Map section in `key_facts.md`), those players got no
+"you" marker and a map centred on the İstanbul fallback.
+
+The first attempt was a generic rule engine in SQL: the 81 il / 973 ilçe list
+embedded as `VALUES`, a fold mirroring `foldTr()`, and four resolution rules
+applied to whatever the column happened to contain. It was written and
+reviewed, then thrown away unrun — the survey showed the whole table was 25
+rows with 20 distinct values.
+
+### Decision
+For a one-off data fix, **run the read-only survey before writing any
+migration logic**, and let its size pick the approach:
+
+- **Small enough to read in full** (roughly up to a few dozen distinct values):
+  write an explicit `VALUES` map of old → new. Every change is visible in the
+  statement itself, so the user can approve the actual rows rather than a rule
+  that derives them.
+- **Too large to read**: only then build a rule engine, and split it into a
+  safe pass and a guessing pass so the guesses can be reviewed or skipped.
+
+Rules that look safe in the abstract are not safe in the data. The rule "a bare
+ilçe name that is unique across Turkey" resolves "Pendik" correctly but would
+move a player who wrote "Bahçelievler" from Ankara to İstanbul. The survey is
+what makes that visible.
+
+Mechanics, in both cases:
+- Survey returns **only the values and their counts** — never ids, names or
+  e-mails.
+- Backup and UPDATE are **one statement**, the backup fed by `RETURNING`, so no
+  row can be changed without being captured. Backup keeps the old *and* the
+  written value, so the rollback can restore only rows still holding exactly
+  what the script wrote.
+- Backup table: FK to `profiles` with `ON DELETE CASCADE` (so ADR-014 account
+  deletion reaches it), RLS on with no policies, `REVOKE` from `anon` and
+  `authenticated`, and a dated deadline to drop it.
+- Keep the statement that actually ran in `docs/migrations/*_applied.sql`.
+
+### Consequences
+- A backfill needs a round trip (survey, agree, write) instead of one migration
+  file, which is the point.
+- Values that cannot be resolved with certainty are left untouched by default.
+  Mahalle → ilçe mappings ("Kurtköy" → Pendik) are hand-approved per value
+  after the survey, never derived.
+- `docs/migrations/2026-11-29_backfill_profile_location_applied.sql` is the
+  worked example.

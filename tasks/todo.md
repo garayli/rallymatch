@@ -329,3 +329,16 @@ Approved by user. The location was free text ("Kurtköy" vs "Kurtkoy, Istanbul")
 - [x] No mahalle level (privacy, list length)
 
 Review: Developer (Opus) + Code Reviewer (Opus). Reviewer found dark-mode value text near-invisible (`cp.text` on dark field) → fixed with theme text style; also added mounted checks, `useSafeArea`, and a "pick the district, not the neighbourhood" hint on empty ilçe search. `flutter test` 78/78; analyze only pre-existing-kind `deprecated_member_use` infos (Flutter 3.50). Data: snrylmz/il-ilce-json, 81 il / 973 ilçe verified. Non-metropolitan centres stored as "Merkez, <İl>". Legacy free-text values stay until the user edits the profile.
+
+---
+
+## Map: user position from profile location (2026-11-27)
+
+- [x] "You" marker, my_location button and initial centre now come from `profiles.location` via `userMapCenter()` (`lib/data/tr_district_coords.dart`, GeoNames CC BY 4.0, attribution shown on the map). No marker and a disabled button when the location is unknown.
+- [ ] Known gap: player and court pins on the map are still placeholder coordinates around Beşiktaş until profiles carry coordinates, so users outside Istanbul see no pins near them.
+- [x] Legacy free-text locations backfilled in production on 2026-11-29. Survey showed 20 distinct values over 25 rows; 10 rows rewritten, canonical/parseable locations went from 4 to 14. Exact statement: `docs/migrations/2026-11-29_backfill_profile_location_applied.sql`; old values kept in `profiles_location_backup_20261129` (drop by 2026-12-31).
+- [ ] Known gap, now small: 11 rows still have a location `parseTrLocation()` can't read — 5 empty, 2 "Baku", "cyprus kyrenia", "istanbul" (bare il), "Ata mah Ankara", "Kardelen mah Ankara". Those players get no "you" marker and a map centred on the Istanbul fallback. The two Ankara mahalle values need the player to re-pick; "Baku" and "cyprus kyrenia" are outside Turkey, which `tr_district_coords.dart` doesn't cover at all.
+- [ ] `isProfileComplete()` only checks that location is non-empty, yet 5 rows have an empty location — worth finding out how those rows got past the signup wizard.
+- [x] Generic rule-engine backfill deleted unrun — the survey showed 25 rows, so an explicit map was the right size. Method written up as ADR-018 in `docs/project_notes/decisions.md`.
+
+**Verified on the Android emulator (2026-11-27):** signed-in profile in Pendik → "Me" marker lands in Pendik (Çamçeşme), map centres there, attribution expands to "© OpenStreetMap contributors / © GeoNames (CC BY 4.0)". `flutter analyze` clean, 84/84 tests pass.

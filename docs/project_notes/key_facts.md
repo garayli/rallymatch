@@ -99,6 +99,10 @@ Profile -> "Hesabi sil" (`delete_account_dialog.dart`) -> `dataService.deleteAcc
 
 Test with a throwaway Gmail `+` alias account, never a real one. Afterwards `select count(*) from matches where player1_id = '<uuid>' or player2_id = '<uuid>'` (and messages, notifications, reviews, push_tokens, profiles) must all be 0.
 
+## Profile location backfill (one-off)
+
+**Done 2026-11-29.** Legacy `profiles.location` free text that `parseTrLocation()` can't read left those players without a map marker. Applied: `docs/migrations/2026-11-29_backfill_profile_location_applied.sql` — an explicit 10-row map (the whole table was only 25 rows, 20 distinct values, so every change was listed rather than derived). Canonical locations went 4 → 14 rows. Old values are in `profiles_location_backup_20261129` with the value written next to them; the rollback is in the file's header. **Drop that table by 2026-12-31.** Still unreadable, by design: 5 empty, "Baku" ×2, "cyprus kyrenia", bare "istanbul", "Ata mah Ankara", "Kardelen mah Ankara". The method (survey first, explicit map when the data is small enough to read) is ADR-018 in `decisions.md`; the generic rule engine written first was deleted unrun.
+
 ## Email (Resend + Supabase SMTP)
 
 Login/signup codes are sent by Supabase Auth through Resend. Set up 2026-10-31.
