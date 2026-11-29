@@ -11,6 +11,7 @@ import '../data/tr_district_coords.dart';
 import '../main.dart' show CourtThemeProvider;
 import 'player_profile_screen.dart';
 import '../l10n/l10n.dart';
+import '../data/tr_locations.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -326,7 +327,7 @@ class _PlayerMapSheet extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 3),
-                          Text(player.location, style: TextStyle(fontSize: 13, color: cp.muted), overflow: TextOverflow.ellipsis, maxLines: 1),
+                          Text(displayTrLocation(player.location), style: TextStyle(fontSize: 13, color: cp.muted), overflow: TextOverflow.ellipsis, maxLines: 1),
                         ],
                       ),
                     ),

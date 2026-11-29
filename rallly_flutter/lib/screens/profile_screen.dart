@@ -20,6 +20,7 @@ import '../widgets/match_detail_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
+import '../data/tr_locations.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -194,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         Icon(Icons.location_on_outlined, size: 13, color: cp.text2),
                         const SizedBox(width: 3),
                         Text(
-                          me.location,
+                          displayTrLocation(me.location),
                           style: TextStyle(fontSize: 13, color: cp.text2),
                         ),
                       ],

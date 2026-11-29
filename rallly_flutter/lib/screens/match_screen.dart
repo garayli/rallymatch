@@ -21,6 +21,7 @@ import '../widgets/rally_primitives.dart';
 import '../utils/lobby_state.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
+import '../data/tr_locations.dart';
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key});
@@ -580,7 +581,7 @@ class _PlayerCardV2 extends StatelessWidget {
                     const SizedBox(width: 3),
                     Flexible(
                       child: Text(
-                        player.location,
+                        displayTrLocation(player.location),
                         style: RallyType.bodySM.copyWith(color: cp.muted),
                         overflow: TextOverflow.ellipsis,
                       ),

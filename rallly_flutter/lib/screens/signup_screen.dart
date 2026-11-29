@@ -270,7 +270,7 @@ class _Step1 extends StatelessWidget {
             onChanged: (_) => onChanged(),
             inputFormatters: nameInputFormatters,
             textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
+            textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               errorText: showNameError ? context.l10n.signupNameNeedsSurname : null,
               labelText: context.l10n.signupNameLabel,

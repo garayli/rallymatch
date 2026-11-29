@@ -9,6 +9,7 @@ import '../services/data_service.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../l10n/data_error_message.dart';
+import '../data/tr_locations.dart';
 
 class DoublesOrganiseScreen extends StatefulWidget {
   final bool isSingles;
@@ -259,7 +260,7 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                    Text('${skillLevelLabel(context.l10n, p.skillLabel)} · ${p.location}', style: const TextStyle(fontSize: 12, color: RallyColors.muted)),
+                    Text('${skillLevelLabel(context.l10n, p.skillLabel)} · ${displayTrLocation(p.location)}', style: const TextStyle(fontSize: 12, color: RallyColors.muted)),
                   ],
                 ),
               ),

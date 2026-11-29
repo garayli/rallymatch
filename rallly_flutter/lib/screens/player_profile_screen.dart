@@ -8,6 +8,7 @@ import 'reputation_screen.dart';
 import 'messages_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
+import '../data/tr_locations.dart';
 
 class PlayerProfileScreen extends StatelessWidget {
   final Player player;
@@ -87,7 +88,7 @@ class PlayerProfileScreen extends StatelessWidget {
                                     size: 13,
                                     color: RallyColors.textSecondary),
                                 const SizedBox(width: 3),
-                                Text(player.location,
+                                Text(displayTrLocation(player.location),
                                     style: const TextStyle(
                                         fontSize: 13,
                                         color: RallyColors.textSecondary)),
