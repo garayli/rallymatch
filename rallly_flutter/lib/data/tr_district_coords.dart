@@ -1032,3 +1032,6 @@ const Map<String, (double, double)> _districtCoords = {
   final il = foldTr(loc.il);
   return _districtCoords['$il|${foldTr(loc.ilce)}'] ?? _provinceCoords[il];
 }
+
+/// Province centre (lat, lng) for an il name, or null if unknown. For tests.
+(double, double)? provinceCenter(String il) => _provinceCoords[foldTr(il)];
