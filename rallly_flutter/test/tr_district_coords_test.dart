@@ -1,6 +1,21 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rallly/data/tr_district_coords.dart';
 import 'package:rallly/data/tr_locations.dart';
+
+double _haversineKm(double lat1, double lng1, double lat2, double lng2) {
+  double rad(double d) => d * pi / 180;
+  final a = pow(sin(rad(lat2 - lat1) / 2), 2) +
+      cos(rad(lat1)) * cos(rad(lat2)) * pow(sin(rad(lng2 - lng1) / 2), 2);
+  return 12742 * asin(sqrt(a));
+}
+
+// Real maximum is ~181 km (Anamur, Mersin): large provinces legitimately have
+// districts far from the centre. Catches a district given a distant
+// province's point (e.g. Van's Edremit for Balıkesir's); a mix-up between
+// neighbouring provinces can still fall inside 200 km.
+const _maxKmFromProvince = 200.0;
 
 void main() {
   test('known district lands on its coordinates', () {
@@ -55,5 +70,24 @@ void main() {
         expect(c.$2, inInclusiveRange(25.5, 45.0), reason: '$ilce, $il');
       }
     }
+  });
+
+  test('every district lies near its own province centre', () {
+    for (final il in trLocations.keys) {
+      final p = provinceCenter(il);
+      expect(p, isNotNull, reason: il);
+      for (final ilce in trLocations[il] ?? const <String>[]) {
+        final c = userMapCenter(formatTrLocation(il, ilce))!;
+        final km = _haversineKm(c.$1, c.$2, p!.$1, p.$2);
+        expect(km, lessThan(_maxKmFromProvince), reason: '$ilce, $il');
+      }
+    }
+  });
+
+  test('a same-name district from another province would be caught', () {
+    final van = userMapCenter('Edremit, Van')!;
+    final balikesir = provinceCenter('Balıkesir')!;
+    expect(_haversineKm(van.$1, van.$2, balikesir.$1, balikesir.$2),
+        greaterThan(_maxKmFromProvince));
   });
 }
