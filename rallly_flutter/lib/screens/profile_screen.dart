@@ -8,7 +8,6 @@ import '../widgets/profile_completeness.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 import '../services/push_service.dart';
-import '../services/clarity_service.dart';
 import '../main.dart' show supabase, CourtThemeProvider, courtThemeNotifier;
 import 'edit_profile_screen.dart';
 import 'reputation_screen.dart';
@@ -501,7 +500,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                 onTap: () async {
                   // Before signOut: removing the token needs the session.
                   await pushService.unregister();
-                  await clarityService.reset();
                   await supabase.auth.signOut();
                 },
                 isDestructive: true,
