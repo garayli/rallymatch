@@ -218,7 +218,7 @@ class AuthOtpScreen extends StatefulWidget {
 
 class _AuthOtpScreenState extends State<AuthOtpScreen>
     with SingleTickerProviderStateMixin {
-  static const _codeLength = 8;
+  static const _codeLength = 6;
   final _controllers =
       List.generate(_codeLength, (_) => TextEditingController());
   final _focusNodes = List.generate(_codeLength, (_) => FocusNode());
@@ -410,10 +410,10 @@ class _AuthOtpScreenState extends State<AuthOtpScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(_codeLength, (i) {
-                      // Flexible lets the 8 boxes shrink on screens narrower than 8×40px.
+                      // Flexible lets the boxes shrink on screens narrower than _codeLength×44px.
                       return Flexible(
                         child: SizedBox(
-                          width: 40,
+                          width: 44,
                           height: 56,
                           child: TextFormField(
                             controller: _controllers[i],

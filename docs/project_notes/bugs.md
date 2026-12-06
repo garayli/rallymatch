@@ -272,7 +272,7 @@ Supabase's email sending is configured through Resend, which is on the free/test
 Earlier: Added a `debugPrint('OTP SEND AUTH ERROR: ...')` in the `AuthException` catch branch of `auth_screen.dart` so the real message surfaces in the Flutter logs next time, instead of requiring a trip to the Supabase auth logs.
 
 ### Prevention
-Both email templates (Confirm sign up, Magic Link) must contain `{{ .Token }}` — the app's OTP screen has 8 boxes and never uses the link; recheck them after any change to Supabase email settings. When any auth/email-triggered flow silently fails in the UI with a generic error, check `mcp__supabase__query_logs` (`source = 'auth_logs'`) before assuming it's a Flutter-side bug — Supabase's own auth service logs the real SMTP/provider error even when the client only receives a generic `AuthException`. Don't let translation/fallback error-message functions swallow the original message without at least logging it.
+Both email templates (Confirm sign up, Magic Link) must contain `{{ .Token }}` — the app's OTP screen only takes the typed code (box count = `_codeLength`, which must match Supabase's Email OTP length) and never uses the link; recheck them after any change to Supabase email settings. When any auth/email-triggered flow silently fails in the UI with a generic error, check `mcp__supabase__query_logs` (`source = 'auth_logs'`) before assuming it's a Flutter-side bug — Supabase's own auth service logs the real SMTP/provider error even when the client only receives a generic `AuthException`. Don't let translation/fallback error-message functions swallow the original message without at least logging it.
 
 ---
 
@@ -560,3 +560,27 @@ The emulator lost DNS (resolved nothing, while the Mac did). Booting from the Qu
 
 ### Prevention
 If the app sticks on the spinner on the emulator, check `adb shell ping` before debugging the app. Don't treat prefs lost across an emulator restart as a persistence bug; confirm with a force-stop + relaunch instead.
+
+---
+
+## 2026-12-06 — Login code lands in Junk / Spam
+### Problem
+A user found the sign-in code email (Supabase Auth → Resend SMTP, `noreply@kortagel.com`) in the Junk folder instead of the inbox.
+
+### Root Cause
+Checked 2026-12-06 over DNS-over-HTTPS (Cloudflare and Google):
+- **No DMARC record**: `_dmarc.kortagel.com` returns NXDOMAIN, although key_facts said `p=none` was added at setup. Gmail/Yahoo (2024) and Outlook/Hotmail (May 2025) made SPF + DKIM + DMARC mandatory for bulk senders and weigh them for everyone else; with SPF and DKIM already passing, the missing DMARC record is the most likely reason for Junk, especially at Outlook/Hotmail (whose spam folder is called "Junk").
+- DKIM `resend._domainkey` exists (RSA 1024-bit); bounce domain `send.kortagel.com` has Resend's MX + SPF (`forge.rmta.net`), so SPF/DKIM pass and align with kortagel.com (relaxed). Root SPF `v=spf1 include:_spf.mx.cloudflare.net ~all` is Cloudflare Email Routing's and doesn't need Resend (Resend's envelope sender is `send.`).
+- The domain is ~5 weeks old with very low volume, so it has almost no sender reputation yet; first mails to a mailbox are judged harder.
+- Templates are fine: Turkish + English text, code in subject and body, no links, no images. They are bare HTML fragments (no `<html>`/`<body>`), and Supabase sends HTML only — whether a text/plain part reaches the inbox depends on Resend; check with "Show original".
+
+### Solution
+Not fixable from the repo — DNS, Resend and mailbox steps (also in the PR that changed the OTP length to 6):
+1. Cloudflare → kortagel.com → DNS → add TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:support@kortagel.com` (DNS only). After ~2 weeks of clean reports, move to `p=quarantine`.
+2. Resend → Domains → kortagel.com: status Verified; turn **off** open tracking and click tracking (tracking pixels and rewritten links hurt deliverability for a 2-line code email).
+3. Send one login to your own Gmail and Outlook.com inboxes (`+` alias for Gmail), open "Show original" / "View message source" and check `spf=pass`, `dkim=pass`, `dmarc=pass`. If it still lands in Junk, mark "Not junk" and add `noreply@kortagel.com` to contacts. That trains the filter for that mailbox only.
+4. Optional: in Supabase SMTP settings, sender name `Korta gel!` is fine; replying to `noreply@` bounces — sender `hello@` or `giris@` with a Cloudflare routing rule to support is slightly friendlier to filters.
+
+### Prevention
+After any DNS change on kortagel.com, re-run the DMARC/DKIM lookups (`curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=_dmarc.kortagel.com&type=TXT'`); `dig +short` from the dev MacBook sandbox returns nothing even for records that exist, so don't trust an empty `dig`. key_facts must reflect what DNS actually returns, not what was intended.
+

@@ -533,7 +533,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authCodeSentTo =>
-      'Enviamos um código de 8 dígitos para seu e-mail:\n';
+      'Enviamos um código de 6 dígitos para seu e-mail:\n';
 
   @override
   String get authVerify => 'Verificar';

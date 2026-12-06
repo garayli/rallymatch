@@ -160,7 +160,7 @@
   "authSignIn": "Войти",
   "authSignUp": "Регистрация",
   "authCheckEmail": "Проверьте почту",
-  "authCodeSentTo": "Мы отправили 8-значный код на вашу почту:\n",
+  "authCodeSentTo": "Мы отправили 6-значный код на вашу почту:\n",
   "authVerify": "Подтвердить",
   "authResendCode": "Отправить снова",
   "authResendIn": "Ещё раз через {seconds} с",

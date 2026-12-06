@@ -534,7 +534,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authCheckEmail => 'Проверьте почту';
 
   @override
-  String get authCodeSentTo => 'Мы отправили 8-значный код на вашу почту:\n';
+  String get authCodeSentTo => 'Мы отправили 6-значный код на вашу почту:\n';
 
   @override
   String get authVerify => 'Подтвердить';

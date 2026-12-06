@@ -525,7 +525,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authCheckEmail => 'メールをご確認ください';
 
   @override
-  String get authCodeSentTo => '8桁のコードを次のメールアドレスに送信しました：\n';
+  String get authCodeSentTo => '6桁のコードを次のメールアドレスに送信しました：\n';
 
   @override
   String get authVerify => '確認';

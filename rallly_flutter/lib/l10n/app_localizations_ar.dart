@@ -539,7 +539,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authCodeSentTo =>
-      'أرسلنا رمزًا من 8 أرقام إلى بريدك الإلكتروني:\n';
+      'أرسلنا رمزًا من 6 أرقام إلى بريدك الإلكتروني:\n';
 
   @override
   String get authVerify => 'تحقق';

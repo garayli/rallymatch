@@ -160,7 +160,7 @@
   "authSignIn": "Inicia sesión",
   "authSignUp": "Regístrate",
   "authCheckEmail": "Revisa tu correo",
-  "authCodeSentTo": "Enviamos un código de 8 dígitos a tu correo:\n",
+  "authCodeSentTo": "Enviamos un código de 6 dígitos a tu correo:\n",
   "authVerify": "Verificar",
   "authResendCode": "Reenviar código",
   "authResendIn": "Reenviar en {seconds}s",

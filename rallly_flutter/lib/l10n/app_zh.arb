@@ -160,7 +160,7 @@
   "authSignIn": "登录",
   "authSignUp": "注册",
   "authCheckEmail": "请查收邮件",
-  "authCodeSentTo": "我们已向你的邮箱发送了 8 位验证码：\n",
+  "authCodeSentTo": "我们已向你的邮箱发送了 6 位验证码：\n",
   "authVerify": "验证",
   "authResendCode": "重新发送验证码",
   "authResendIn": "{seconds} 秒后可重发",

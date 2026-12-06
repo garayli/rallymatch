@@ -160,7 +160,7 @@
   "authSignIn": "ログイン",
   "authSignUp": "新規登録",
   "authCheckEmail": "メールをご確認ください",
-  "authCodeSentTo": "8桁のコードを次のメールアドレスに送信しました：\n",
+  "authCodeSentTo": "6桁のコードを次のメールアドレスに送信しました：\n",
   "authVerify": "確認",
   "authResendCode": "コードを再送信",
   "authResendIn": "{seconds}秒後に再送信",

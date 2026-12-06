@@ -250,7 +250,7 @@
   "authSignIn": "Giriş yap",
   "authSignUp": "Kayıt ol",
   "authCheckEmail": "E-postanı kontrol et",
-  "authCodeSentTo": "E-posta adresinize 8 haneli kod gönderdik:\n",
+  "authCodeSentTo": "E-posta adresinize 6 haneli kod gönderdik:\n",
   "authVerify": "Doğrula",
   "authResendCode": "Kodu tekrar gönder",
   "authResendIn": "{seconds} saniye sonra tekrar gönder",

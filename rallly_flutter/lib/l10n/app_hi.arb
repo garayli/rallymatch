@@ -160,7 +160,7 @@
   "authSignIn": "साइन इन",
   "authSignUp": "साइन अप",
   "authCheckEmail": "अपना ईमेल देखें",
-  "authCodeSentTo": "हमने आपके ईमेल पते पर 8 अंकों का कोड भेजा है:\n",
+  "authCodeSentTo": "हमने आपके ईमेल पते पर 6 अंकों का कोड भेजा है:\n",
   "authVerify": "सत्यापित करें",
   "authResendCode": "कोड दोबारा भेजें",
   "authResendIn": "{seconds} से. में दोबारा भेजें",

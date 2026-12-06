@@ -531,7 +531,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authCodeSentTo =>
-      'हमने आपके ईमेल पते पर 8 अंकों का कोड भेजा है:\n';
+      'हमने आपके ईमेल पते पर 6 अंकों का कोड भेजा है:\n';
 
   @override
   String get authVerify => 'सत्यापित करें';

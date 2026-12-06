@@ -532,7 +532,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authCheckEmail => 'Revisa tu correo';
 
   @override
-  String get authCodeSentTo => 'Enviamos un código de 8 dígitos a tu correo:\n';
+  String get authCodeSentTo => 'Enviamos un código de 6 dígitos a tu correo:\n';
 
   @override
   String get authVerify => 'Verificar';

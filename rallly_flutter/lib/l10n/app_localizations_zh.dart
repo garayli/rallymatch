@@ -523,7 +523,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authCheckEmail => '请查收邮件';
 
   @override
-  String get authCodeSentTo => '我们已向你的邮箱发送了 8 位验证码：\n';
+  String get authCodeSentTo => '我们已向你的邮箱发送了 6 位验证码：\n';
 
   @override
   String get authVerify => '验证';
