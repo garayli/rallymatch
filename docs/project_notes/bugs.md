@@ -577,7 +577,7 @@ Checked 2026-12-06 over DNS-over-HTTPS (Cloudflare and Google):
 ### Solution
 Not fixable from the repo — DNS, Resend and mailbox steps (also in the PR that changed the OTP length to 6):
 1. ✅ Done 2026-12-06: Cloudflare → kortagel.com → DNS → TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:support@kortagel.com`; resolves on 1.1.1.1 and 8.8.8.8. After ~2 weeks of clean reports, move to `p=quarantine`.
-2. Resend → Domains → kortagel.com: status Verified; turn **off** open tracking and click tracking (tracking pixels and rewritten links hurt deliverability for a 2-line code email).
+2. ✅ Checked 2026-12-06: Resend → Domains → kortagel.com is **Verified**, Resend Forge "Ready", TLS opportunistic, and open/click tracking was never configured (no tracking subdomain) — leave it that way; tracking pixels and rewritten links hurt deliverability for a 2-line code email.
 3. Send one login to your own Gmail and Outlook.com inboxes (`+` alias for Gmail), open "Show original" / "View message source" and check `spf=pass`, `dkim=pass`, `dmarc=pass`. If it still lands in Junk, mark "Not junk" and add `noreply@kortagel.com` to contacts. That trains the filter for that mailbox only.
 4. Optional: in Supabase SMTP settings, sender name `Korta gel!` is fine; replying to `noreply@` bounces — sender `hello@` or `giris@` with a Cloudflare routing rule to support is slightly friendlier to filters.
 

@@ -111,7 +111,7 @@ Login/signup codes are sent by Supabase Auth through Resend. Set up 2026-10-31.
 
 | Item | Value |
 |------|-------|
-| Resend domain | `kortagel.com`, region **eu-west-1** (Ireland). Free plan: 1 domain, 100 emails/day, 3,000/month |
+| Resend domain | `kortagel.com`, region **eu-west-1** (Ireland). Free plan: 1 domain, 100 emails/day, 3,000/month. Open/click tracking **off** (no tracking subdomain) — keep it off |
 | DNS (Cloudflare) | Resend's records: TXT `resend._domainkey` (DKIM), CNAMEs `send` and `rsend` (sending, **DNS only** — a proxied CNAME breaks verification), TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:support@kortagel.com` (added 2026-12-06 — it had been missing since setup, see bugs.md → "Login code lands in Junk"). Reports go to support@ → the owner's Gmail; after ~2 clean weeks move to `p=quarantine`. Receiving: Cloudflare Email Routing is on (MX `route1-3.mx.cloudflare.net`); rule `support@kortagel.com` → the owner's Gmail (active), catch-all disabled. `support@` is the contact address on the privacy policy and `/delete-account/` page. `noreply@` has no inbox |
 | Supabase → Authentication → Emails → SMTP | Custom SMTP **on**: host `smtp.resend.com`, port `465`, user `resend`, password = a Resend API key with Sending access to kortagel.com (stored only in Supabase), sender `noreply@kortagel.com`, name `Korta gel!` |
 | Rate limit | Authentication → Rate Limits → "Rate limit for sending emails": keep it well above the default (e.g. ~100/hour) or a launch day hits it |
