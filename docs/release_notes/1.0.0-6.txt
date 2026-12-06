@@ -1,0 +1,12 @@
+<en-US>
+• The app is now available in 12 languages: English, Türkçe, Deutsch, Français, Español, Português, Italiano, Русский, العربية, हिन्दी, 中文, 日本語. Change it under Profile → Language or on the start screen.
+• Arabic is shown right-to-left.
+• Location now works worldwide: pick your country and city. Players outside Turkey appear in the right place on the map.
+• Layout fixes on small screens.
+</en-US>
+<tr-TR>
+• Uygulama artık 12 dilde: Türkçe, English, Deutsch, Français, Español, Português, Italiano, Русский, العربية, हिन्दी, 中文, 日本語. Dili Profil → Dil'den ya da giriş ekranından değiştirebilirsiniz.
+• Arapça sağdan sola gösteriliyor.
+• Konum artık tüm dünyada çalışıyor: ülkenizi ve şehrinizi seçin. Türkiye dışındaki oyuncular haritada doğru yerde görünüyor.
+• Küçük ekranlarda görünüm düzeltmeleri.
+</tr-TR>
