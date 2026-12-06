@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import '../data/locations.dart';
 import '../data/tr_locations.dart';
+import '../data/world_countries.dart';
 import '../l10n/l10n.dart';
 import '../main.dart' show CourtThemeProvider;
 
-/// Province (il) + district (ilçe) picker. Each field opens a searchable
-/// bottom-sheet list. Reports "<İlçe>, <İl>" via [onChanged], or null while
-/// no district is chosen. An unparsable [initialValue] (legacy free text)
-/// starts on [defaultProvince] with no district.
+/// Country, then for Türkiye province (il) + district (ilçe), for any other
+/// country (or KKTC) a city. Each field opens a searchable bottom-sheet list.
+/// Reports the stored string ("<İlçe>, <İl>" / "<City>, <ISO2>" /
+/// "<Şehir>, KKTC") via [onChanged], or null while no district/city is
+/// chosen. An unparsable [initialValue] (legacy free text) starts on Türkiye,
+/// [defaultProvince], no district.
 class LocationPicker extends StatefulWidget {
   final String? initialValue;
   final ValueChanged<String?> onChanged;
@@ -18,15 +22,61 @@ class LocationPicker extends StatefulWidget {
 }
 
 class _LocationPickerState extends State<LocationPicker> {
-  late String _il;
+  String _country = turkeyCode;
+  String _il = defaultProvince;
   String? _ilce;
+  String? _city;
+  bool _loadingCities = false;
 
   @override
   void initState() {
     super.initState();
-    final parsed = parseTrLocation(widget.initialValue);
-    _il = parsed?.il ?? defaultProvince;
-    _ilce = parsed?.ilce;
+    switch (parseLocation(widget.initialValue)) {
+      case TrLocation(:final il, :final ilce):
+        _il = il;
+        _ilce = ilce;
+      case AbroadLocation(:final country, :final city):
+        _country = country;
+        _city = city;
+        _prefetchCities();
+      case null:
+        break;
+    }
+  }
+
+  // Warms the city list so the City sheet opens without a wait. A failure is
+  // retried (and surfaces) when the sheet is opened.
+  void _prefetchCities() => loadWorldCities().ignore();
+
+  // Search matches the country's name in every UI language and its code.
+  static String _countrySearchText(String code) => [
+        for (final names in countryNames.values) names[code] ?? '',
+        code,
+        if (code == kktcCode) 'Kuzey Kıbrıs',
+      ].join(' ');
+
+  Future<void> _pickCountry() async {
+    final lang = context.languageCode;
+    final ordered = countryNames[lang] ?? countryNames['en'] ?? const {};
+    // Türkiye first, the rest alphabetical in the UI language.
+    final byLabel = {
+      for (final code in [turkeyCode, ...ordered.keys.where((c) => c != turkeyCode)])
+        countryName(code, lang): code,
+    };
+    final picked = await _showSearchSheet(context, context.l10n.locationCountry,
+        byLabel.keys.toList(), countryName(_country, lang),
+        searchText: (label) => _countrySearchText(byLabel[label] ?? label));
+    if (!mounted) return;
+    final code = byLabel[picked];
+    if (code == null || code == _country) return;
+    setState(() {
+      _country = code;
+      _il = defaultProvince;
+      _ilce = null;
+      _city = null;
+    });
+    if (code != turkeyCode) _prefetchCities();
+    widget.onChanged(null);
   }
 
   Future<void> _pickIl() async {
@@ -51,24 +101,85 @@ class _LocationPickerState extends State<LocationPicker> {
     widget.onChanged(formatTrLocation(_il, picked));
   }
 
+  Future<void> _pickCity() async {
+    if (_loadingCities) return; // a second tap while the list loads
+    final country = _country;
+    final List<WorldCity> cities;
+    _loadingCities = true;
+    try {
+      cities = await citiesOf(country);
+    } catch (e) {
+      debugPrint('City list failed to load: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.errorUnknown),
+          behavior: SnackBarBehavior.floating,
+        ));
+      }
+      return;
+    } finally {
+      _loadingCities = false;
+    }
+    if (!mounted || country != _country) return;
+    final byName = {for (final c in cities) c.name: c};
+    final picked = await _showSearchSheet(context, context.l10n.locationCity,
+        byName.keys.toList(), _city,
+        emptyHint: context.l10n.locationCityNoResultsHint,
+        searchText: (name) => switch (byName[name]) {
+              final c? => [c.name, c.asciiName, ...c.aliases].join(' '),
+              null => name,
+            },
+        // "München" finds Munich: show which spelling matched.
+        subtitle: (name, query) {
+          final c = byName[name];
+          if (c == null ||
+              foldTr(c.name).contains(query) ||
+              foldTr(c.asciiName).contains(query)) {
+            return null;
+          }
+          // Prefer a spelling that starts with the query.
+          return c.aliases.where((a) => foldTr(a).startsWith(query)).firstOrNull ??
+              c.aliases.where((a) => foldTr(a).contains(query)).firstOrNull;
+        });
+    if (!mounted || country != _country) return;
+    if (picked == null || picked == _city) return;
+    setState(() => _city = picked);
+    widget.onChanged(formatAbroadLocation(country, picked));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Column(
       children: [
         _PickerField(
-          label: l.locationProvince,
-          value: _il,
-          icon: Icons.location_city_outlined,
-          onTap: _pickIl,
+          label: l.locationCountry,
+          value: countryName(_country, context.languageCode),
+          icon: Icons.public,
+          onTap: _pickCountry,
         ),
         const SizedBox(height: 12),
-        _PickerField(
-          label: l.locationDistrict,
-          value: _ilce,
-          icon: Icons.location_on_outlined,
-          onTap: _pickIlce,
-        ),
+        if (_country == turkeyCode) ...[
+          _PickerField(
+            label: l.locationProvince,
+            value: _il,
+            icon: Icons.location_city_outlined,
+            onTap: _pickIl,
+          ),
+          const SizedBox(height: 12),
+          _PickerField(
+            label: l.locationDistrict,
+            value: _ilce,
+            icon: Icons.location_on_outlined,
+            onTap: _pickIlce,
+          ),
+        ] else
+          _PickerField(
+            label: l.locationCity,
+            value: _city,
+            icon: Icons.location_on_outlined,
+            onTap: _pickCity,
+          ),
       ],
     );
   }
@@ -111,8 +222,13 @@ class _PickerField extends StatelessWidget {
   }
 }
 
+/// [searchText] gives the text a query is matched against (default: the
+/// option itself), case- and Turkish-diacritic-insensitive.
 Future<String?> _showSearchSheet(BuildContext context, String title,
-    List<String> options, String? current, {String? emptyHint}) {
+    List<String> options, String? current,
+    {String? emptyHint,
+    String Function(String option)? searchText,
+    String? Function(String option, String foldedQuery)? subtitle}) {
   final cp = CourtThemeProvider.of(context);
   return showModalBottomSheet<String>(
     context: context,
@@ -126,7 +242,9 @@ Future<String?> _showSearchSheet(BuildContext context, String title,
             title: title,
             options: options,
             current: current,
-            emptyHint: emptyHint),
+            emptyHint: emptyHint,
+            searchText: searchText,
+            subtitle: subtitle),
   );
 }
 
@@ -135,12 +253,17 @@ class _SearchSheet extends StatefulWidget {
   final List<String> options;
   final String? current;
   final String? emptyHint;
+  final String Function(String option)? searchText;
+  // Optional second line for an option, given the folded query (non-empty).
+  final String? Function(String option, String foldedQuery)? subtitle;
 
   const _SearchSheet({
     required this.title,
     required this.options,
     required this.current,
     this.emptyHint,
+    this.searchText,
+    this.subtitle,
   });
 
   @override
@@ -149,6 +272,10 @@ class _SearchSheet extends StatefulWidget {
 
 class _SearchSheetState extends State<_SearchSheet> {
   String _query = '';
+  // Folded search text per option, computed once (city lists are long).
+  late final List<String> _keys = [
+    for (final o in widget.options) foldTr(widget.searchText?.call(o) ?? o),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +283,10 @@ class _SearchSheetState extends State<_SearchSheet> {
     final q = foldTr(_query);
     final items = q.isEmpty
         ? widget.options
-        : widget.options.where((o) => foldTr(o).contains(q)).toList();
+        : [
+            for (var i = 0; i < widget.options.length; i++)
+              if (_keys[i].contains(q)) widget.options[i],
+          ];
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -211,8 +341,15 @@ class _SearchSheetState extends State<_SearchSheet> {
                         itemCount: items.length,
                         itemBuilder: (context, i) {
                           final o = items[i];
+                          final sub =
+                              q.isEmpty ? null : widget.subtitle?.call(o, q);
                           return ListTile(
                             title: Text(o, style: TextStyle(color: cp.text)),
+                            subtitle: sub == null
+                                ? null
+                                : Text(sub,
+                                    style: TextStyle(
+                                        color: cp.muted, fontSize: 12)),
                             trailing: o == widget.current
                                 ? Icon(Icons.check, color: cp.accent)
                                 : null,

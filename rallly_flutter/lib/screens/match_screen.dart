@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/text_direction.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
@@ -21,7 +22,8 @@ import '../widgets/rally_primitives.dart';
 import '../utils/lobby_state.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import '../data/tr_locations.dart';
+import '../data/locations.dart';
+import '../data/tr_locations.dart' show foldTr;
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key});
@@ -53,11 +55,11 @@ class _MatchScreenState extends State<MatchScreen> {
         ? dataService.getPlayers()
         : dataService.getPlayers().where((p) => p.skillLabel == _filter).toList();
     if (_searchQuery.isNotEmpty) {
-      final q = _searchQuery.toLowerCase();
+      final q = foldTr(_searchQuery);
       list = list
           .where((p) =>
-              p.name.toLowerCase().contains(q) ||
-              p.location.toLowerCase().contains(q))
+              foldTr(p.name).contains(q) ||
+              locationSearchText(p.location).contains(q))
           .toList();
     }
     switch (_sortBy) {
@@ -114,8 +116,8 @@ class _MatchScreenState extends State<MatchScreen> {
                           MaterialPageRoute(
                               builder: (_) => const NotificationsScreen())),
                     ),
-                    Positioned(
-                        top: 8, right: 8, child: NotifBadge(count: count)),
+                    PositionedDirectional(
+                        top: 8, end: 8, child: NotifBadge(count: count)),
                   ],
                 ),
               ),
@@ -125,7 +127,7 @@ class _MatchScreenState extends State<MatchScreen> {
                 onTap: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const ProfileScreen())),
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 16),
+                  padding: const EdgeInsetsDirectional.only(end: 16),
                   child: PlayerAvatar(
                     initials: me?.initials ?? '?',
                     gradientStart: me?.avatarGradientStart ?? '#7b4fa6',
@@ -431,7 +433,7 @@ class _ActionChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
           color: active ? cp.accent : cp.surface,
           borderRadius: BorderRadius.circular(RallyRadius.pill),
@@ -442,11 +444,15 @@ class _ActionChip extends StatelessWidget {
           children: [
             Icon(icon, size: 16, color: active ? Colors.white : cp.text2),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: RallyType.bodySM.copyWith(
-                fontWeight: FontWeight.w600,
-                color: active ? Colors.white : cp.text2,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: RallyType.bodySM.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: active ? Colors.white : cp.text2,
+                ),
               ),
             ),
           ],
@@ -477,17 +483,23 @@ class _SectionHeader extends StatelessWidget {
           Spacing.gutter, Spacing.xl, Spacing.gutter, Spacing.sm),
       child: Row(
         children: [
-          Text(title,
-              style: RallyType.eyebrow
-                  .copyWith(color: cp.muted, letterSpacing: 1.4)),
-          const Spacer(),
-          if (action != null)
+          Expanded(
+            child: Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: RallyType.eyebrow
+                    .copyWith(color: cp.muted, letterSpacing: 1.4)),
+          ),
+          if (action != null) ...[
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: onAction,
               child: Text(action!,
+                  maxLines: 1,
                   style: RallyType.caption.copyWith(
                       color: cp.accent, fontWeight: FontWeight.w700)),
             ),
+          ],
         ],
       ),
     );
@@ -547,6 +559,7 @@ class _PlayerCardV2 extends StatelessWidget {
                       Flexible(
                         child: Text(
                           player.name,
+                          textDirection: textDirectionOf(player.name),
                           style: RallyType.titleMD.copyWith(color: cp.text),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -581,7 +594,7 @@ class _PlayerCardV2 extends StatelessWidget {
                     const SizedBox(width: 3),
                     Flexible(
                       child: Text(
-                        displayTrLocation(player.location),
+                        displayLocation(player.location, context.languageCode),
                         style: RallyType.bodySM.copyWith(color: cp.muted),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -688,7 +701,7 @@ class _UpcomingCard extends StatelessWidget {
       onTap: () => showMatchDetailSheet(context, session),
       child: Container(
       width: 160,
-      margin: const EdgeInsets.only(right: Spacing.sm),
+      margin: const EdgeInsetsDirectional.only(end: Spacing.sm),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: cp.surface,
@@ -959,7 +972,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 child: GestureDetector(
                   onTap: () => setState(() => _distance = d),
                   child: Padding(
-                    padding: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsetsDirectional.only(end: 6),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1061,7 +1074,7 @@ class _LobbyCardState extends State<_LobbyCard> {
 
     return Container(
       width: 178,
-      margin: const EdgeInsets.only(right: Spacing.sm),
+      margin: const EdgeInsetsDirectional.only(end: Spacing.sm),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cp.surface,

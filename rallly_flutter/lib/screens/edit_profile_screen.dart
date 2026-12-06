@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../theme/design_tokens.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/location_picker.dart';
+import '../data/locations.dart';
 import '../data/tr_locations.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
@@ -26,8 +27,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final _nameCtrl = TextEditingController(text: widget.player.name);
   // Legacy free-text locations don't parse: start empty so saving needs a pick.
   late final _locationCtrl = TextEditingController(
-      text: switch (parseTrLocation(widget.player.location)) {
-        final p? => formatTrLocation(p.il, p.ilce),
+      text: switch (parseLocation(widget.player.location)) {
+        TrLocation(:final il, :final ilce) => formatTrLocation(il, ilce),
+        AbroadLocation(:final country, :final city) =>
+          formatAbroadLocation(country, city),
         null => '',
       });
   late final _aboutCtrl = TextEditingController(text: widget.player.about);

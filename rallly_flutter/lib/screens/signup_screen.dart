@@ -180,7 +180,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 children: List.generate(4, (i) => Expanded(
                   child: Container(
                     height: 3,
-                    margin: EdgeInsets.only(right: i < 3 ? 6 : 0),
+                    margin: EdgeInsetsDirectional.only(end: i < 3 ? 6 : 0),
                     decoration: BoxDecoration(
                       color: i <= _step ? RallyColors.accent : RallyColors.border2,
                       borderRadius: BorderRadius.circular(2),
@@ -486,7 +486,7 @@ class _Step4 extends StatelessWidget {
                   },
                   child: AnimatedContainer(
                     duration: 160.ms,
-                    margin: const EdgeInsets.only(right: 4),
+                    margin: const EdgeInsetsDirectional.only(end: 4),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
                       color: isSelected ? RallyColors.accent : RallyColors.white,
@@ -499,16 +499,9 @@ class _Step4 extends StatelessWidget {
                     child: Column(
                       children: [
                         Text(
-                          dayLabel(context.l10n, d).substring(0, 1),
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected ? Colors.white70 : RallyColors.muted,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                        Text(
-                          dayLabel(context.l10n, d).substring(1),
+                          dayLabel(context.l10n, d),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -543,7 +536,7 @@ class _Step4 extends StatelessWidget {
                   },
                   child: AnimatedContainer(
                     duration: 160.ms,
-                    margin: const EdgeInsets.only(right: 8),
+                    margin: const EdgeInsetsDirectional.only(end: 8),
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
                     decoration: BoxDecoration(
                       color: isSelected ? RallyColors.accentLight : RallyColors.white,

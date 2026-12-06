@@ -342,3 +342,49 @@ Review: Developer (Opus) + Code Reviewer (Opus). Reviewer found dark-mode value 
 - [x] Generic rule-engine backfill deleted unrun — the survey showed 25 rows, so an explicit map was the right size. Method written up as ADR-018 in `docs/project_notes/decisions.md`.
 
 **Verified on the Android emulator (2026-11-27):** signed-in profile in Pendik → "Me" marker lands in Pendik (Çamçeşme), map centres there, attribution expands to "© OpenStreetMap contributors / © GeoNames (CC BY 4.0)". `flutter analyze` clean, 84/84 tests pass.
+
+---
+
+## Language setting + locations abroad (2026-12-06)
+
+Request: add an in-app language setting; users abroad must land in the right place on the map (the Cyprus user's stored location is `"cyprus kyrenia"`, which `parseTrLocation()` can't read → no "you" marker, map on the İstanbul fallback; same for 2× `"Baku"`).
+
+### A. Language setting
+- [x] `LocaleNotifier` (ValueNotifier<Locale?>, null = follow device) in `main.dart`, persisted in prefs key `app_locale`, loaded before `runApp` like `courtThemeNotifier`
+- [x] `MaterialApp.router(locale: …)` driven by it; existing `localeResolutionCallback` stays for the "System" case
+- [x] Profile → settings row "Dil / Language" → bottom sheet: Sistem dili · Türkçe · English (same style as the court-theme picker)
+- [x] l10n keys TR + EN, `flutter gen-l10n`
+- [x] ADR-011 updated ("No in-app language picker yet" → picker exists)
+
+### B. Locations worldwide (user, 2026-12-06: "usable by people of any language, from anywhere in the world, before the store release")
+- [x] Picker gets a **Country** field first (default Türkiye). Türkiye → existing il/ilçe fields, unchanged. Any other country → one searchable **City** field.
+- [x] City data: GeoNames `cities15000` (CC BY 4.0, already attributed on the map) as a lazily loaded asset, Turkey excluded (il/ilçe covers it). Country names TR + EN from CLDR as a generated Dart map.
+- [x] Stored value stays `"<city>, <country key>"` in `profiles.location` (no schema change): abroad = `"<GeoNames name>, <ISO2>"` e.g. `"Baku, AZ"`; KKTC (user's choice) is its own entry with Turkish names, e.g. `"Girne, KKTC"` (Lefkoşa, Girne, Gazimağusa, Güzelyurt, İskele, Lefke). Display localizes only the country part (ADR-011).
+- [x] Map: "you" marker + centre from the city's coordinates; parsing/display shared with Turkey's
+- [x] Unsupported device languages fall back to **English** (was Turkish) — a German phone should not open in Turkish
+- [ ] Data fix (SQL written, **not yet run**) (ADR-018, run by the user in the Supabase SQL editor): survey first, then `"cyprus kyrenia"` → `"Girne, KKTC"`, `"Baku"` → `"Baku, AZ"`, backup + rollback. File: `docs/migrations/2026-12-06_backfill_abroad_locations.sql`
+- [x] Tests: parsing/coords/display for abroad + KKTC values, picker country switch, locale switch, ARB key parity
+
+Out of scope: real coordinates for other players' pins / courts (still placeholders around Beşiktaş), any geocoding service.
+
+Review: Developer (Opus), Code Reviewer (Opus) → APPROVED with 3 low findings (double-tap/errors on first City load, exact-name-before-asciiname, player search not folding İ/ı) — all fixed. Tester (Sonnet) added 13 edge-case tests. `flutter analyze` clean, `flutter test` 205/205. City asset: 32,718 cities / 243 countries, 1.08 MB (≈467 KB gzipped). Emulator check (Android, 2026-12-06): language switch EN→TR is instant and survives an app restart; Pendik user's marker unchanged; picker Türkiye → KKTC clears the city and disables Kaydet, KKTC lists its 6 cities, "kibris" finds Kıbrıs + KKTC. Found and fixed there: GeoNames stores many big cities under English names ("Munich", "Vienna", "Rome"), so "münchen"/"wien"/"münih" found nothing → search aliases for cities ≥250k (asset now 1.33 MB); header "İL / İLÇE" → "KONUM". Final: analyze clean, 208/208 tests. Nothing was saved to the production profile during the check, so the abroad map marker was verified by tests only.
+
+---
+
+## 12 languages, no "System language" option (2026-12-06, same PR)
+
+User: drop "System language"; the user picks the language. Ship the 10–12 most used languages (e.g. Arabic). Chosen: tr, en, de, ru, ar, es, fr, pt, it, zh (Simplified), ja, hi. First launch: device language if it's one of these, else English; language button on the landing screen; Profile list has only the 12 languages.
+
+- [x] Language sheet: no System entry; current language checked; saved choice in `app_locale` (an old saved "system"/null just keeps device resolution until the user picks)
+- [x] Landing screen: language button before sign-up
+- [x] ARB files for de, ru, ar, es, fr, pt, it, zh, ja, hi (machine-translated — native-speaker review recommended before store release), `flutter gen-l10n`
+- [x] Arabic RTL: audit left/right-only paddings, alignments, icons; Directionality-aware variants
+- [x] Country names for all 12 languages (CLDR) in `world_countries.dart`
+- [x] Android `locales_config.xml` + `localeFilters`, iOS `CFBundleLocalizations`
+- [x] Tests: every locale renders key screens at 360x740 without overflow (existing widget_test loop), ARB parity
+- [x] Docs: ADR-011, CLAUDE.md
+
+Review: infra Developer (Opus); 10 ARBs translated by 5 parallel Sonnet agents (492 keys each, placeholders/plurals checked by script); RTL pass + overflow fixes (Sonnet). Code Reviewer (Opus) twice → CHANGES REQUIRED both times, all fixed: section-header/landing flex caps, day labels sliced by character (broken in ar/zh/hi → `dayNarrowLabel`), de/ar "afternoon" meant "noon". Emulator (Android): 12-language sheet without System; Arabic flips correctly; fixed there: wordmark showed "!Korta gel" in RTL, Latin names ellipsized on the wrong side (→ `textDirectionOf`), "Karte" link floated mid-row. Final: analyze clean, 357/357 tests.
+Open: native-speaker review of the 10 machine translations before store listings in those languages; iOS `<lang>.lproj/InfoPlist.strings` are English copies and not in an Xcode project yet; non-Latin scripts render in the system fallback font (Plus Jakarta Sans / Instrument Serif are Latin-only).
+Final check (user asked for a reviewer pass + emulator recheck): Opus Code Reviewer approved the last layout fixes. Emulator: Arabic/English Match-tab headers correct (map link at the end). The map player card could not be reached (OSM tiles not loading on the emulator, pins are placeholders 20 km away) — covered by review + tests only. Landing screen checked signed-out in a local web build at 360x740 with real fonts: found the main CTA overflowing by 14px in en/de/es (test font had hidden it) → `RallyButton` label wraps to 2 lines; top bar sign-in capped at 140dp so the language button stays the only flex child. Reviewed (Opus, approved), de/es/ar rechecked in the browser. 370/370 tests; new `landing_overflow_test.dart` loads Roboto from the Flutter SDK so widths are closer to real fonts.
+

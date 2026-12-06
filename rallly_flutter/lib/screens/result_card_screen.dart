@@ -271,7 +271,7 @@ class _CardPlayer extends StatelessWidget {
     return Column(
       children: [
         Stack(
-          alignment: Alignment.topRight,
+          alignment: AlignmentDirectional.topEnd,
           children: [
             PlayerAvatar(
               initials: initials,

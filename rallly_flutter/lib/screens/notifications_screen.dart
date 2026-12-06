@@ -194,7 +194,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           children: [
             // ─── Header ─────────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: const EdgeInsetsDirectional.fromSTEB(
                   Spacing.gutter, Spacing.lg, Spacing.md, Spacing.sm),
               child: Row(
                 children: [

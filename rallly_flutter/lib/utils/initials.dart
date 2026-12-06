@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 /// Up to two uppercase initials from a display name ("Leyla Garayli" → "LG").
 /// Falls back to '?' so the NOT NULL `profiles.initials` column never gets null.
 String initialsOf(String name) {
@@ -6,7 +8,7 @@ String initialsOf(String name) {
       .split(RegExp(r'\s+'))
       .where((w) => w.isNotEmpty)
       .take(2)
-      .map((w) => w[0])
+      .map((w) => w.characters.first)
       .join()
       .toUpperCase();
   return initials.isEmpty ? '?' : initials;

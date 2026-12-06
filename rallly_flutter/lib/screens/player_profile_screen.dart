@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/text_direction.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
@@ -8,7 +9,7 @@ import 'reputation_screen.dart';
 import 'messages_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import '../data/tr_locations.dart';
+import '../data/locations.dart';
 
 class PlayerProfileScreen extends StatelessWidget {
   final Player player;
@@ -74,6 +75,7 @@ class PlayerProfileScreen extends StatelessWidget {
                           children: [
                             Text(
                               player.name,
+                              textDirection: textDirectionOf(player.name),
                               style: const TextStyle(
                                 fontFamily: 'InstrumentSerif',
                                 fontSize: 32,
@@ -88,7 +90,7 @@ class PlayerProfileScreen extends StatelessWidget {
                                     size: 13,
                                     color: RallyColors.textSecondary),
                                 const SizedBox(width: 3),
-                                Text(displayTrLocation(player.location),
+                                Text(displayLocation(player.location, context.languageCode),
                                     style: const TextStyle(
                                         fontSize: 13,
                                         color: RallyColors.textSecondary)),
@@ -376,7 +378,7 @@ class _AvailabilityGrid extends StatelessWidget {
         return Expanded(
           child: Column(
             children: [
-              Text(dayLabel(context.l10n, day).substring(0, 1),
+              Text(dayNarrowLabel(context.localeName, day),
                   style: const TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,

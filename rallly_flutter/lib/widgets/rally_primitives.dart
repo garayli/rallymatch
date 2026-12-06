@@ -263,6 +263,7 @@ class RallyWordmark extends StatelessWidget {
       label: 'Korta gel!',
       excludeSemantics: true,
       child: RichText(
+        textDirection: TextDirection.ltr,
         text: TextSpan(
           children: [
             TextSpan(text: 'Korta ', style: style.copyWith(color: accent)),

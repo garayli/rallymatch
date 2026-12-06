@@ -172,6 +172,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courtThemeGrassSub => 'Wimbledon style';
 
   @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageSubtitle => 'Choose the app language';
+
+  @override
+  String get languageName => 'English';
+
+  @override
   String get photoUploadSoon => 'Photo upload coming soon';
 
   @override
@@ -584,7 +593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signupNameHint => 'e.g. Alex Morgan';
 
   @override
-  String get signupLocationLabel => 'PROVINCE / DISTRICT';
+  String get signupLocationLabel => 'LOCATION';
 
   @override
   String get locationProvince => 'Province';
@@ -601,6 +610,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationNoResultsHint =>
       'Pick the district, not the neighbourhood (e.g. Kurtköy → Pendik)';
+
+  @override
+  String get locationCountry => 'Country';
+
+  @override
+  String get locationCity => 'City';
+
+  @override
+  String get locationCityNoResultsHint =>
+      'Not listed? Pick the nearest larger city';
 
   @override
   String get signupStep2Title => 'Which sports do you play?';

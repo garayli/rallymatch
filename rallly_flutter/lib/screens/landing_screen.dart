@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/rally_primitives.dart';
+import '../widgets/language_sheet.dart';
 import '../l10n/l10n.dart';
 
 class LandingScreen extends StatelessWidget {
@@ -50,118 +51,155 @@ class LandingScreen extends StatelessWidget {
 
           // ── Content ───────────────────────────────────────────────────────
           SafeArea(
-            child: Column(
-              children: [
-                // Logo bar
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
-                  child: Row(
-                    children: [
-                      const RallyWordmark(
-                          size: 28,
-                          accent: RallyColors.accent3,
-                          ink: Colors.white),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: onSignIn,
-                        child: Text(
-                          context.l10n.landingSignInButton,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w600,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
+                        // Logo bar
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
+                          child: Row(
+                            children: [
+                              const RallyWordmark(
+                                  size: 28,
+                                  accent: RallyColors.accent3,
+                                  ink: Colors.white),
+                              // Pick the language before signing up.
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: TextButton.icon(
+                                    onPressed: () => showLanguageSheet(context),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.white70,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8),
+                                    ),
+                                    icon: const Icon(Icons.language, size: 18),
+                                    label: Text(
+                                      context.l10n.languageName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 140),
+                                child: TextButton(
+                                  onPressed: onSignIn,
+                                  child: Text(
+                                    context.l10n.landingSignInButton,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ).animate().fadeIn(delay: 100.ms),
+                        ).animate().fadeIn(delay: 100.ms),
 
-                // Hero text
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 48, 28, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.landingHeadline,
-                        style: const TextStyle(
-                          fontFamily: 'InstrumentSerif',
-                          fontSize: 52,
-                          color: Colors.white,
-                          letterSpacing: -2,
-                          height: 1.05,
-                        ),
-                      ).animate().fadeIn(delay: 200.ms).slideY(
-                            begin: 0.2,
-                            end: 0,
-                            delay: 200.ms,
-                            curve: Curves.easeOut,
+                        // Hero text
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(28, 48, 28, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.l10n.landingHeadline,
+                                style: const TextStyle(
+                                  fontFamily: 'InstrumentSerif',
+                                  fontSize: 52,
+                                  color: Colors.white,
+                                  letterSpacing: -2,
+                                  height: 1.05,
+                                ),
+                              ).animate().fadeIn(delay: 200.ms).slideY(
+                                    begin: 0.2,
+                                    end: 0,
+                                    delay: 200.ms,
+                                    curve: Curves.easeOut,
+                                  ),
+                              const SizedBox(height: 18),
+                              Text(
+                                context.l10n.landingSubtitle,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 16,
+                                  height: 1.6,
+                                ),
+                              ).animate().fadeIn(delay: 350.ms),
+                            ],
                           ),
-                      const SizedBox(height: 18),
-                      Text(
-                        context.l10n.landingSubtitle,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 16,
-                          height: 1.6,
                         ),
-                      ).animate().fadeIn(delay: 350.ms),
-                    ],
+
+                        const Spacer(),
+
+                        const SizedBox(height: 28),
+
+                        // ── CTA card ──────────────────────────────────────────────────
+                        Container(
+                          margin: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: RallyColors.bg,
+                            borderRadius: BorderRadius.circular(28),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 40,
+                                offset: const Offset(0, -10),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              RallyButton(
+                                label: context.l10n.landingGetStarted,
+                                onPressed: onGetStarted,
+                                icon: Icons.sports_tennis,
+                              ),
+                              const SizedBox(height: 12),
+                              RallyButton(
+                                label: context.l10n.landingHaveAccount,
+                                onPressed: onSignIn,
+                                outlined: true,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                context.l10n.landingTerms,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: RallyColors.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ).animate().fadeIn(delay: 500.ms).slideY(
+                              begin: 0.1,
+                              end: 0,
+                              delay: 500.ms,
+                              curve: Curves.easeOut,
+                            ),
+
+                        const SizedBox(height: 24),
+                      ],
+                    ),
                   ),
                 ),
-
-                const Spacer(),
-
-                const SizedBox(height: 28),
-
-                // ── CTA card ──────────────────────────────────────────────────
-                Container(
-                  margin: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: RallyColors.bg,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 40,
-                        offset: const Offset(0, -10),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      RallyButton(
-                        label: context.l10n.landingGetStarted,
-                        onPressed: onGetStarted,
-                        icon: Icons.sports_tennis,
-                      ),
-                      const SizedBox(height: 12),
-                      RallyButton(
-                        label: context.l10n.landingHaveAccount,
-                        onPressed: onSignIn,
-                        outlined: true,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        context.l10n.landingTerms,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: RallyColors.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ).animate().fadeIn(delay: 500.ms).slideY(
-                      begin: 0.1,
-                      end: 0,
-                      delay: 500.ms,
-                      curve: Curves.easeOut,
-                    ),
-
-                const SizedBox(height: 24),
-              ],
+              ),
             ),
           ),
         ],
@@ -169,7 +207,6 @@ class LandingScreen extends StatelessWidget {
     );
   }
 }
-
 
 // ─── Court line painter ───────────────────────────────────────────────────────
 class _CourtPainter extends CustomPainter {

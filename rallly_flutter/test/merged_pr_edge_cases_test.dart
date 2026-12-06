@@ -1,6 +1,6 @@
 // Pre-deploy edge cases for PRs #31-#33 (pure logic, no theme / google_fonts).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rallly/data/tr_locations.dart';
+import 'package:rallly/data/locations.dart';
 import 'package:rallly/l10n/app_localizations_en.dart';
 import 'package:rallly/l10n/app_localizations_tr.dart';
 import 'package:rallly/services/clarity_service.dart';
@@ -81,28 +81,28 @@ void main() {
     });
   });
 
-  group('displayTrLocation extra cases', () {
+  group('displayLocation (Türkiye) extra cases', () {
     test('uppercase / lowercase dotless-ı / extra spaces still map Merkez', () {
-      expect(displayTrLocation('MERKEZ, ADIYAMAN'), 'Adıyaman');
-      expect(displayTrLocation('  Merkez ,   Adıyaman  '), 'Adıyaman');
-      expect(displayTrLocation('Merkez,Adıyaman'), 'Adıyaman');
-      expect(displayTrLocation('merkez, adıyaman'), 'Adıyaman');
+      expect(displayLocation('MERKEZ, ADIYAMAN', 'tr'), 'Adıyaman');
+      expect(displayLocation('  Merkez ,   Adıyaman  ', 'tr'), 'Adıyaman');
+      expect(displayLocation('Merkez,Adıyaman', 'tr'), 'Adıyaman');
+      expect(displayLocation('merkez, adıyaman', 'tr'), 'Adıyaman');
     });
 
     test('non-Merkez canonicalisation is not applied (display unchanged)', () {
-      expect(displayTrLocation('pendik, istanbul'), 'pendik, istanbul');
+      expect(displayLocation('pendik, istanbul', 'tr'), 'pendik, istanbul');
     });
 
     test('Merkez in a province without a Merkez district stays', () {
-      expect(displayTrLocation('Merkez, İstanbul'), 'Merkez, İstanbul');
+      expect(displayLocation('Merkez, İstanbul', 'tr'), 'Merkez, İstanbul');
     });
 
     test('legacy / malformed text unchanged', () {
-      expect(displayTrLocation('Merkez'), 'Merkez');
-      expect(displayTrLocation('Merkez, Adıyaman, Türkiye'),
+      expect(displayLocation('Merkez', 'tr'), 'Merkez');
+      expect(displayLocation('Merkez, Adıyaman, Türkiye', 'tr'),
           'Merkez, Adıyaman, Türkiye');
-      expect(displayTrLocation(', Adıyaman'), ', Adıyaman');
-      expect(displayTrLocation('   '), '   ');
+      expect(displayLocation(', Adıyaman', 'tr'), ', Adıyaman');
+      expect(displayLocation('   ', 'tr'), '   ');
     });
   });
 

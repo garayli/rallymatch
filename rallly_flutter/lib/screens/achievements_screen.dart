@@ -197,9 +197,9 @@ class _BadgeCard extends StatelessWidget {
                 ),
               ),
               if (!badge.earned)
-                Positioned(
+                PositionedDirectional(
                   bottom: 0,
-                  right: 0,
+                  end: 0,
                   child: Container(
                     width: 18,
                     height: 18,

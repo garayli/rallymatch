@@ -4,7 +4,8 @@ import '../models/models.dart';
 import '../main.dart' show CourtThemeProvider;
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import '../data/tr_locations.dart';
+import '../data/locations.dart';
+import '../utils/text_direction.dart';
 
 // ─── Gradient Avatar ─────────────────────────────────────────────────────────
 class PlayerAvatar extends StatelessWidget {
@@ -184,9 +185,10 @@ class PlayerCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(
+                      Flexible(
                         child: Text(
                           player.name,
+                          textDirection: textDirectionOf(player.name),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
@@ -196,7 +198,12 @@ class PlayerCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      SkillBadge(label: player.skillLabel),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SkillBadge(label: player.skillLabel),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -206,7 +213,7 @@ class PlayerCard extends StatelessWidget {
                           size: 12, color: RallyColors.muted),
                       const SizedBox(width: 3),
                       Expanded(
-                        child: Text(displayTrLocation(player.location),
+                        child: Text(displayLocation(player.location, context.languageCode),
                             style: const TextStyle(
                                 fontSize: 12, color: RallyColors.muted),
                             overflow: TextOverflow.ellipsis,
@@ -221,31 +228,42 @@ class PlayerCard extends StatelessWidget {
                 ],
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                MatchScoreBadge(score: player.matchScore),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: onRequest,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: cp.accent,
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: Text(
-                      context.l10n.requestShort,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 84),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: MatchScoreBadge(score: player.matchScore),
+                  ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: GestureDetector(
+                      onTap: onRequest,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: cp.accent,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: Text(
+                          context.l10n.requestShort,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -335,7 +353,14 @@ class RallyButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-              Text(label),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  softWrap: true,
+                ),
+              ),
             ],
           );
 

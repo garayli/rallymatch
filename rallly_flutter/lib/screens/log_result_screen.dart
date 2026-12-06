@@ -271,6 +271,7 @@ class _LogResultScreenState extends State<LogResultScreen> {
               TextField(
                 controller: _guestPhoneCtrl,
                 keyboardType: TextInputType.phone,
+                textDirection: TextDirection.ltr,
                 onChanged: (_) => setState(() {}),
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -474,6 +475,7 @@ class _ScoreInput extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
+      textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
       style: const TextStyle(fontFamily: 'InstrumentSerif', fontSize: 24, letterSpacing: -0.5),

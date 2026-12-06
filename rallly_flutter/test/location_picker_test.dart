@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rallly/data/locations.dart';
 import 'package:rallly/data/tr_locations.dart';
 import 'package:rallly/l10n/app_localizations.dart';
 import 'package:rallly/main.dart' show CourtThemeProvider;
@@ -117,7 +118,83 @@ void main() {
       final empty = tester
           .widgetList<InputDecorator>(find.byType(InputDecorator))
           .map((d) => d.isEmpty);
-      expect(empty, [false, true]);
+      // Country (Türkiye), il (İstanbul), ilçe (empty).
+      expect(empty, [false, false, true]);
+    });
+
+    testWidgets('foreign country shows one city field and stores "<city>, <CC>"',
+        (tester) async {
+      String? value = 'unchanged';
+      await tester.pumpWidget(_app(LocationPicker(
+          initialValue: 'Pendik, İstanbul', onChanged: (v) => value = v)));
+
+      await tester.tap(openField('Ülke'));
+      await tester.pumpAndSettle();
+      // Türkiye is listed first.
+      expect(
+          tester.widget<Text>(find.descendant(
+              of: find.byType(ListTile).first, matching: find.byType(Text))).data,
+          'Türkiye');
+      // Search matches other languages' names too.
+      await tester.enterText(find.byType(TextField), 'azerbaijan');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Azerbaycan'));
+      await tester.pumpAndSettle();
+
+      // Country change clears the location; il/ilçe give way to City.
+      expect(value, isNull);
+      expect(find.text('İl'), findsNothing);
+      expect(find.text('İlçe'), findsNothing);
+      expect(find.text('Şehir'), findsOneWidget);
+
+      await tester.tap(openField('Şehir'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'atlantis');
+      await tester.pumpAndSettle();
+      expect(find.text('Şehriniz listede yoksa en yakın büyük şehri seçin'),
+          findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'BAKU');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Baku'));
+      await tester.pumpAndSettle();
+      expect(value, 'Baku, AZ');
+      expect(find.text('Baku'), findsOneWidget);
+
+      // Back to Türkiye: il/ilçe again, value cleared.
+      await tester.tap(openField('Ülke'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'türk');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Türkiye'));
+      await tester.pumpAndSettle();
+      expect(value, isNull);
+      expect(find.text('İlçe'), findsOneWidget);
+    });
+
+    testWidgets('KKTC offers its Turkish city names', (tester) async {
+      String? value;
+      await tester.pumpWidget(_app(LocationPicker(onChanged: (v) => value = v)));
+      await tester.tap(openField('Ülke'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'kuzey kıbrıs');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'KKTC'));
+      await tester.pumpAndSettle();
+      await tester.tap(openField('Şehir'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ListTile), findsNWidgets(kktcCities.length));
+      await tester.tap(find.widgetWithText(ListTile, 'Girne'));
+      await tester.pumpAndSettle();
+      expect(value, 'Girne, KKTC');
+    });
+
+    testWidgets('stored abroad value preselects its country and city',
+        (tester) async {
+      await tester.pumpWidget(
+          _app(LocationPicker(initialValue: 'baku, az', onChanged: (_) {})));
+      expect(find.text('Azerbaycan'), findsOneWidget);
+      expect(find.text('baku'), findsOneWidget);
+      expect(find.text('İl'), findsNothing);
     });
 
     testWidgets('helper picks il then ilçe', (tester) async {

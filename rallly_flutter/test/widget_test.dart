@@ -18,11 +18,13 @@ import 'package:rallly/screens/log_result_screen.dart';
 import 'package:rallly/screens/lobby_link_screen.dart';
 import 'package:rallly/utils/uuid.dart';
 import 'package:rallly/screens/match_screen.dart';
+import 'package:rallly/screens/landing_screen.dart';
 import 'package:rallly/services/push_service.dart';
 import 'package:rallly/screens/my_results_screen.dart';
 import 'package:rallly/screens/games_screen.dart';
 import 'package:rallly/screens/notifications_screen.dart';
 import 'package:rallly/theme/app_theme.dart';
+import 'package:rallly/widgets/shared_widgets.dart';
 
 import 'location_picker_helpers.dart';
 
@@ -363,12 +365,18 @@ void main() {
     Map<String, dynamic> arb(String lang) => jsonDecode(
         File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>;
 
-    test('every Turkish string has an English translation and vice versa', () {
-      final tr = arb('tr').keys.where((k) => !k.startsWith('@')).toSet();
-      final en = arb('en').keys.where((k) => !k.startsWith('@')).toSet();
-      expect(tr.difference(en), isEmpty, reason: 'missing in app_en.arb');
-      expect(en.difference(tr), isEmpty, reason: 'missing in app_tr.arb');
-    });
+    // Every ARB has exactly the template's keys (missing ones would silently
+    // fall back to Turkish).
+    for (final locale in AppLocalizations.supportedLocales) {
+      final lang = locale.languageCode;
+      if (lang == 'tr') continue;
+      test('app_$lang.arb has every template string and no extras', () {
+        final tr = arb('tr').keys.where((k) => !k.startsWith('@')).toSet();
+        final other = arb(lang).keys.where((k) => !k.startsWith('@')).toSet();
+        expect(tr.difference(other), isEmpty, reason: 'missing in app_$lang.arb');
+        expect(other.difference(tr), isEmpty, reason: 'missing in app_tr.arb');
+      });
+    }
 
     test('stored profile values map to localized labels', () async {
       final tr = await AppLocalizations.delegate.load(const Locale('tr'));
@@ -391,6 +399,8 @@ void main() {
   group('Layout at 360x740 in every supported locale', () {
     final screens = <String, Widget Function()>{
       'MatchScreen': () => const MatchScreen(),
+      'LandingScreen': () => LandingScreen(onGetStarted: () {}, onSignIn: () {}),
+      'PlayerCard': () => Scaffold(body: PlayerCard(player: _player())),
       'LogResultScreen': () => const LogResultScreen(),
       'CreateGameScreen': () => const CreateGameScreen(),
       'AchievementsScreen': () => const AchievementsScreen(),
@@ -432,6 +442,26 @@ void main() {
           expect(tester.takeException(), isNull);
         });
       }
+    }
+  });
+
+  // The landing top bar (wordmark, language button, sign in) must fit a
+  // narrow phone in every language. Tall view: only the width is under test.
+  group('LandingScreen top bar at 360 wide', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets(locale.languageCode, (tester) async {
+        tester.view.physicalSize = const Size(360, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(_wrap(
+            LandingScreen(onGetStarted: () {}, onSignIn: () {}),
+            locale: locale));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(tester.takeException(), isNull);
+        expect(find.byIcon(Icons.language), findsOneWidget);
+      });
     }
   });
 
