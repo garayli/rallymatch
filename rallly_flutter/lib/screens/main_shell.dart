@@ -295,8 +295,8 @@ class _NavItem extends StatelessWidget {
               children: [
                 Icon(active ? activeIcon : icon, color: color, size: 24),
                 if (badge > 0)
-                  Positioned(
-                    top: -2, right: -4,
+                  PositionedDirectional(
+                    top: -2, end: -4,
                     child: NotifBadge(count: badge),
                   ),
               ],

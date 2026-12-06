@@ -45,7 +45,9 @@ android {
     // (otherwise it only sees those bundled by dependencies). Keep in sync
     // with lib/l10n/app_*.arb and res/xml/locales_config.xml.
     androidResources {
-        localeFilters += listOf("tr", "en")
+        localeFilters += listOf(
+            "tr", "en", "de", "ru", "ar", "es", "fr", "pt", "it", "zh", "ja", "hi",
+        )
     }
 
     signingConfigs {

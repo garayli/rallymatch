@@ -9,7 +9,7 @@ import '../models/models.dart';
 import '../services/data_service.dart';
 import '../services/push_service.dart';
 import '../main.dart'
-    show supabase, CourtThemeProvider, courtThemeNotifier, localeNotifier;
+    show supabase, CourtThemeProvider, courtThemeNotifier;
 import 'edit_profile_screen.dart';
 import 'reputation_screen.dart';
 import 'achievements_screen.dart';
@@ -155,8 +155,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                         gradientEnd: me?.avatarGradientEnd ?? '#a97fcb',
                         size: 84,
                       ),
-                      Positioned(
-                        bottom: 2, right: 2,
+                      PositionedDirectional(
+                        bottom: 2, end: 2,
                         child: GestureDetector(
                           onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -475,17 +475,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                 cp: cp,
                 onTap: () => _showThemePicker(context, cp),
               ),
-              // Listens itself: System ↔ the device's language changes no
-              // Localizations, so nothing else would rebuild this row.
-              ValueListenableBuilder<Locale?>(
-                valueListenable: localeNotifier,
-                builder: (context, locale, _) => _SettingsItem(
-                  icon: Icons.language,
-                  label: l.languageTitle,
-                  sub: languageLabel(l, locale),
-                  cp: cp,
-                  onTap: () => showLanguageSheet(context),
-                ),
+              _SettingsItem(
+                icon: Icons.language,
+                label: l.languageTitle,
+                sub: l.languageName,
+                cp: cp,
+                onTap: () => showLanguageSheet(context),
               ),
               _SettingsItem(
                 icon: Icons.lock_outline,
@@ -851,7 +846,7 @@ class _StatBox extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         decoration: BoxDecoration(
-          border: Border(right: BorderSide(color: cp.border)),
+          border: BorderDirectional(end: BorderSide(color: cp.border)),
         ),
         child: Column(
           children: [

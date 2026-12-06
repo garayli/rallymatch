@@ -69,7 +69,6 @@
   "courtThemeGrassSub": "Wimbledon tarzı",
   "languageTitle": "Dil",
   "languageSubtitle": "Uygulamanın dilini seç",
-  "languageSystem": "Sistem dili",
   "languageName": "Türkçe",
   "@languageName": {
     "description": "This language's own name (endonym), shown in the language picker whatever the UI language"

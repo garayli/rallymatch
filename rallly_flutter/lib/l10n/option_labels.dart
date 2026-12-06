@@ -2,6 +2,8 @@
 // (sports, skill_level, available_days, time_prefs). The stored values must
 // not change with the UI language — only what is shown does. Unknown values
 // (e.g. written by an older client) fall back to the raw string.
+import 'package:intl/intl.dart';
+import '../config/profile_options.dart';
 import '../theme/app_theme.dart';
 import 'app_localizations.dart';
 
@@ -82,3 +84,12 @@ String courtThemeLabel(AppLocalizations l, CourtTheme t) => switch (t) {
       CourtTheme.hard => l.courtThemeHard,
       CourtTheme.grass => l.courtThemeGrass,
     };
+
+/// Single-letter weekday for the availability strip, from the locale's own
+/// narrow weekday names (never slice a translated label: breaks ar/zh/hi).
+String dayNarrowLabel(String locale, String v) {
+  final i = dayOptions.indexOf(v);
+  if (i < 0) return v;
+  // 2024-01-01 is a Monday.
+  return DateFormat('EEEEE', locale).format(DateTime(2024, 1, 1 + i));
+}

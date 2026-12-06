@@ -66,7 +66,7 @@ class _InstallBannerState extends State<InstallBanner> {
         return Container(
           margin: const EdgeInsets.fromLTRB(
               Spacing.md, 0, Spacing.md, Spacing.sm),
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
               Spacing.md, Spacing.sm, Spacing.xs, Spacing.sm),
           decoration: BoxDecoration(
             color: cp.surface,

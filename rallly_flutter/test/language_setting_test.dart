@@ -40,6 +40,14 @@ void main() {
     const supported = AppLocalizations.supportedLocales;
 
     test('exact language match wins', () {
+      expect(resolveAppLocale([const Locale('de', 'DE')], supported),
+          const Locale('de'));
+      expect(
+          resolveAppLocale([
+            const Locale.fromSubtags(
+                languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN')
+          ], supported),
+          const Locale('zh'));
       expect(resolveAppLocale([const Locale('tr', 'TR')], supported),
           const Locale('tr'));
       expect(resolveAppLocale([const Locale('en', 'GB')], supported),
@@ -49,12 +57,12 @@ void main() {
     test('a later supported device language beats the fallback', () {
       expect(
           resolveAppLocale(
-              [const Locale('de', 'DE'), const Locale('tr')], supported),
+              [const Locale('ko', 'KR'), const Locale('tr')], supported),
           const Locale('tr'));
     });
 
     test('unsupported device language falls back to English', () {
-      expect(resolveAppLocale([const Locale('de', 'DE')], supported),
+      expect(resolveAppLocale([const Locale('ko', 'KR')], supported),
           const Locale('en'));
       expect(resolveAppLocale(null, supported), const Locale('en'));
       expect(resolveAppLocale(const [], supported), const Locale('en'));
@@ -85,7 +93,7 @@ void main() {
     });
   });
 
-  testWidgets('choosing English in the sheet switches the UI',
+  testWidgets('the sheet lists every language by its own name, no System entry',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     localeNotifier.value = const Locale('tr');
@@ -96,15 +104,48 @@ void main() {
 
     await tester.tap(find.text('Dil'));
     await tester.pumpAndSettle();
-    // System language + every supported locale by its own name.
-    expect(find.text('Sistem dili'), findsOneWidget);
-    expect(find.text('Türkçe'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Sistem dili'), findsNothing);
+    for (final name in [
+      'Türkçe',
+      'English',
+      'Deutsch',
+      'Русский',
+      'العربية',
+      'Español',
+      'Français',
+      'Português',
+      'Italiano',
+      '中文',
+      '日本語',
+      'हिन्दी'
+    ]) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
 
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(localeNotifier.value, const Locale('en'));
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('Dil'), findsNothing);
+  });
+
+  testWidgets('with nothing saved the device language is the checked one',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await tester.pumpWidget(_app());
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+
+    final englishRow =
+        find.ancestor(of: find.text('English'), matching: find.byType(Row));
+    expect(
+        find.descendant(
+            of: englishRow, matching: find.byIcon(Icons.check_circle)),
+        findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(localeNotifier.value, isNull);
   });
 }

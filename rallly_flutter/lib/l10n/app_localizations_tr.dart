@@ -178,9 +178,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get languageSubtitle => 'Uygulamanın dilini seç';
 
   @override
-  String get languageSystem => 'Sistem dili';
-
-  @override
   String get languageName => 'Türkçe';
 
   @override

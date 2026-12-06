@@ -178,9 +178,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSubtitle => 'Choose the app language';
 
   @override
-  String get languageSystem => 'System language';
-
-  @override
   String get languageName => 'English';
 
   @override

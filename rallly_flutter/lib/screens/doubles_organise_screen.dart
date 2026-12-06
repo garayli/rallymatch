@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/text_direction.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import '../config/court_options.dart';
@@ -259,7 +260,7 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                    Text(p.name, textDirection: textDirectionOf(p.name), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                     Text('${skillLevelLabel(context.l10n, p.skillLabel)} · ${displayLocation(p.location, context.languageCode)}', style: const TextStyle(fontSize: 12, color: RallyColors.muted)),
                   ],
                 ),

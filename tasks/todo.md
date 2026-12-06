@@ -368,3 +368,22 @@ Request: add an in-app language setting; users abroad must land in the right pla
 Out of scope: real coordinates for other players' pins / courts (still placeholders around Beşiktaş), any geocoding service.
 
 Review: Developer (Opus), Code Reviewer (Opus) → APPROVED with 3 low findings (double-tap/errors on first City load, exact-name-before-asciiname, player search not folding İ/ı) — all fixed. Tester (Sonnet) added 13 edge-case tests. `flutter analyze` clean, `flutter test` 205/205. City asset: 32,718 cities / 243 countries, 1.08 MB (≈467 KB gzipped). Emulator check (Android, 2026-12-06): language switch EN→TR is instant and survives an app restart; Pendik user's marker unchanged; picker Türkiye → KKTC clears the city and disables Kaydet, KKTC lists its 6 cities, "kibris" finds Kıbrıs + KKTC. Found and fixed there: GeoNames stores many big cities under English names ("Munich", "Vienna", "Rome"), so "münchen"/"wien"/"münih" found nothing → search aliases for cities ≥250k (asset now 1.33 MB); header "İL / İLÇE" → "KONUM". Final: analyze clean, 208/208 tests. Nothing was saved to the production profile during the check, so the abroad map marker was verified by tests only.
+
+---
+
+## 12 languages, no "System language" option (2026-12-06, same PR)
+
+User: drop "System language"; the user picks the language. Ship the 10–12 most used languages (e.g. Arabic). Chosen: tr, en, de, ru, ar, es, fr, pt, it, zh (Simplified), ja, hi. First launch: device language if it's one of these, else English; language button on the landing screen; Profile list has only the 12 languages.
+
+- [x] Language sheet: no System entry; current language checked; saved choice in `app_locale` (an old saved "system"/null just keeps device resolution until the user picks)
+- [x] Landing screen: language button before sign-up
+- [x] ARB files for de, ru, ar, es, fr, pt, it, zh, ja, hi (machine-translated — native-speaker review recommended before store release), `flutter gen-l10n`
+- [x] Arabic RTL: audit left/right-only paddings, alignments, icons; Directionality-aware variants
+- [x] Country names for all 12 languages (CLDR) in `world_countries.dart`
+- [x] Android `locales_config.xml` + `localeFilters`, iOS `CFBundleLocalizations`
+- [x] Tests: every locale renders key screens at 360x740 without overflow (existing widget_test loop), ARB parity
+- [x] Docs: ADR-011, CLAUDE.md
+
+Review: infra Developer (Opus); 10 ARBs translated by 5 parallel Sonnet agents (492 keys each, placeholders/plurals checked by script); RTL pass + overflow fixes (Sonnet). Code Reviewer (Opus) twice → CHANGES REQUIRED both times, all fixed: section-header/landing flex caps, day labels sliced by character (broken in ar/zh/hi → `dayNarrowLabel`), de/ar "afternoon" meant "noon". Emulator (Android): 12-language sheet without System; Arabic flips correctly; fixed there: wordmark showed "!Korta gel" in RTL, Latin names ellipsized on the wrong side (→ `textDirectionOf`), "Karte" link floated mid-row. Final: analyze clean, 357/357 tests.
+Open: native-speaker review of the 10 machine translations before store listings in those languages; iOS `<lang>.lproj/InfoPlist.strings` are English copies and not in an Xcode project yet; non-Latin scripts render in the system fallback font (Plus Jakarta Sans / Instrument Serif are Latin-only).
+

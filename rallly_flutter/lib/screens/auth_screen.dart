@@ -126,6 +126,7 @@ class _AuthEmailScreenState extends State<AuthEmailScreen> {
                     TextFormField(
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
+                      textDirection: TextDirection.ltr,
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _submit(),
@@ -404,58 +405,62 @@ class _AuthOtpScreenState extends State<AuthOtpScreen>
                     child: child,
                   );
                 },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(_codeLength, (i) {
-                    // Flexible lets the 8 boxes shrink on screens narrower than 8×40px.
-                    return Flexible(
-                      child: SizedBox(
-                        width: 40,
-                        height: 56,
-                        child: TextFormField(
-                          controller: _controllers[i],
-                          focusNode: _focusNodes[i],
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(1),
-                          ],
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'InstrumentSerif',
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: _shake
-                                ? RallyColors.accent2Light
-                                : RallyColors.white,
-                            contentPadding: EdgeInsets.zero,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: _shake
-                                    ? RallyColors.accent2
-                                    : RallyColors.border2,
-                                width: 1.5,
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(_codeLength, (i) {
+                      // Flexible lets the 8 boxes shrink on screens narrower than 8×40px.
+                      return Flexible(
+                        child: SizedBox(
+                          width: 40,
+                          height: 56,
+                          child: TextFormField(
+                            controller: _controllers[i],
+                            focusNode: _focusNodes[i],
+                            textAlign: TextAlign.center,
+                            keyboardType: TextInputType.number,
+                            textDirection: TextDirection.ltr,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(1),
+                            ],
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'InstrumentSerif',
+                            ),
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: _shake
+                                  ? RallyColors.accent2Light
+                                  : RallyColors.white,
+                              contentPadding: EdgeInsets.zero,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(
+                                  color: _shake
+                                      ? RallyColors.accent2
+                                      : RallyColors.border2,
+                                  width: 1.5,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(
+                                  color: _shake
+                                      ? RallyColors.accent2
+                                      : RallyColors.border2,
+                                  width: 1.5,
+                                ),
                               ),
                             ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: _shake
-                                    ? RallyColors.accent2
-                                    : RallyColors.border2,
-                                width: 1.5,
-                              ),
-                            ),
+                            onChanged: (v) => _onDigitChanged(i, v),
                           ),
-                          onChanged: (v) => _onDigitChanged(i, v),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                  ),
                 ),
               ),
 

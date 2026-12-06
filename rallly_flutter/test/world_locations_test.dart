@@ -3,6 +3,7 @@ import 'package:rallly/data/locations.dart';
 import 'package:rallly/data/tr_district_coords.dart';
 import 'package:rallly/data/tr_locations.dart' show foldTr;
 import 'package:rallly/data/world_countries.dart';
+import 'package:rallly/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +59,8 @@ void main() {
     });
 
     test('unknown UI language falls back to English names', () {
-      expect(displayLocation('Baku, AZ', 'de'), 'Baku, Azerbaijan');
+      expect(displayLocation('Baku, AZ', 'ko'), 'Baku, Azerbaijan');
+      expect(displayLocation('Baku, AZ', 'de'), 'Baku, Aserbaidschan');
     });
 
     test('Türkiye unchanged, legacy text unchanged', () {
@@ -175,17 +177,26 @@ void main() {
       }
     });
 
-    test('every city country has TR + EN names, names unique per country',
-        () async {
+    test('every city country has a name in every UI language, names unique '
+        'per country', () async {
       final cities = await loadWorldCities();
       for (final cc in cities.keys) {
-        expect(countryNames['tr']!.containsKey(cc), isTrue, reason: cc);
-        expect(countryNames['en']!.containsKey(cc), isTrue, reason: cc);
+        for (final lang in countryNames.keys) {
+          expect(countryNames[lang]!.containsKey(cc), isTrue, reason: '$lang $cc');
+        }
         final names = cities[cc]!.map((c) => c.name).toList();
         expect(names.toSet().length, names.length, reason: cc);
         expect(names.every((n) => !n.contains(',')), isTrue, reason: cc);
       }
-      expect(countryNames['en']!.keys.toSet(), countryNames['tr']!.keys.toSet());
+      for (final lang in countryNames.keys) {
+        expect(countryNames[lang]!.keys.toSet(), countryNames['tr']!.keys.toSet(),
+            reason: lang);
+      }
+    });
+
+    test('country names exist for every supported UI language', () {
+      expect(countryNames.keys.toSet(),
+          {for (final l in AppLocalizations.supportedLocales) l.languageCode});
     });
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/text_direction.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -349,8 +350,8 @@ class _PlayerMapSheet extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Expanded(
-                                child: Text(player.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: cp.text), overflow: TextOverflow.ellipsis, maxLines: 1),
+                              Flexible(
+                                child: Text(player.name, textDirection: textDirectionOf(player.name), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: cp.text), overflow: TextOverflow.ellipsis, maxLines: 1),
                               ),
                               const SizedBox(width: 8),
                               SkillBadge(label: player.skillLabel),

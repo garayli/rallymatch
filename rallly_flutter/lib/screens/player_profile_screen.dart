@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/text_direction.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
@@ -74,6 +75,7 @@ class PlayerProfileScreen extends StatelessWidget {
                           children: [
                             Text(
                               player.name,
+                              textDirection: textDirectionOf(player.name),
                               style: const TextStyle(
                                 fontFamily: 'InstrumentSerif',
                                 fontSize: 32,
@@ -376,7 +378,7 @@ class _AvailabilityGrid extends StatelessWidget {
         return Expanded(
           child: Column(
             children: [
-              Text(dayLabel(context.l10n, day).substring(0, 1),
+              Text(dayNarrowLabel(context.localeName, day),
                   style: const TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,

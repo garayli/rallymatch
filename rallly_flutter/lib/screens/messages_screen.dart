@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../utils/text_direction.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -163,7 +164,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         c.unreadCount(dataService.currentUserId) > 0).length
                     : 0;
                 return Padding(
-                  padding: const EdgeInsets.only(right: Spacing.sm),
+                  padding: const EdgeInsetsDirectional.only(end: Spacing.sm),
                   child: GestureDetector(
                     onTap: () => setState(() => _filter = f),
                     child: AnimatedContainer(
@@ -310,8 +311,8 @@ class _InboxTile extends StatelessWidget {
                     size: 52,
                   ),
                   if (conversation.isOnline)
-                    Positioned(
-                      bottom: 1, right: 1,
+                    PositionedDirectional(
+                      bottom: 1, end: 1,
                       child: Container(
                         width: 12, height: 12,
                         decoration: BoxDecoration(
@@ -335,6 +336,7 @@ class _InboxTile extends StatelessWidget {
                 children: [
                   Text(
                     conversation.other.name,
+                    textDirection: textDirectionOf(conversation.other.name),
                     style: RallyType.titleMD.copyWith(
                       color: cp.text,
                       fontWeight: unread
@@ -347,6 +349,7 @@ class _InboxTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       last.text,
+                      textDirection: textDirectionOf(last.text),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: RallyType.bodySM.copyWith(
@@ -537,8 +540,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     size: 36,
                   ),
                   if (widget.conversation.isOnline)
-                    Positioned(
-                      bottom: 0, right: 0,
+                    PositionedDirectional(
+                      bottom: 0, end: 0,
                       child: Container(
                         width: 10, height: 10,
                         decoration: BoxDecoration(
@@ -555,6 +558,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(widget.conversation.other.name,
+                    textDirection: textDirectionOf(widget.conversation.other.name),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
@@ -602,8 +606,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 final pending = _pending.contains(msg);
                 final bubble = Align(
                   alignment: isMe
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: Spacing.sm),
                     padding: const EdgeInsets.symmetric(
@@ -613,11 +617,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isMe ? cp.accent : cp.surface,
-                      borderRadius: BorderRadius.only(
-                        topLeft: const Radius.circular(18),
-                        topRight: const Radius.circular(18),
-                        bottomLeft: Radius.circular(isMe ? 18 : 4),
-                        bottomRight: Radius.circular(isMe ? 4 : 18),
+                      borderRadius: BorderRadiusDirectional.only(
+                        topStart: const Radius.circular(18),
+                        topEnd: const Radius.circular(18),
+                        bottomStart: Radius.circular(isMe ? 18 : 4),
+                        bottomEnd: Radius.circular(isMe ? 4 : 18),
                       ),
                       border: isMe
                           ? null
@@ -629,6 +633,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       children: [
                         Text(
                           msg.text,
+                          textDirection: textDirectionOf(msg.text),
                           style: TextStyle(
                             fontSize: 14,
                             color: isMe ? Colors.white : cp.text,

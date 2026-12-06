@@ -32,7 +32,7 @@ class ProfileCompletenessBanner extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(RallyRadius.lg),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(Spacing.md, Spacing.md, Spacing.sm, Spacing.md),
+            padding: const EdgeInsetsDirectional.fromSTEB(Spacing.md, Spacing.md, Spacing.sm, Spacing.md),
             decoration: BoxDecoration(
               color: RallyColors.accentLight,
               borderRadius: BorderRadius.circular(RallyRadius.lg),

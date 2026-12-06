@@ -3,8 +3,9 @@
 
 Inputs (download into a scratch directory outside the repo, treat as data):
   cities15000.txt      unzipped https://download.geonames.org/export/dump/cities15000.zip
-  tr_territories.json  https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/tr/territories.json
-  en_territories.json  https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/en/territories.json
+  <lang>_territories.json for every code in LANGS, from
+    https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/<lang>/territories.json
+    (zh = Simplified Chinese, pt = Brazilian Portuguese in CLDR)
 
 Outputs (relative to the Flutter project root):
   assets/data/world_cities.tsv    CC<TAB>name<TAB>asciiname<TAB>lat<TAB>lng[<TAB>aliases]
@@ -22,7 +23,7 @@ import os
 import sys
 import unicodedata
 
-LANGS = ['tr', 'en']
+LANGS = ['tr', 'en', 'de', 'ru', 'ar', 'es', 'fr', 'pt', 'it', 'zh', 'ja', 'hi']
 
 # Turkey is covered by the il/ilçe lists (tr_locations.dart).
 EXCLUDED_COUNTRIES = {'TR'}
@@ -38,7 +39,25 @@ EXCLUDED_IDS = {
 }
 
 KKTC_CODE = 'KKTC'
-KKTC_NAMES = {'tr': 'KKTC', 'en': 'Northern Cyprus'}
+# CLDR has no entry for it: the short local name for "Northern Cyprus".
+KKTC_NAMES = {
+    'tr': 'KKTC',
+    'en': 'Northern Cyprus',
+    'de': 'Nordzypern',
+    'ru': 'Северный Кипр',
+    'ar': 'شمال قبرص',
+    'es': 'Chipre del Norte',
+    'fr': 'Chypre du Nord',
+    'pt': 'Chipre do Norte',
+    'it': 'Cipro del Nord',
+    'zh': '北塞浦路斯',
+    'ja': '北キプロス',
+    'hi': 'उत्तरी साइप्रस',
+}
+
+# Code-point order (no ICU in the stdlib): close to alphabetical for these
+# scripts, and Han / mixed kana-kanji names have no simple better key.
+CODEPOINT_SORT_LANGS = {'ar', 'zh', 'ja', 'hi'}
 
 TR_ALPHABET = 'abcçdefgğhıijklmnoöprsştuüvyz'
 
@@ -95,6 +114,11 @@ def aliases(alternatenames, name, ascii_name):
 
 
 def sort_key(lang, s):
+    if lang in CODEPOINT_SORT_LANGS:
+        return (s, s)
+    if lang == 'ru':
+        # Cyrillic is in code-point order except ё; й must keep its breve.
+        return (s.casefold().replace('ё', 'е'), s)
     if lang != 'tr':
         return (fold(s), s)
     key = []
