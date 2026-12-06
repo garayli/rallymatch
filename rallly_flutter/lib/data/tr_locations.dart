@@ -35,15 +35,6 @@ String formatTrLocation(String il, String ilce) => '$ilce, $il';
   return null;
 }
 
-/// Display form of a stored location: "Merkez, Adıyaman" shows as just
-/// "Adıyaman" (a bare "Merkez" says nothing). Anything else, including
-/// unparsable legacy text, is returned unchanged. Stored values never change.
-String displayTrLocation(String value) {
-  final parsed = parseTrLocation(value);
-  if (parsed != null && parsed.ilce == 'Merkez') return parsed.il;
-  return value;
-}
-
 /// Turkish provinces (il) mapped to their districts (ilçe).
 const Map<String, List<String>> trLocations = {
   'Adana': [

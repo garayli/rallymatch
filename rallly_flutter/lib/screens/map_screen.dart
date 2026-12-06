@@ -7,11 +7,10 @@ import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
-import '../data/tr_district_coords.dart';
 import '../main.dart' show CourtThemeProvider;
 import 'player_profile_screen.dart';
 import '../l10n/l10n.dart';
-import '../data/tr_locations.dart';
+import '../data/locations.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -28,16 +27,22 @@ class _MapScreenState extends State<MapScreen> {
 
   // The user's position, derived from profiles.location; null when unknown.
   LatLng? _userPos;
+  // The location string _userPos was last resolved from.
+  String? _resolvedLocation;
+  // Bumped per lookup so a slow (city-list) lookup can't overwrite a newer one.
+  int _lookup = 0;
+  bool _mapReady = false;
 
-  static LatLng? _posFromProfile() {
-    final c = userMapCenter(dataService.getCurrentPlayer()?.location);
-    return c == null ? null : LatLng(c.$1, c.$2);
-  }
+  static LatLng? _toLatLng((double, double)? c) =>
+      c == null ? null : LatLng(c.$1, c.$2);
 
   @override
   void initState() {
     super.initState();
-    _userPos = _posFromProfile();
+    _resolvedLocation = dataService.getCurrentPlayer()?.location;
+    // Türkiye/KKTC resolve at once; a city abroad needs the city list.
+    _userPos = _toLatLng(locationCenterSync(_resolvedLocation));
+    if (_userPos == null) _resolveUserPos(_resolvedLocation);
     dataService.cacheVersion.addListener(_onDataChanged);
   }
 
@@ -50,10 +55,34 @@ class _MapScreenState extends State<MapScreen> {
 
   // The profile can arrive (or change) after the screen is built.
   void _onDataChanged() {
-    final pos = _posFromProfile();
-    if (!mounted || pos == _userPos) return;
+    final location = dataService.getCurrentPlayer()?.location;
+    if (location == _resolvedLocation) return;
+    _resolvedLocation = location;
+    _resolveUserPos(location);
+  }
+
+  Future<void> _resolveUserPos(String? location) async {
+    final lookup = ++_lookup;
+    final LatLng? pos;
+    try {
+      pos = _toLatLng(await locationCenter(location));
+    } catch (e) {
+      debugPrint('City list failed to load: $e');
+      return;
+    }
+    if (!mounted || lookup != _lookup || pos == _userPos) return;
     setState(() => _userPos = pos);
-    _mapCtrl.move(pos ?? _fallbackCenter, _mapCtrl.camera.zoom);
+    // Before the first frame the new initialCenter is enough.
+    if (_mapReady) _mapCtrl.move(pos ?? _fallbackCenter, _mapCtrl.camera.zoom);
+  }
+
+  void _onMapReady() {
+    _mapReady = true;
+    // A lookup may have finished after initialCenter was applied.
+    final pos = _userPos;
+    if (pos != null && _mapCtrl.camera.center != pos) {
+      _mapCtrl.move(pos, _mapCtrl.camera.zoom);
+    }
   }
 
   // Placeholder pins until profiles carry real coordinates.
@@ -105,6 +134,7 @@ class _MapScreenState extends State<MapScreen> {
         options: MapOptions(
           initialCenter: userPos ?? _fallbackCenter,
           initialZoom: 13.5,
+          onMapReady: _onMapReady,
           minZoom: 10,
           maxZoom: 18,
         ),
@@ -327,7 +357,7 @@ class _PlayerMapSheet extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 3),
-                          Text(displayTrLocation(player.location), style: TextStyle(fontSize: 13, color: cp.muted), overflow: TextOverflow.ellipsis, maxLines: 1),
+                          Text(displayLocation(player.location, context.languageCode), style: TextStyle(fontSize: 13, color: cp.muted), overflow: TextOverflow.ellipsis, maxLines: 1),
                         ],
                       ),
                     ),

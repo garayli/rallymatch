@@ -8,7 +8,8 @@ import '../widgets/profile_completeness.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 import '../services/push_service.dart';
-import '../main.dart' show supabase, CourtThemeProvider, courtThemeNotifier;
+import '../main.dart'
+    show supabase, CourtThemeProvider, courtThemeNotifier, localeNotifier;
 import 'edit_profile_screen.dart';
 import 'reputation_screen.dart';
 import 'achievements_screen.dart';
@@ -18,9 +19,10 @@ import 'log_result_screen.dart';
 import 'my_results_screen.dart';
 import '../widgets/match_detail_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
+import '../widgets/language_sheet.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import '../data/tr_locations.dart';
+import '../data/locations.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -195,7 +197,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         Icon(Icons.location_on_outlined, size: 13, color: cp.text2),
                         const SizedBox(width: 3),
                         Text(
-                          displayTrLocation(me.location),
+                          displayLocation(me.location, context.languageCode),
                           style: TextStyle(fontSize: 13, color: cp.text2),
                         ),
                       ],
@@ -472,6 +474,18 @@ class _ProfileScreenState extends State<ProfileScreen>
                 sub: l.courtThemeOptions,
                 cp: cp,
                 onTap: () => _showThemePicker(context, cp),
+              ),
+              // Listens itself: System ↔ the device's language changes no
+              // Localizations, so nothing else would rebuild this row.
+              ValueListenableBuilder<Locale?>(
+                valueListenable: localeNotifier,
+                builder: (context, locale, _) => _SettingsItem(
+                  icon: Icons.language,
+                  label: l.languageTitle,
+                  sub: languageLabel(l, locale),
+                  cp: cp,
+                  onTap: () => showLanguageSheet(context),
+                ),
               ),
               _SettingsItem(
                 icon: Icons.lock_outline,

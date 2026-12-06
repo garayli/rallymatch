@@ -9,4 +9,7 @@ extension L10nContext on BuildContext {
 
   /// Locale name to pass to `DateFormat` / `NumberFormat`, e.g. `tr` or `en`.
   String get localeName => Localizations.localeOf(this).toString();
+
+  /// UI language code, e.g. `tr` or `en`.
+  String get languageCode => Localizations.localeOf(this).languageCode;
 }

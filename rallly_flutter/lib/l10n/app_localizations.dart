@@ -416,6 +416,30 @@ abstract class AppLocalizations {
   /// **'Wimbledon tarzı'**
   String get courtThemeGrassSub;
 
+  /// No description provided for @languageTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get languageTitle;
+
+  /// No description provided for @languageSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamanın dilini seç'**
+  String get languageSubtitle;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem dili'**
+  String get languageSystem;
+
+  /// This language's own name (endonym), shown in the language picker whatever the UI language
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe'**
+  String get languageName;
+
   /// No description provided for @photoUploadSoon.
   ///
   /// In tr, this message translates to:
@@ -1157,7 +1181,7 @@ abstract class AppLocalizations {
   /// No description provided for @signupLocationLabel.
   ///
   /// In tr, this message translates to:
-  /// **'İL / İLÇE'**
+  /// **'KONUM'**
   String get signupLocationLabel;
 
   /// No description provided for @locationProvince.
@@ -1189,6 +1213,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Mahalle değil, ilçe seçin (örn. Kurtköy → Pendik)'**
   String get locationNoResultsHint;
+
+  /// No description provided for @locationCountry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ülke'**
+  String get locationCountry;
+
+  /// No description provided for @locationCity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehir'**
+  String get locationCity;
+
+  /// No description provided for @locationCityNoResultsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehriniz listede yoksa en yakın büyük şehri seçin'**
+  String get locationCityNoResultsHint;
 
   /// No description provided for @signupStep2Title.
   ///

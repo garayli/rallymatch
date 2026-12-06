@@ -203,7 +203,7 @@ All UI strings were hardcoded Turkish literals spread across ~30 files, and `Dat
 - Use Flutter's official `gen-l10n`: `lib/l10n/app_tr.arb` is the template, `app_en.arb` the translation, config in `l10n.yaml`, generated code committed under `lib/l10n/`. Screens use `context.l10n.<key>` (extension in `lib/l10n/l10n.dart`) and `context.localeName` for every `DateFormat`. No new package; `intl` bumped to `^0.20.2` as `flutter_localizations` requires.
 - **Stored values stay Turkish and never change with the UI language.** `lib/l10n/option_labels.dart` maps each canonical value to a localized label (`skillLevelLabel`, `dayLabel`, `timeLabel`, `sportLabel`, `availabilitySlotLabel`, `courtDisplay`); unknown values fall back to the raw string.
 - The data layer holds no user-facing text. `DataService` throws `DataException(DataError.x)`; the UI converts it with `dataErrorMessage(l10n, e)`.
-- Locale follows the device; unsupported languages fall back to `tr`. No in-app language picker yet.
+- Locale follows the device; unsupported languages fall back to `tr`. No in-app language picker yet. **Amended 2026-12-06:** in-app picker under Profile → Dil / Language (System / one entry per `AppLocalizations.supportedLocales`, names from each ARB's `languageName`), saved in prefs `app_locale`; with "System", the first supported language in the device list wins, otherwise **English** (a German phone no longer opens in Turkish).
 - Android: `androidResources.localeFilters` + `res/xml/locales_config.xml` (per-app language on Android 13+). iOS: `CFBundleLocalizations` + `InfoPlist.strings`.
 - `test/widget_test.dart` checks that both ARB files have identical keys and renders key screens at 360x740 in every supported locale.
 

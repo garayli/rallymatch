@@ -172,6 +172,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get courtThemeGrassSub => 'Wimbledon tarzı';
 
   @override
+  String get languageTitle => 'Dil';
+
+  @override
+  String get languageSubtitle => 'Uygulamanın dilini seç';
+
+  @override
+  String get languageSystem => 'Sistem dili';
+
+  @override
+  String get languageName => 'Türkçe';
+
+  @override
   String get photoUploadSoon => 'Fotoğraf yükleme yakında';
 
   @override
@@ -583,7 +595,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signupNameHint => 'örn. Ayşe Yılmaz';
 
   @override
-  String get signupLocationLabel => 'İL / İLÇE';
+  String get signupLocationLabel => 'KONUM';
 
   @override
   String get locationProvince => 'İl';
@@ -600,6 +612,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get locationNoResultsHint =>
       'Mahalle değil, ilçe seçin (örn. Kurtköy → Pendik)';
+
+  @override
+  String get locationCountry => 'Ülke';
+
+  @override
+  String get locationCity => 'Şehir';
+
+  @override
+  String get locationCityNoResultsHint =>
+      'Şehriniz listede yoksa en yakın büyük şehri seçin';
 
   @override
   String get signupStep2Title => 'Hangi sporları oynuyorsunuz?';

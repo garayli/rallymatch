@@ -47,6 +47,7 @@ Future<void> main() async {
 
   await initializeDateFormatting();
   await courtThemeNotifier.load();
+  await localeNotifier.load();
   await clarityService.load();
 
   runApp(
@@ -116,6 +117,46 @@ class _CourtThemeScope extends InheritedWidget {
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ── App language ──────────────────────────────────────────────────────────────
+/// The language picked in Profile → Language; null follows the device.
+class LocaleNotifier extends ValueNotifier<Locale?> {
+  LocaleNotifier() : super(null);
+
+  static const _prefsKey = 'app_locale';
+
+  // Loads the saved language, called once before runApp. A language that is
+  // no longer supported falls back to the device's.
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_prefsKey);
+    super.value = AppLocalizations.supportedLocales
+        .where((l) => l.languageCode == saved)
+        .firstOrNull;
+  }
+
+  @override
+  set value(Locale? newValue) {
+    super.value = newValue;
+    SharedPreferences.getInstance().then((prefs) => newValue == null
+        ? prefs.remove(_prefsKey)
+        : prefs.setString(_prefsKey, newValue.languageCode));
+  }
+}
+
+final localeNotifier = LocaleNotifier();
+
+/// The first of the device's languages the app supports (language code
+/// match), else English — the most widely understood fallback.
+Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) {
+  for (final p in preferred ?? const <Locale>[]) {
+    for (final s in supported) {
+      if (s.languageCode == p.languageCode) return s;
+    }
+  }
+  return const Locale('en');
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 // Lightweight ValueNotifier-based theme provider
 class ThemeModeNotifier extends ValueNotifier<ThemeMode> {
   ThemeModeNotifier() : super(ThemeMode.system);
@@ -154,33 +195,32 @@ class RallyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeMode = _ThemeModeScope.of(context).mode;
 
-    return MaterialApp.router(
-      onGenerateTitle: (context) => context.l10n.appName,
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      // Unsupported device languages fall back to Turkish (the template
-      // language and the app's home market).
-      localeResolutionCallback: (device, supported) {
-        for (final s in supported) {
-          if (s.languageCode == device?.languageCode) return s;
-        }
-        return const Locale('tr');
-      },
-      theme: RallyTheme.light,
-      darkTheme: RallyTheme.dark,
-      themeMode: themeMode,
-      routerConfig: appRouter,
-      // Mask every route, sheet and dialog from Clarity recordings (they all
-      // render in the Navigator's overlay, inside this child). Pass-through
-      // on web.
-      builder: (context, child) =>
-          ClarityMask(child: child ?? const SizedBox.shrink()),
+    // Rebuilds only the MaterialApp; appRouter (routerConfig) is a global.
+    return ValueListenableBuilder<Locale?>(
+      valueListenable: localeNotifier,
+      builder: (_, locale, __) => MaterialApp.router(
+        onGenerateTitle: (context) => context.l10n.appName,
+        locale: locale,
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        // With [locale] set Flutter passes just that locale here.
+        localeListResolutionCallback: resolveAppLocale,
+        theme: RallyTheme.light,
+        darkTheme: RallyTheme.dark,
+        themeMode: themeMode,
+        routerConfig: appRouter,
+        // Mask every route, sheet and dialog from Clarity recordings (they all
+        // render in the Navigator's overlay, inside this child). Pass-through
+        // on web.
+        builder: (context, child) =>
+            ClarityMask(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

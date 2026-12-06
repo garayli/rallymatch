@@ -21,7 +21,8 @@ import '../widgets/rally_primitives.dart';
 import '../utils/lobby_state.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
-import '../data/tr_locations.dart';
+import '../data/locations.dart';
+import '../data/tr_locations.dart' show foldTr;
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key});
@@ -53,11 +54,11 @@ class _MatchScreenState extends State<MatchScreen> {
         ? dataService.getPlayers()
         : dataService.getPlayers().where((p) => p.skillLabel == _filter).toList();
     if (_searchQuery.isNotEmpty) {
-      final q = _searchQuery.toLowerCase();
+      final q = foldTr(_searchQuery);
       list = list
           .where((p) =>
-              p.name.toLowerCase().contains(q) ||
-              p.location.toLowerCase().contains(q))
+              foldTr(p.name).contains(q) ||
+              locationSearchText(p.location).contains(q))
           .toList();
     }
     switch (_sortBy) {
@@ -581,7 +582,7 @@ class _PlayerCardV2 extends StatelessWidget {
                     const SizedBox(width: 3),
                     Flexible(
                       child: Text(
-                        displayTrLocation(player.location),
+                        displayLocation(player.location, context.languageCode),
                         style: RallyType.bodySM.copyWith(color: cp.muted),
                         overflow: TextOverflow.ellipsis,
                       ),
