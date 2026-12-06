@@ -531,3 +531,32 @@ On a phone in dark mode, letters typed into the email field (auth/signup) were n
 
 ### Prevention
 Always give `GoogleFonts.xxxTextTheme(...)` a base text theme for the current brightness; check inputs in dark mode on a real device or emulator.
+
+
+## 2026-12-06 — Overflows that widget tests don't show (long translations, real fonts)
+### Problem
+After adding 10 languages, the landing CTA "Get started — completely free" overflowed by 14px at 360dp in en/de/es in a real browser, while the 360x740 per-locale layout tests passed. Separately, three rounds of "fix the overflow" produced Rows where a title or button was silently cut at half the row width.
+
+### Root Cause
+1. `flutter test` renders text in the test font, whose widths differ from Plus Jakarta Sans — overflow at real widths is invisible, and overflow is only reported for widgets that actually get painted (below-the-fold content never errors).
+2. A Row with two flex children (`Expanded` + `Flexible`, or `Spacer` + `Flexible`) caps *each* at half of the free space, even if the other doesn't need its half. Short text then floats mid-row or long text truncates early.
+
+### Solution
+`RallyButton` label is `Flexible` + `maxLines: 2` (button grows). Rows give flex to exactly one child (`_SectionHeader`: title `Expanded`, action natural width; landing top bar: language button `Expanded`, sign-in `ConstrainedBox(maxWidth: 140)`). `test/landing_overflow_test.dart` loads Roboto from the Flutter SDK, scrolls the CTA into view and runs every locale at 1.3x text scale.
+
+### Prevention
+For UI with translated text, check at 360dp with real fonts (`flutter run -d web-server` + a 360x740 browser viewport is the quickest way to see signed-out screens) in de, es and ar, not only in tests. In a Row, give flex to one child only; cap the others with `ConstrainedBox`.
+
+
+## 2026-12-06 — Android emulator: no DNS, and settings "revert" after restart
+### Problem
+The app hung on the loading spinner (`Failed host lookup: '...supabase.co'`), and a language chosen earlier came back as a different one after restarting the emulator.
+
+### Root Cause
+The emulator lost DNS (resolved nothing, while the Mac did). Booting from the Quick Boot snapshot with `-no-snapshot-save` restores the snapshot's app data, so prefs written since then (e.g. `app_locale`) are gone — not an app bug.
+
+### Solution
+`adb emu kill`, `pkill -f qemu-system`, then `emulator -avd <name> -dns-server 8.8.8.8,1.1.1.1`. Check with `adb shell ping -c1 <supabase host>`.
+
+### Prevention
+If the app sticks on the spinner on the emulator, check `adb shell ping` before debugging the app. Don't treat prefs lost across an emulator restart as a persistence bug; confirm with a force-stop + relaunch instead.
