@@ -160,7 +160,7 @@
   "authSignIn": "Entrar",
   "authSignUp": "Cadastrar-se",
   "authCheckEmail": "Confira seu e-mail",
-  "authCodeSentTo": "Enviamos um código de 8 dígitos para seu e-mail:\n",
+  "authCodeSentTo": "Enviamos um código de 6 dígitos para seu e-mail:\n",
   "authVerify": "Verificar",
   "authResendCode": "Reenviar código",
   "authResendIn": "Reenviar em {seconds}s",

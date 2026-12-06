@@ -160,7 +160,7 @@
   "authSignIn": "تسجيل الدخول",
   "authSignUp": "إنشاء حساب",
   "authCheckEmail": "تحقق من بريدك",
-  "authCodeSentTo": "أرسلنا رمزًا من 8 أرقام إلى بريدك الإلكتروني:\n",
+  "authCodeSentTo": "أرسلنا رمزًا من 6 أرقام إلى بريدك الإلكتروني:\n",
   "authVerify": "تحقق",
   "authResendCode": "إعادة إرسال الرمز",
   "authResendIn": "إعادة الإرسال بعد {seconds} ث",

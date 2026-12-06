@@ -1081,7 +1081,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCodeSentTo.
   ///
   /// In tr, this message translates to:
-  /// **'E-posta adresinize 8 haneli kod gönderdik:\n'**
+  /// **'E-posta adresinize 6 haneli kod gönderdik:\n'**
   String get authCodeSentTo;
 
   /// No description provided for @authVerify.

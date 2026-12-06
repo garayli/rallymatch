@@ -535,7 +535,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authCodeSentTo =>
-      'Nous avons envoyé un code à 8 chiffres à votre adresse e-mail :\n';
+      'Nous avons envoyé un code à 6 chiffres à votre adresse e-mail :\n';
 
   @override
   String get authVerify => 'Valider';

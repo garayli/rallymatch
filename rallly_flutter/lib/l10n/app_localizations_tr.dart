@@ -531,7 +531,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authCheckEmail => 'E-postanı kontrol et';
 
   @override
-  String get authCodeSentTo => 'E-posta adresinize 8 haneli kod gönderdik:\n';
+  String get authCodeSentTo => 'E-posta adresinize 6 haneli kod gönderdik:\n';
 
   @override
   String get authVerify => 'Doğrula';

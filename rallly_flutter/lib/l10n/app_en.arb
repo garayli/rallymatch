@@ -247,7 +247,7 @@
   "authSignIn": "Sign in",
   "authSignUp": "Sign up",
   "authCheckEmail": "Check your email",
-  "authCodeSentTo": "We sent an 8-digit code to your email address:\n",
+  "authCodeSentTo": "We sent a 6-digit code to your email address:\n",
   "authVerify": "Verify",
   "authResendCode": "Resend code",
   "authResendIn": "Resend in {seconds}s",
