@@ -1,4 +1,9 @@
--- NOT YET APPLIED. Run in the Supabase SQL editor (production), in two steps.
+-- APPLIED 2026-12-06 against the RallyMatch production database via the
+-- Supabase SQL editor. Survey (step 1) showed exactly "Baku" x2 and
+-- "cyprus kyrenia" x1 as the only foreign free text (15 distinct values, 5
+-- empty), so step 2 ran unchanged: 3 rows rewritten and backed up
+-- ("Girne, KKTC" 1, "Baku, AZ" 2). Same session: the 2026-11-29 backup table
+-- (10 rows) was dropped as scheduled.
 -- Method: ADR-018 (survey first, then an explicit map) in
 -- docs/project_notes/decisions.md.
 --
@@ -21,7 +26,6 @@
 --     FROM public.profiles_location_backup_20261206 b
 --    WHERE p.id = b.id AND p.location = b.new_location;
 -- Drop the backup table by 2027-01-31.
--- After running: rename this file to *_applied.sql and record the row count.
 
 BEGIN;
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;

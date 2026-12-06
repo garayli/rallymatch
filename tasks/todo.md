@@ -362,7 +362,7 @@ Request: add an in-app language setting; users abroad must land in the right pla
 - [x] Stored value stays `"<city>, <country key>"` in `profiles.location` (no schema change): abroad = `"<GeoNames name>, <ISO2>"` e.g. `"Baku, AZ"`; KKTC (user's choice) is its own entry with Turkish names, e.g. `"Girne, KKTC"` (Lefkoşa, Girne, Gazimağusa, Güzelyurt, İskele, Lefke). Display localizes only the country part (ADR-011).
 - [x] Map: "you" marker + centre from the city's coordinates; parsing/display shared with Turkey's
 - [x] Unsupported device languages fall back to **English** (was Turkish) — a German phone should not open in Turkish
-- [ ] Data fix (SQL written, **not yet run**) (ADR-018, run by the user in the Supabase SQL editor): survey first, then `"cyprus kyrenia"` → `"Girne, KKTC"`, `"Baku"` → `"Baku, AZ"`, backup + rollback. File: `docs/migrations/2026-12-06_backfill_abroad_locations.sql`
+- [x] Data fix (**applied 2026-12-06**, 3 rows; old 2026-11-29 backup dropped) (ADR-018, run by the user in the Supabase SQL editor): survey first, then `"cyprus kyrenia"` → `"Girne, KKTC"`, `"Baku"` → `"Baku, AZ"`, backup + rollback. File: `docs/migrations/2026-12-06_backfill_abroad_locations_applied.sql`
 - [x] Tests: parsing/coords/display for abroad + KKTC values, picker country switch, locale switch, ARB key parity
 
 Out of scope: real coordinates for other players' pins / courts (still placeholders around Beşiktaş), any geocoding service.
