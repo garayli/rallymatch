@@ -69,7 +69,8 @@ class LandingScreen extends StatelessWidget {
                                   ink: Colors.white),
                               // Pick the language before signing up.
                               Expanded(
-                                child: Align(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
                                   alignment: AlignmentDirectional.centerEnd,
                                   child: TextButton.icon(
                                     onPressed: () => showLanguageSheet(context),
@@ -89,13 +90,19 @@ class LandingScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              TextButton(
-                                onPressed: onSignIn,
-                                child: Text(
-                                  context.l10n.landingSignInButton,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontWeight: FontWeight.w600,
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 140),
+                                child: TextButton(
+                                  onPressed: onSignIn,
+                                  child: Text(
+                                    context.l10n.landingSignInButton,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ),
