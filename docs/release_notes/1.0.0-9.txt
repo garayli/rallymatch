@@ -1,0 +1,12 @@
+<en-US>
+• Inbox search finds names with Turkish letters (e.g. "ayse" finds "Ayşe").
+• A match or open lobby can no longer be set for a time that has already passed.
+• Log Result no longer picks an opponent for you.
+• After you confirm or dispute a result, the notification's Confirm/Dispute buttons no longer come back.
+</en-US>
+<tr-TR>
+• Gelen kutusu araması Türkçe harfli isimleri buluyor ("ayse" → "Ayşe").
+• Maç veya açık lobi artık geçmiş bir saate kurulamıyor.
+• Sonuç Kaydet'te rakip artık otomatik seçilmiyor.
+• Sonucu onayladıktan veya itiraz ettikten sonra bildirimdeki Onayla/İtiraz Et butonları geri gelmiyor.
+</tr-TR>

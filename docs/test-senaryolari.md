@@ -61,7 +61,7 @@ iOS uygulaması yok ve web'de Firebase anahtarı **yok** (bkz. Bölüm 4); iOS k
 ### 2.3 OTP uzunluğu (en kritik sürüm öncesi ayar)
 Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Providers → Email → **Email OTP length** aynı olmalı.
 - Play'deki **1.0.0 (6) ve öncesi: 8 kutu.** **main kodu (PR #41 sonrası) ve 1.0.0 (7)+: 6 kutu** (`auth_screen.dart:221` `_codeLength = 6`). OTP ekranı metni de "E-posta adresinize 6 haneli kod gönderdik" der.
-- Sürüm durumu (2026-12-12): Play Alpha'da **1.0.0 (8)** yayında (22:12). main `1.0.0+8` ve ayrıca PR #50'nin 4 düzeltmesini içeriyor (8'de yok) — bunlar bir sonraki yüklemeyle çıkar, o yükleme en az `+9` olmalı (REL-01).
+- Sürüm durumu (2026-12-12): Play Alpha'ya **1.0.0 (9)** yüklendi (PR #50'nin 4 düzeltmesi; (8) 22:12'den beri yayında); kortagel.com aynı commit'ten deploy edildi. Bir sonraki yükleme en az `+10` olmalı (REL-01).
 - 8 → 6 geçişi **tamamlandı** (2026-12-12): Supabase Email OTP length = 6, web (kortagel.com) aynı akşam yeniden deploy edildi. Managed publishing şu an **kapalı** (onaylanan sürüm hemen yayına çıkar). Gelecekte kod uzunluğu yine değişirse key_facts → Email'deki sırayı izle (Managed publishing'i önce aç).
 - Yerel debug build (6 kutu) sunucu 8'deyken giriş yapamaz — bu beklenen; testi sunucu ayarıyla eşleşen build ile yap.
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
@@ -986,7 +986,7 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 ### 3.24 Sürüm öncesi kontrol listesi (REL)
 
 - [ ] **REL-01** · P0 · Sürüm numarası
-  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 8; main `1.0.0+8` — bir sonraki build en az `+9`.
+  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 9; main `1.0.0+9` — bir sonraki build en az `+10`.
   Kaynak: key_facts → Uploading
 - [ ] **REL-02** · P1 · Sürüm notları ve iddiaları
   Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04).
