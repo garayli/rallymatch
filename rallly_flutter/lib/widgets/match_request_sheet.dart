@@ -8,6 +8,7 @@ import '../main.dart' show CourtThemeProvider;
 import 'shared_widgets.dart';
 import '../l10n/l10n.dart';
 import '../l10n/data_error_message.dart';
+import '../utils/past_time.dart';
 
 /// Opens the real match-request sheet for [player]. Every "Maç İste" entry
 /// point (Match tab, player profile, conversation, map) must go through this
@@ -96,9 +97,8 @@ class _MatchRequestSheetState extends State<MatchRequestSheet> {
       initialTime: TimeOfDay.fromDateTime(_selectedDateTime),
     );
     if (time == null) return;
-    final picked =
-        DateTime(date.year, date.month, date.day, time.hour, time.minute);
-    if (picked.isBefore(now)) {
+    final picked = combineDateAndTime(date, time);
+    if (isPastDateTime(picked)) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(context.l10n.pastTimeNotAllowed),
@@ -149,6 +149,14 @@ class _MatchRequestSheetState extends State<MatchRequestSheet> {
 
   Future<void> _sendRequest() async {
     if (_sent || _loading) return;
+    // A sheet left open can let the picked slot slip into the past.
+    if (isPastDateTime(_selectedDateTime)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.pastTimeNotAllowed),
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
     setState(() => _loading = true);
     final cp = CourtThemeProvider.of(context);
     final l = context.l10n;

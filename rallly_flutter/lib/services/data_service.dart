@@ -838,10 +838,31 @@ class MockDataService implements DataService {
       'result_confirmed_at': DateTime.now().toUtc().toIso8601String(),
     }).eq('id', matchId);
     unawaited(analyticsService.logResultConfirmed());
-    await supabase
-        .from('notifications')
-        .update({'is_read': true}).eq('id', notificationId);
+    await _retireResultNotification(notificationId, confirmed: true);
     await _refreshNotifications();
+  }
+
+  /// Rewrites the answered `resultPending` notification (like
+  /// [respondToMatchRequest] does for requests) so the Onayla / İtiraz Et
+  /// buttons don't come back on reload. The match is already updated, so a
+  /// failure here must not throw.
+  Future<void> _retireResultNotification(String notificationId,
+      {required bool confirmed}) async {
+    try {
+      await supabase
+          .from('notifications')
+          .update(answeredResultNotificationUpdate(confirmed: confirmed))
+          .eq('id', notificationId);
+    } catch (e) {
+      debugPrint('RESULT NOTIFICATION UPDATE ERROR: $e');
+      try {
+        await supabase
+            .from('notifications')
+            .update({'is_read': true}).eq('id', notificationId);
+      } catch (e) {
+        debugPrint('RESULT NOTIFICATION MARK READ ERROR: $e');
+      }
+    }
   }
 
   @override
@@ -889,9 +910,13 @@ class MockDataService implements DataService {
         }).eq('id', nid);
       } catch (e) {
         debugPrint('MATCH REQUEST NOTIFICATION UPDATE ERROR: $e');
-        await supabase
-            .from('notifications')
-            .update({'is_read': true}).eq('id', nid);
+        try {
+          await supabase
+              .from('notifications')
+              .update({'is_read': true}).eq('id', nid);
+        } catch (e) {
+          debugPrint('MATCH REQUEST NOTIFICATION MARK READ ERROR: $e');
+        }
       }
     }
     await refreshLive();
@@ -906,9 +931,7 @@ class MockDataService implements DataService {
       'result_status': 'disputed',
     }).eq('id', matchId);
     unawaited(analyticsService.logResultDisputed());
-    await supabase
-        .from('notifications')
-        .update({'is_read': true}).eq('id', notificationId);
+    await _retireResultNotification(notificationId, confirmed: false);
     await _refreshNotifications();
   }
 
@@ -1269,6 +1292,22 @@ class MockDataService implements DataService {
     }
   }
 }
+
+/// Fields written to a `resultPending` notification once its result is
+/// confirmed or disputed: the `notif_type` values `resultConfirmed` /
+/// `resultDisputed` have no actions. Text is Turkish by design (ADR-011).
+Map<String, Object> answeredResultNotificationUpdate(
+        {required bool confirmed}) =>
+    {
+      'type': confirmed
+          ? NotifType.resultConfirmed.name
+          : NotifType.resultDisputed.name,
+      'title': confirmed ? 'Sonuç Onaylandı' : 'Sonuca İtiraz Edildi',
+      'body': confirmed
+          ? 'Maç sonucunu onayladın.'
+          : 'Maç sonucuna itiraz ettin.',
+      'is_read': true,
+    };
 
 // ─── Global accessor ──────────────────────────────────────────────────────────
 // Swap MockDataService → SupabaseDataService here when ready.
