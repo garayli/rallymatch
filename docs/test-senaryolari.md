@@ -1,6 +1,6 @@
 # Korta gel! (RallyMatch) — Sürüm Öncesi Manuel Test Planı
 
-> Kaynaklar: birleştirilmiş PR'lar #1–#44, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6, -7, -8), `tasks/todo.md`. Son güncelleme: 2026-12-12 (main: 1.0.0+8, PR #48).
+> Kaynaklar: birleştirilmiş PR'lar #1–#50, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6, -7, -8), `tasks/todo.md`. Son güncelleme: 2026-12-12 (main: 1.0.0+8 + PR #50).
 
 ## 1. Kısa giriş
 
@@ -61,7 +61,7 @@ iOS uygulaması yok ve web'de Firebase anahtarı **yok** (bkz. Bölüm 4); iOS k
 ### 2.3 OTP uzunluğu (en kritik sürüm öncesi ayar)
 Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Providers → Email → **Email OTP length** aynı olmalı.
 - Play'deki **1.0.0 (6) ve öncesi: 8 kutu.** **main kodu (PR #41 sonrası) ve 1.0.0 (7)+: 6 kutu** (`auth_screen.dart:221` `_codeLength = 6`). OTP ekranı metni de "E-posta adresinize 6 haneli kod gönderdik" der.
-- Sürüm durumu (2026-12-12): Play Alpha'da 1.0.0 (7) yayında, (8) incelemede; main `1.0.0+8`. Bir sonraki yükleme en az `+9` olmalı (REL-01).
+- Sürüm durumu (2026-12-12): Play Alpha'da **1.0.0 (8)** yayında (22:12). main `1.0.0+8` ve ayrıca PR #50'nin 4 düzeltmesini içeriyor (8'de yok) — bunlar bir sonraki yüklemeyle çıkar, o yükleme en az `+9` olmalı (REL-01).
 - 8 → 6 geçişi **tamamlandı** (2026-12-12): Supabase Email OTP length = 6, web (kortagel.com) aynı akşam yeniden deploy edildi. Managed publishing şu an **kapalı** (onaylanan sürüm hemen yayına çıkar). Gelecekte kod uzunluğu yine değişirse key_facts → Email'deki sırayı izle (Managed publishing'i önce aç).
 - Yerel debug build (6 kutu) sunucu 8'deyken giriş yapamaz — bu beklenen; testi sunucu ayarıyla eşleşen build ile yap.
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
@@ -118,7 +118,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
 | 12 | FIND-01 | Liste yüklenir, sonda durur, tekrar yok | AND |
 | 13 | FIND-08 | Türkçe harfli arama | AND |
 | 14 | FLOW-01 | İstek → kabul, iki tarafta bildirim + push | AND + W |
-| 15 | FLOW-03 | Sonuç kaydı, iki taraf doğru görür | AND + W |
+| 15 | FLOW-03 | Sonuç kaydı, iki taraf doğru görür; onay sonrası butonlar yenilemede dönmez | AND + W |
 | 16 | LOB-01 | Lobi oluştur | AND |
 | 17 | LOB-03 | Lobiye katıl = organizatöre istek | W |
 | 18 | LINK-02 | Çıkışlı davet linki önizleme | D |
@@ -488,6 +488,10 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Adımlar: 1) Ağı kes, "Sonucu Kaydet" 2) Ağı aç, tekrar kaydet.
   Beklenen: 1) "Sonuç kaydedilemedi: …", ekran takılmaz. 2) Kayıt olur; Sonuçlarım'da tek kayıt.
   Kaynak: `log_result_screen.dart:163-176`
+- [ ] **RES-07** · P0 · Sonuç Kaydet rakip boş başlar ⚠️
+  Adımlar: 1) Profil → "Sonuç Kaydet" veya hızlı işlem "Skorunu Yükle" (ikisi de rakip verilmeden açılır) 2) Set skorlarını ve kazananı gir, rakip seçme 3) Bir oyuncu çipine dokun 4) Maç detayından "Sonuç Kaydet" ile aç.
+  Beklenen: 1) Hiçbir oyuncu seçili değil, etiket "RAKİP SEÇ". 2) "Sonucu Kaydet" pasif. 3) Etiket "RAKİP" olur, Kaydet aktifleşir. 4) Rakip o maçın rakibiyle dolu gelir.
+  Kaynak: PR #50; `log_result_screen.dart:104-111, 226-228`; `profile_screen.dart:300-307, 428-432`
 
 ### 3.9 Lobiler: oluşturma, katılma, durumlar, organizatör (LOB)
 
@@ -985,8 +989,8 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
   Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 8; main `1.0.0+8` — bir sonraki build en az `+9`.
   Kaynak: key_facts → Uploading
 - [ ] **REL-02** · P1 · Sürüm notları ve iddiaları
-  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları).
-  Kaynak: PR #35, #39, #43, #48
+  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04).
+  Kaynak: PR #35, #39, #43, #48, #50
 - [ ] **REL-03** · P0 · Supabase migration'ları canlıda
   Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`); DDL sonrası `NOTIFY pgrst, 'reload schema'`.
   Kaynak: CLAUDE.md (Supabase Column Checklist); PR #13, #14, #44
