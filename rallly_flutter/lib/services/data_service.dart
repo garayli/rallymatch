@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show CountOption, PostgrestException, PostgrestFilterBuilder, PostgrestList;
 import '../config/profile_options.dart';
+import '../data/locations.dart' show countryCodesMatching;
 import '../models/models.dart';
 import '../utils/initials.dart';
 import '../utils/profile_check.dart';
+import '../utils/thread_merge.dart';
 import '../utils/uuid.dart';
 import '../main.dart' show supabase;
 import 'analytics_service.dart';
@@ -31,6 +34,14 @@ class DataException implements Exception {
   String toString() => 'DataException(${error.name})';
 }
 
+/// A page of [DataService.fetchPlayers]. [total] is the number of matching
+/// players across all pages; null when the page came back empty.
+class PlayerPage {
+  final List<Player> players;
+  final int? total;
+  const PlayerPage({required this.players, this.total});
+}
+
 // ─── Abstract data interface ──────────────────────────────────────────────────
 // All screens talk to DataService, never to MockData directly.
 // To connect Supabase: implement SupabaseDataService and swap the global below.
@@ -39,15 +50,48 @@ abstract class DataService {
   /// sentinel only when there's no authenticated session (e.g. widget tests).
   String get currentUserId;
 
-  List<Player> getPlayers();
+  /// One page of other players with a finished profile (server-side
+  /// `list_players`). [skill] is a [Player.skillLabel] value (null = all);
+  /// [query] matches name or location, including localized country names;
+  /// [sort] is `match` (closest NTRP), `ntrp` or `wins`. Returns an empty
+  /// page when signed out.
+  Future<PlayerPage> fetchPlayers({
+    String? skill,
+    String query = '',
+    String sort = 'match',
+    int offset = 0,
+    int limit = 20,
+  });
+
+  /// One player's profile by id; null for a guest/non-uuid id or no row.
+  Future<Player?> getPlayer(String id);
 
   /// The signed-in user's own profile, populated by warmCache(); null before
   /// the first successful warmCache() or when there's no authenticated user.
   Player? getCurrentPlayer();
+
+  /// The inbox (server-side `my_conversations`, newest 200): each entry
+  /// carries only its last message and an unread count. Use [getThread] for
+  /// the messages of one chat.
   List<Conversation> getConversations();
+
+  /// Loaded messages with [otherId], oldest → newest (cached; empty until
+  /// [refreshThread] has run). Works for any counterpart, in the inbox or not.
+  List<ChatMessage> getThread(String otherId);
+
+  /// Fetches the latest 50 messages with [otherId] and merges them by id into
+  /// the loaded thread (older pages stay). Bumps [cacheVersion] only when
+  /// something changed. Never throws.
+  Future<void> refreshThread(String otherId);
+
+  /// Loads up to 50 messages older than the oldest loaded one. Returns
+  /// whether more may exist (true after a failed fetch, so a later scroll
+  /// retries). Never throws.
+  Future<bool> loadOlderMessages(String otherId);
+
   List<MatchSession> getUpcomingSessions();
 
-  /// Fetches players/conversations/sessions from Supabase and populates the
+  /// Fetches my profile/conversations/sessions from Supabase and populates the
   /// caches backing the getters above. Call once after login (before the
   /// tabbed shell builds) and again after any write that should be reflected
   /// live (e.g. sendMatchRequest). Never throws — failures leave caches empty.
@@ -63,8 +107,8 @@ abstract class DataService {
   /// ConversationScreen); there is no Realtime subscription yet. Never throws.
   Future<void> refreshLive();
 
-  /// Inserts a message to [receiverId] and refreshes the conversation cache
-  /// before returning. Throws on failure so the caller can mark it unsent.
+  /// Inserts a message to [receiverId] and refreshes that thread and the
+  /// inbox before returning. Throws on failure so the caller can mark it unsent.
   Future<void> sendMessage({required String receiverId, required String text});
 
   /// Permanently deletes the signed-in player's account and data (server-side
@@ -118,7 +162,9 @@ abstract class DataService {
 
   /// Mark a conversation as read (all incoming messages seen): saved to
   /// `messages.is_read`, so it holds across restarts and devices, and a new
-  /// message in an already-opened chat shows as unread again.
+  /// message in an already-opened chat shows as unread again. Real
+  /// conversation ids are the counterpart's id. Does nothing (no server call)
+  /// when neither the inbox entry nor the loaded thread has unread messages.
   void markConversationRead(String conversationId);
   bool isConversationRead(String conversationId);
 
@@ -193,7 +239,6 @@ class MockDataService implements DataService {
   // the result-confirmation feature that needed opponents to actually
   // see their "please confirm" alert in the running app.
   List<AppNotification> _cachedNotifs = [];
-  List<Player> _cachedPlayers = [];
   Player? _currentPlayer;
   List<Conversation> _cachedConversations = [];
   List<MatchSession> _cachedUpcomingSessions = [];
@@ -261,7 +306,6 @@ class MockDataService implements DataService {
       final myNtrp = uid == null ? 3.0 : await _fetchMyNtrp(uid);
       _myNtrp = myNtrp;
       await Future.wait([
-        _refreshPlayers(myNtrp),
         _refreshCurrentPlayer(uid),
         _refreshConversations(myNtrp),
         _refreshUpcomingSessions(myNtrp),
@@ -303,7 +347,7 @@ class MockDataService implements DataService {
 
   String _liveSignature() => [
         for (final c in _cachedConversations)
-          for (final m in c.messages) '${m.id}:${m.isRead}',
+          '${c.id}:${c.lastMessage?.id}:${c.lastMessage?.isRead}:${c.unread}',
         for (final s in _cachedUpcomingSessions)
           '${s.id}:${s.status.name}:${s.result != null}',
         for (final n in _cachedNotifs) '${n.id}:${n.isRead}',
@@ -344,27 +388,126 @@ class MockDataService implements DataService {
     // The insert succeeded — a failed re-read must not surface as "unsent"
     // (the user would retry and duplicate it); the next poll catches up.
     try {
-      await _refreshConversations(_myNtrp);
+      await Future.wait([
+        _refreshThread(receiverId),
+        _refreshConversations(_myNtrp),
+      ]);
     } catch (e) {
       debugPrint('CONVERSATIONS REFRESH ERROR: $e');
     }
     _cacheVersion.value++;
   }
 
-  Future<void> _refreshPlayers(double myNtrp) async {
-    final uid = supabase.auth.currentUser?.id;
-    if (uid == null) {
-      _cachedPlayers = [];
-      return;
+  // ─── Threads ───────────────────────────────────────────────────────────────
+  static const _threadPageSize = 50;
+
+  /// Loaded messages per counterpart, oldest → newest.
+  final Map<String, List<ChatMessage>> _threads = {};
+
+  /// Whose threads [_threads] holds — a different signed-in user must never
+  /// see them (a merge never drops messages, so they'd stick around).
+  String? _threadsOwner;
+
+  /// Per counterpart: only the most recently started refresh may write.
+  final Map<String, int> _threadFetchSeq = {};
+
+  Map<String, List<ChatMessage>> get _threadCache {
+    final uid = currentUserId;
+    if (_threadsOwner != uid) {
+      _threads.clear();
+      _threadFetchSeq.clear();
+      _threadsOwner = uid;
     }
-    final rows = await supabase.from('profiles').select().neq('id', uid);
-    // Skip accounts that never finished the signup wizard (the auth trigger's
-    // 'New Player' placeholder rows) so they don't show up as nameless cards.
-    _cachedPlayers = (rows as List)
-        .map((r) => Map<String, dynamic>.from(r as Map))
-        .where(isProfileComplete)
-        .map((r) => _playerFromRow(r, myNtrp))
-        .toList();
+    return _threads;
+  }
+
+  /// Messages between me and [otherId], newest first.
+  PostgrestFilterBuilder<PostgrestList> _threadQuery(
+          String uid, String otherId) =>
+      supabase
+      .from('messages')
+      .select()
+      .or('and(sender_id.eq.$uid,receiver_id.eq.$otherId),'
+          'and(sender_id.eq.$otherId,receiver_id.eq.$uid)');
+
+  @override
+  List<ChatMessage> getThread(String otherId) =>
+      List.unmodifiable(_threadCache[otherId] ?? const <ChatMessage>[]);
+
+  @override
+  Future<void> refreshThread(String otherId) async {
+    try {
+      if (await _refreshThread(otherId)) _cacheVersion.value++;
+    } catch (e) {
+      debugPrint('THREAD REFRESH ERROR: $e');
+    }
+  }
+
+  /// Latest page merged into the cache; true when the thread changed.
+  Future<bool> _refreshThread(String otherId) async {
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null || !isUuid(otherId)) return false;
+    final seq = (_threadFetchSeq[otherId] ?? 0) + 1;
+    _threadFetchSeq[otherId] = seq;
+    final rows = await _threadQuery(uid, otherId)
+        .order('created_at', ascending: false)
+        .order('id', ascending: false)
+        .limit(_threadPageSize);
+    // Superseded, or another user signed in meanwhile (which resets seq).
+    if (currentUserId != uid || _threadFetchSeq[otherId] != seq) return false;
+    return _applyToThread(
+        otherId,
+        rows,
+        (before, page) =>
+            applyLatestPage(before, page, pageSize: _threadPageSize));
+  }
+
+  bool _applyToThread(
+    String otherId,
+    List rows,
+    List<ChatMessage> Function(List<ChatMessage> before, List<ChatMessage> page)
+        apply,
+  ) {
+    final cache = _threadCache;
+    final before = cache[otherId] ?? const <ChatMessage>[];
+    final after = apply(before, [
+      for (final r in rows) ChatMessage.fromRow(Map<String, dynamic>.from(r as Map)),
+    ]);
+    cache[otherId] = after;
+    return threadSignature(after) != threadSignature(before);
+  }
+
+  @override
+  Future<bool> loadOlderMessages(String otherId) async {
+    try {
+      final uid = supabase.auth.currentUser?.id;
+      final loaded = _threadCache[otherId];
+      if (uid == null) return false;
+      // Nothing loaded yet (first fetch pending or failed): nothing to page
+      // back from, but older messages may well exist.
+      if (loaded == null || loaded.isEmpty) return true;
+      // `lte` on the oldest timestamp rounded up a millisecond: web's
+      // DateTime drops microseconds, so a strict `lt` could skip a message
+      // in the same millisecond. Already-loaded rows are deduped by id.
+      final cursor = loaded.first.timestamp
+          .toUtc()
+          .add(const Duration(milliseconds: 1))
+          .toIso8601String();
+      final rows = await _threadQuery(uid, otherId)
+          .lte('created_at', cursor)
+          .order('created_at', ascending: false)
+          .order('id', ascending: false)
+          .limit(_threadPageSize);
+      if (currentUserId != uid) return false; // another user signed in meanwhile
+      final countBefore = (_threadCache[otherId] ?? const []).length;
+      final changed = _applyToThread(otherId, rows, mergeThread);
+      final added = (_threadCache[otherId] ?? const []).length - countBefore;
+      if (changed) _cacheVersion.value++;
+      return added > 0 && rows.length == _threadPageSize;
+    } catch (e) {
+      debugPrint('OLDER MESSAGES ERROR: $e');
+      return true;
+    }
   }
 
   Future<void> _refreshCurrentPlayer(String? uid) async {
@@ -394,51 +537,41 @@ class MockDataService implements DataService {
       _countUnreadMessages();
       return;
     }
-    final rows = await supabase
-        .from('messages')
-        .select()
-        .or('sender_id.eq.$uid,receiver_id.eq.$uid')
-        .order('created_at');
-    final grouped = <String, List<ChatMessage>>{};
-    for (final r in rows as List) {
-      final row = Map<String, dynamic>.from(r as Map);
-      final senderId = row['sender_id'] as String;
-      final receiverId = row['receiver_id'] as String?;
-      final otherId = senderId == uid ? receiverId : senderId;
-      if (otherId == null) continue; // can't attribute to a thread yet
-      grouped.putIfAbsent(otherId, () => []).add(ChatMessage(
-            id: row['id'] as String,
-            senderId: senderId,
-            text: row['text'] as String,
-            timestamp: DateTime.parse(row['created_at'] as String),
-            isRead: row['is_read'] as bool? ?? false,
-          ));
-    }
-    if (grouped.isEmpty) {
+    // One row per counterpart, newest first; rows with no receiver yet
+    // (guest opponents) are skipped server-side.
+    final rows = [
+      for (final r in await supabase
+          .rpc('my_conversations', params: {'p_limit': 200}) as List)
+        Map<String, dynamic>.from(r as Map),
+    ];
+    if (rows.isEmpty) {
       if (seq == _conversationsFetchSeq) {
         _cachedConversations = [];
         _countUnreadMessages();
       }
       return;
     }
-    final profileRows =
-        await supabase.from('profiles').select().inFilter('id', grouped.keys.toList());
+    // Chunks of 50 ids keep each request URL short (200 uuids ≈ 7.5 KB).
+    final ids = [for (final r in rows) r['other_id'] as String];
+    final profileChunks = await Future.wait([
+      for (var i = 0; i < ids.length; i += 50)
+        supabase
+            .from('profiles')
+            .select()
+            .inFilter('id', ids.sublist(i, (i + 50).clamp(0, ids.length))),
+    ]);
     if (seq != _conversationsFetchSeq) return; // superseded by a newer fetch
     final profileById = {
-      for (final r in profileRows as List)
-        (r as Map)['id'] as String: _playerFromRow(Map<String, dynamic>.from(r), myNtrp),
+      for (final chunk in profileChunks)
+        for (final r in chunk)
+          r['id'] as String: _playerFromRow(Map<String, dynamic>.from(r), myNtrp),
     };
-    _cachedConversations = grouped.entries
-        .map((e) {
-          final other = profileById[e.key];
-          if (other == null) return null; // counterpart profile missing/deleted
-          return Conversation(id: e.key, other: other, messages: e.value);
-        })
-        .whereType<Conversation>()
-        .toList()
-      // Inbox order: most recent activity first.
-      ..sort((a, b) =>
-          b.lastMessage!.timestamp.compareTo(a.lastMessage!.timestamp));
+    _cachedConversations = [
+      for (final r in rows)
+        // Skip a counterpart whose profile is missing/deleted.
+        if (profileById[r['other_id']] case final other?)
+          Conversation.fromInboxRow(r, other),
+    ];
     _countUnreadMessages();
   }
 
@@ -532,15 +665,22 @@ class MockDataService implements DataService {
         _unreadNotifier.value = 0;
         return;
       }
-      final rows = await supabase
-          .from('notifications')
-          .select()
-          .eq('user_id', uid)
-          .order('created_at', ascending: false);
-      _cachedNotifs = (rows as List)
-          .map((r) => _notifFromRow(r as Map<String, dynamic>))
-          .toList();
-      _unreadNotifier.value = _cachedNotifs.where((n) => !n.isRead).length;
+      // The list is capped, so the badge comes from its own count query.
+      final (rows, unread) = await (
+        supabase
+            .from('notifications')
+            .select()
+            .eq('user_id', uid)
+            .order('created_at', ascending: false)
+            .limit(50),
+        supabase
+            .from('notifications')
+            .count(CountOption.exact)
+            .eq('user_id', uid)
+            .eq('is_read', false),
+      ).wait;
+      _cachedNotifs = rows.map(_notifFromRow).toList();
+      _unreadNotifier.value = unread;
     } catch (e) {
       debugPrint('NOTIFICATIONS FETCH ERROR: $e');
     }
@@ -558,7 +698,59 @@ class MockDataService implements DataService {
   }
 
   @override
-  List<Player> getPlayers() => _cachedPlayers;
+  Future<PlayerPage> fetchPlayers({
+    String? skill,
+    String query = '',
+    String sort = 'match',
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    final String? uid;
+    try {
+      uid = supabase.auth.currentUser?.id;
+    } catch (_) {
+      return const PlayerPage(players: []); // Supabase not initialized (tests)
+    }
+    if (uid == null) return const PlayerPage(players: []);
+    final range = Player.ntrpRangeOf(skill);
+    final q = query.trim();
+    final rows = await supabase.rpc('list_players', params: {
+      'p_min_ntrp': range.min,
+      'p_max_ntrp': range.max,
+      'p_query': q.isEmpty ? null : q,
+      'p_location_codes': q.isEmpty ? null : countryCodesMatching(q),
+      'p_sort': sort,
+      'p_limit': limit,
+      'p_offset': offset,
+    }) as List;
+    if (rows.isEmpty) return const PlayerPage(players: []);
+    final page = [
+      for (final r in rows) Map<String, dynamic>.from(r as Map),
+    ];
+    return PlayerPage(
+      players: page.map(_playerFromListRow).toList(),
+      total: (page.first['total_count'] as num?)?.toInt(),
+    );
+  }
+
+  /// A `list_players` row: the profile row plus the server's match score.
+  Player _playerFromListRow(Map<String, dynamic> row) {
+    final profile = Map<String, dynamic>.from(row['profile'] as Map);
+    return Player.fromJson({
+      ...profile,
+      'ntrp_rating': (profile['ntrp_rating'] as num?)?.toDouble() ?? 3.0,
+      'match_score': (row['match_score'] as num?)?.toInt() ?? 0,
+    });
+  }
+
+  @override
+  Future<Player?> getPlayer(String id) async {
+    if (!isUuid(id)) return null;
+    final row =
+        await supabase.from('profiles').select().eq('id', id).maybeSingle();
+    if (row == null) return null;
+    return _playerFromRow(Map<String, dynamic>.from(row), _myNtrp);
+  }
 
   @override
   Player? getCurrentPlayer() => _currentPlayer;
@@ -741,28 +933,33 @@ class MockDataService implements DataService {
   @override
   void markConversationRead(String conversationId) {
     final uid = currentUserId;
+    bool unreadIn(ChatMessage m) => m.senderId != uid && !m.isRead;
+    ChatMessage read(ChatMessage m) => unreadIn(m)
+        ? ChatMessage(
+            id: m.id,
+            senderId: m.senderId,
+            text: m.text,
+            timestamp: m.timestamp,
+            isRead: true,
+          )
+        : m;
     final i = _cachedConversations.indexWhere((c) => c.id == conversationId);
-    if (i < 0 || _cachedConversations[i].unreadCount(uid) == 0) return;
-    final c = _cachedConversations[i];
+    final thread = _threadCache[conversationId];
+    final inboxUnread = i >= 0 && _cachedConversations[i].unread > 0;
+    final threadUnread = thread?.any(unreadIn) ?? false;
     // Show it read at once; the server catches up (RLS: "Receiver can mark
     // as read"). Called on every chat refresh, so only when something's new.
-    _cachedConversations[i] = Conversation(
-      id: c.id,
-      other: c.other,
-      isOnline: c.isOnline,
-      messages: [
-        for (final m in c.messages)
-          m.senderId == uid || m.isRead
-              ? m
-              : ChatMessage(
-                  id: m.id,
-                  senderId: m.senderId,
-                  text: m.text,
-                  timestamp: m.timestamp,
-                  isRead: true,
-                ),
-      ],
-    );
+    if (!inboxUnread && !threadUnread) return;
+    if (i >= 0) {
+      final c = _cachedConversations[i];
+      _cachedConversations[i] = Conversation(
+        id: c.id,
+        other: c.other,
+        isOnline: c.isOnline,
+        messages: c.messages.map(read).toList(),
+      );
+    }
+    if (thread != null) _threads[conversationId] = thread.map(read).toList();
     _countUnreadMessages();
     _cacheVersion.value++;
     unawaited(supabase

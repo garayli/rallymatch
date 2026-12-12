@@ -388,3 +388,53 @@ Review: infra Developer (Opus); 10 ARBs translated by 5 parallel Sonnet agents (
 Open: native-speaker review of the 10 machine translations before store listings in those languages; iOS `<lang>.lproj/InfoPlist.strings` are English copies and not in an Xcode project yet; non-Latin scripts render in the system fallback font (Plus Jakarta Sans / Instrument Serif are Latin-only).
 Final check (user asked for a reviewer pass + emulator recheck): Opus Code Reviewer approved the last layout fixes. Emulator: Arabic/English Match-tab headers correct (map link at the end). The map player card could not be reached (OSM tiles not loading on the emulator, pins are placeholders 20 km away) — covered by review + tests only. Landing screen checked signed-out in a local web build at 360x740 with real fonts: found the main CTA overflowing by 14px in en/de/es (test font had hidden it) → `RallyButton` label wraps to 2 lines; top bar sign-in capped at 140dp so the language button stays the only flex child. Reviewed (Opus, approved), de/es/ar rechecked in the browser. 370/370 tests; new `landing_overflow_test.dart` loads Roboto from the Flutter SDK so widths are closer to real fonts.
 
+---
+
+# Scalable lists: 5000+ players, 2000+ messages (2026-12-12)
+
+Why: the Data API's `max_rows` is **1000** (checked in the dashboard). `_refreshPlayers` and `_refreshConversations` run unbounded selects, so past 1000 rows:
+- players: ~80% invisible at 5000, random order (default sort "Mesafe" is a no-op);
+- messages: ordered **ascending**, so a user with >1000 messages gets the oldest 1000 and never sees new ones.
+Each poll also re-downloads everything (inbox every 10 s, open chat every 4 s) → egress far above Free's 5 GB and close to Pro's 250 GB. Out of scope (separate follow-ups): Realtime, Pro plan, Resend plan, load test, renaming "Mesafe", smarter tie-breaks.
+
+Branch: `feat/scalable-lists` from `main`. Both phases touch `data_service.dart`, so they run one after the other (Developer on Opus: data layer + migrations). Plan Reviewer (Opus): CHANGES REQUIRED → folded in below.
+
+## Phase 0 — Migration (`docs/migrations/2026-12-12_scalable_lists_applied.sql`)
+- [x] `list_players(p_min_ntrp real, p_max_ntrp real, p_query text, p_location_codes text[], p_sort text, p_limit int, p_offset int)`
+  - `security invoker`, `search_path = public`; `revoke execute … from anon`
+  - excludes `auth.uid()` and unfinished profiles (same rule as `isProfileComplete`)
+  - my NTRP from my own row (fallback 3.0); returns `match_score = clamp(100 - |diff|*40, 0, 100)` and `total_count` (`count(*) over()`)
+  - skill = NTRP range passed from Dart (thresholds stay in `Player.skillLabel` only)
+  - search: name/location folded the `foldTr` way — `translate` the uppercase Turkish letters (`İIÇĞÖŞÜ`) **before** `lower()`, then fold `çğıöşü`; match with `strpos` (no LIKE escaping issues). OR `location` ends with `', ' || code` for `p_location_codes`, which Dart computes from localized country names (keeps today's "Azerbaijan" → "Baku, AZ" search)
+  - sort `match` (default): `abs(diff), id`; `ntrp`: `ntrp_rating desc, id`; `wins`: `win_rate desc, id`
+- [x] `my_conversations(p_limit int default 200)`: one row per counterpart — last message (id, text, sender, created_at, is_read) + my unread count; newest first; `security invoker`, revoke anon
+- [x] Indexes: `messages (sender_id, receiver_id, created_at desc)`, `messages (receiver_id, sender_id, created_at desc)`, `notifications (user_id, created_at desc)`
+- [x] Confirm the `profiles` and `messages` SELECT policies allow the RPCs' reads
+- [x] Apply (dashboard SQL editor, **user approves first**), then `NOTIFY pgrst, 'reload schema'`; check both RPCs against the 25 real profiles
+- Applied 2026-12-12 in the production SQL editor ("Success. No rows returned"). Checked as a real user (transaction, read-only): fold_tr OK; page 1 sorted by closest NTRP (4.5→100, 3.5→60), total 19; ntrp sort desc; Orta range [3.0, 4.5) = 4 players; "istanbul" and "İSTANBUL" both 12; "azerbaijan"+AZ → 2 "Baku, AZ"; caller excluded; all 21 profile keys incl. sports/skill_level/available_days/time_prefs; my_conversations newest first; anon → permission denied.
+
+## Phase A — Player list
+- [ ] `DataService`: replace `getPlayers()` with `fetchPlayers({skill, query, sort, offset, limit = 20})` → `PlayerPage(players, total)`, plus `getPlayer(id)`. Removing `getPlayers()` makes the compiler list all 7 callers
+- [ ] `warmCache` no longer downloads all profiles
+- [ ] Match tab: infinite scroll; search debounced 300 ms; paging state **survives `cacheVersion` rebuilds** and resets only on filter/sort/query change; append pages deduped by `id`; an empty page keeps the previous `total` and stops paging; header shows `total`; card animation delay only on the first page
+- [ ] Opponent pickers (`log_result_screen`, `doubles_organise_screen`): search field + first page
+- [ ] `lobby_link_screen` organiser → `getPlayer(creatorId)`; `map_screen` → first page (it only fills fixed spots); notifications "nearby players" tile → `total`
+
+## Phase B — Messages and notifications
+- [x] `Conversation` keeps its shape: add `final int unread` (default 0), `unreadCount(uid)` returns it, `messages` holds only the last message for inbox rows. The `messages: const []` call sites keep compiling
+- [x] Thread cache per counterpart: `getThread(otherId)` / `refreshThread(otherId)` = latest 50; older pages by `(created_at, id)` cursor; refresh **merges by id** into what's loaded (older pages don't vanish); bumps `cacheVersion` only on a real change
+- [x] `ConversationScreen`: reads `getThread(otherId)`, not the inbox (works for a new thread or one outside the top 200); its 4 s poll calls `refreshThread` only (MainShell's 10 s poll covers the inbox); pending-bubble logic stays
+- [x] `markConversationRead` zeroes `unread` in the inbox entry and the thread, then `_countUnreadMessages`
+- [x] `refreshLive` (10 s): `my_conversations` + upcoming sessions + lobbies + notifications; `_liveSignature` uses last-message id + unread
+- [x] `sendMessage` refreshes the thread + inbox
+- [x] Notifications: list `limit(50)`; unread badge from a separate count query (`is_read = false`), not the capped list
+- Not in scope (written down): `matches` is also ascending + unbounded; only hurts a user with >1000 matches
+
+## Verification
+- [x] `flutter analyze`, `flutter test`; unit tests for the `PlayerPage` / `Conversation` mapping, pagination state (reset on filter, dedupe, stop at `total`, empty page) and thread merge
+- [x] Real app (web build 360×740 + emulator) with page size temporarily 5 so 25 profiles span 5 pages; a chat with >50 messages loads older ones; unread badges still correct
+- [x] Code Reviewer (Opus) on the final diff before the PR; Tester before any deploy
+
+Review: Plan Reviewer (Opus) → CHANGES REQUIRED, folded into the plan. Migration written by Developer (Opus), applied + verified in production (see Phase 0). Phase A and Phase B by Developer (Opus). Code Reviewer (Opus): CHANGES REQUIRED (2 medium: a gap in a thread after 50+ new messages arrived while the chat was closed; older-loading switched off if the list was scrolled before the first fetch; 3 low: mark-read during build, 200-uuid inFilter URL, user switch mid-fetch) → all fixed → APPROVED. Final: analyze clean, 411/411 tests.
+Real app (local web build 360x740, signed in as a real user, page sizes temporarily 5, OTP boxes temporarily 8 because Supabase still sends 8 digits — all reverted): header "19 players" = SQL total; closest NTRP first; scrolling loads pages and stops at the end; "azerbaijan" → the 2 Baku players with ONE request for 10 typed letters (debounce); inbox via my_conversations; chat loads latest 5, scrolling up loads older pages (lte cursor) and the 4 s refresh keeps them.
+Open: (1) if a thread's first page doesn't fill the screen nothing can scroll, so older pages never load — only reachable with tiny page sizes (50 bubbles always overflow), seen only with the temporary size 5; (2) unread badge after read/send not exercised live (no unread messages; did not message a real user) — covered by unit tests; (3) reviewer's accepted edge case: full-page replace while a chat is open at its oldest message keeps older-loading off until reopen; (4) out of scope as planned: Realtime, `matches` still unbounded ascending, Pro/Resend plans, load test.

@@ -28,8 +28,24 @@ class LobbyLinkScreen extends StatefulWidget {
 }
 
 class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
-  late Future<Lobby?> _lobby = dataService.getLobby(widget.lobbyId);
+  late Future<Lobby?> _lobby = _loadLobby();
   bool _joining = false;
+  String? _organiserName;
+
+  Future<Lobby?> _loadLobby() async {
+    final lobby = await dataService.getLobby(widget.lobbyId);
+    if (lobby != null && _signedIn) unawaited(_loadOrganiser(lobby.creatorId));
+    return lobby;
+  }
+
+  Future<void> _loadOrganiser(String creatorId) async {
+    try {
+      final organiser = await dataService.getPlayer(creatorId);
+      if (mounted) setState(() => _organiserName = organiser?.name);
+    } catch (e) {
+      debugPrint('LOBBY ORGANISER LOAD ERROR: $e'); // the card just omits it
+    }
+  }
 
   bool get _signedIn => supabase.auth.currentSession != null;
 
@@ -58,7 +74,7 @@ class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
   }
 
   void _retry() =>
-      setState(() => _lobby = dataService.getLobby(widget.lobbyId));
+      setState(() => _lobby = _loadLobby());
 
   void _leave() => context.go(_signedIn ? AppRoutes.home : AppRoutes.landing);
 
@@ -117,11 +133,7 @@ class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
             children: [
               LobbyInviteCard(
                 lobby: lobby,
-                organiserName: dataService
-                    .getPlayers()
-                    .where((p) => p.id == lobby.creatorId)
-                    .firstOrNull
-                    ?.name,
+                organiserName: _organiserName,
               ),
               const SizedBox(height: Spacing.xl),
               if (_signedIn)

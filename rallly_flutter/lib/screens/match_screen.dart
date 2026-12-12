@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../utils/text_direction.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -23,7 +24,8 @@ import '../utils/lobby_state.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../data/locations.dart';
-import '../data/tr_locations.dart' show foldTr;
+import '../l10n/data_error_message.dart';
+import '../utils/player_pager.dart';
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key});
@@ -38,39 +40,74 @@ class _MatchScreenState extends State<MatchScreen> {
   String _searchQuery = '';
   final _searchController = TextEditingController();
   final _sentRequests = <String>{};
+  // Paging lives here, not in DataService, so cacheVersion rebuilds keep it.
+  final _pager = PlayerPager();
+  Timer? _searchDebounce;
 
   @override
   void initState() {
     super.initState();
+    _loadMore();
   }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  List<Player> get _filteredPlayers {
-    var list = _filter == 'Tümü'
-        ? dataService.getPlayers()
-        : dataService.getPlayers().where((p) => p.skillLabel == _filter).toList();
-    if (_searchQuery.isNotEmpty) {
-      final q = foldTr(_searchQuery);
-      list = list
-          .where((p) =>
-              foldTr(p.name).contains(q) ||
-              locationSearchText(p.location).contains(q))
-          .toList();
-    }
-    switch (_sortBy) {
-      case 'NTRP':
-        list.sort((a, b) => b.ntrpRating.compareTo(a.ntrpRating));
-      case 'Galibiyet':
-        list.sort((a, b) => b.winRate.compareTo(a.winRate));
-      default:
-        break;
-    }
-    return list;
+  /// Fetches the next page. Callers rebuild right after (setState, or the
+  /// first build after initState) so the loading row shows.
+  Future<void> _loadMore() async {
+    if (!_pager.canLoadMore) return;
+    final skill = _filter == 'Tümü' ? null : _filter;
+    final sort = switch (_sortBy) {
+      'NTRP' => 'ntrp',
+      'Galibiyet' => 'wins',
+      _ => 'match',
+    };
+    final query = _searchQuery;
+    await _pager.loadMore((offset, limit) => dataService.fetchPlayers(
+        skill: skill, query: query, sort: sort, offset: offset, limit: limit));
+    if (mounted) setState(() {});
+  }
+
+  void _retry() {
+    setState(() => _pager.error = null);
+    _loadMore();
+  }
+
+  void _loadMoreNow() {
+    if (!mounted || !_pager.canLoadMore) return;
+    _loadMore();
+    setState(() {});
+  }
+
+  /// Filter, sort or query changed: start again from page 0.
+  void _restart(VoidCallback change) {
+    setState(() {
+      change();
+      _pager.reset();
+    });
+    _loadMore();
+  }
+
+  void _onSearchChanged(String v) {
+    setState(() {}); // the search bar's clear button follows the text
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      final q = v.trim();
+      if (!mounted || q == _searchQuery) return;
+      _restart(() => _searchQuery = q);
+    });
+  }
+
+  /// Called while building the last cards: fetch the next page after this
+  /// frame (setState isn't allowed during build).
+  void _loadMoreSoon() {
+    if (!_pager.canLoadMore) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMoreNow());
   }
 
   @override
@@ -90,7 +127,7 @@ class _MatchScreenState extends State<MatchScreen> {
         .where((s) => s.isUpcoming)
         .take(5)
         .toList();
-    final players = _filteredPlayers;
+    final players = _pager.players;
 
     return Scaffold(
       backgroundColor: cp.bg,
@@ -154,7 +191,7 @@ class _MatchScreenState extends State<MatchScreen> {
                   child: _SearchBar(
                     cp: cp,
                     controller: _searchController,
-                    onChanged: (v) => setState(() => _searchQuery = v.trim()),
+                    onChanged: _onSearchChanged,
                   ),
                 ),
 
@@ -212,7 +249,7 @@ class _MatchScreenState extends State<MatchScreen> {
                 // ── Players header ─────────────────────────────────────────
                 _SectionHeader(
                   cp: cp,
-                  title: l.nearbyPlayersHeader(players.length),
+                  title: l.nearbyPlayersHeader(_pager.count),
                   action: l.map,
                   onAction: () => Navigator.push(context,
                       MaterialPageRoute(builder: (_) => const MapScreen())),
@@ -225,7 +262,11 @@ class _MatchScreenState extends State<MatchScreen> {
           SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, i) {
+                // Building one of the last cards = scrolled near the end.
+                if (i >= players.length - 5) _loadMoreSoon();
                 final player = players[i];
+                // Staggered entry only for the first page.
+                final delay = i < _pager.pageSize ? (i * 50).ms : Duration.zero;
                 return _PlayerCardV2(
                   player: player,
                   cp: cp,
@@ -234,12 +275,44 @@ class _MatchScreenState extends State<MatchScreen> {
                           builder: (_) => PlayerProfileScreen(player: player))),
                   onRequest: () => _showRequestSheet(context, player),
                 ).animate()
-                  .fadeIn(delay: (i * 50).ms)
-                  .slideY(begin: 0.08, end: 0, delay: (i * 50).ms);
+                  .fadeIn(delay: delay)
+                  .slideY(begin: 0.08, end: 0, delay: delay);
               },
               childCount: players.length,
             ),
           ),
+
+          // ── Next page: spinner while fetching, retry after an error ────
+          if (_pager.loading || _pager.error != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: Spacing.gutter, vertical: Spacing.md),
+                child: _pager.error != null
+                    ? Column(
+                        children: [
+                          Text(
+                            dataErrorMessage(l, _pager.error!),
+                            textAlign: TextAlign.center,
+                            style: RallyType.bodySM.copyWith(color: cp.muted),
+                          ),
+                          TextButton(
+                            onPressed: _retry,
+                            child: Text(l.lobbyLinkRetry,
+                                style: TextStyle(color: cp.accent)),
+                          ),
+                        ],
+                      )
+                    : Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: cp.accent),
+                        ),
+                      ),
+              ),
+            ),
 
           // ── Open lobbies rail ──────────────────────────────────────────
           if (dataService.getLobbies().isNotEmpty)
@@ -285,7 +358,9 @@ class _MatchScreenState extends State<MatchScreen> {
       builder: (_) => _FilterSheet(
         cp: cp,
         currentFilter: _filter,
-        onApply: (f) => setState(() => _filter = f),
+        onApply: (f) {
+          if (f != _filter) _restart(() => _filter = f);
+        },
       ),
     );
   }
@@ -298,7 +373,9 @@ class _MatchScreenState extends State<MatchScreen> {
       builder: (_) => _SortSheet(
         cp: cp,
         currentSort: _sortBy,
-        onApply: (s) => setState(() => _sortBy = s),
+        onApply: (s) {
+          if (s != _sortBy) _restart(() => _sortBy = s);
+        },
       ),
     );
   }

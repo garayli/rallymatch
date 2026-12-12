@@ -9,6 +9,13 @@ Project configuration, credentials, and constants.
 | `supabaseUrl` | (fill in) |
 | `supabaseAnon` | (fill in) |
 | Redirect URL | `io.supabase.rallly://login-callback/` |
+| Plan | **Free** (checked in the dashboard 2026-12-12). Limits: 50,000 MAU, 5 GB egress/month, 500 MB database, **no automatic backups**, paused after 1 week of inactivity |
+
+**Usage snapshot, 2026-12-12** (billing cycle 24 Nov – 24 Dec 2026, Settings → Billing → Usage): 3 MAU, 0.008 GB egress, 27.4 MB database (mostly fixed Postgres overhead), 0 storage / Realtime / Edge Function use.
+
+**Scaling to ~1000 users:** egress is the first Free limit that would be hit. Today's rate (~4-5 MB per user per month) extrapolates to ~4-5 GB/month, and it grows faster than the user count because `warmCache` downloads every profile and `refreshLive` re-reads each user's whole message/match history every 10 s. Fix that first (paginated player list, incremental polling). Upgrade to Pro ($25/month, 250 GB egress, daily backups) mainly for backups once there are real users. The Resend free email quota (100/day, see Email below) breaks before any Supabase limit does.
+
+**Data API `max_rows` = 1000** (Settings → Data API). Any unbounded select is silently cut at 1000 rows. **Paging RPCs (applied 2026-12-12, `docs/migrations/2026-12-12_scalable_lists_applied.sql`):** `list_players(...)` (one page of finished profiles + `match_score` + `total_count`, sorts `match`/`ntrp`/`wins`, Turkish-folded search via `fold_tr`), `my_conversations(p_limit)` (inbox: last message + unread per counterpart). Both SECURITY INVOKER, `anon` revoked. The app pages players by 20 and chat threads by 50; notifications list capped at 50 with a separate unread count. Still unbounded: `matches` (ascending), only a problem past 1000 matches per user.
 
 ## Build Configuration
 
@@ -236,6 +243,19 @@ Param values are canonical (Turkish data values, ADR-011), never localized label
 | Device | ID |
 |--------|----|
 | SM A566B (Android 16) | `R5CY41DEJZZ` |
+
+---
+
+## NTRP rating (`profiles.ntrp_rating`) — how it is set and changed
+
+Checked 2026-12-12 against the repo's Dart and SQL only (live Supabase triggers were **not** inspected).
+
+- **Set at signup from the self-reported level** via `ntrpBySkillLevel` in `lib/config/profile_options.dart`: Başlangıç **2.0**, Orta Seviye **3.5**, İleri Seviye **4.5**, Uzman **5.5**. So in practice NTRP is one of four values, not a continuous scale.
+- **3.0 is only a fallback**: the DB column default (`supabase_schema.sql`) and the client's "no value" fallback (`_playerFromRow`, `_fetchMyNtrp`, guest players). A finished profile never has it unless the level map says so.
+- **The only thing that changes it is Edit profile**: `DataService.updateMyProfile()` (`data_service.dart`, `if (levelChanged) 'ntrp_rating': ntrpBySkillLevel[...]`) resets it to the new level's map value, and **only when the level actually changed**. Editing the bio keeps the value.
+- **Match results do NOT change it.** `log_result_screen.dart` writes a fixed `rating_delta` (+12 winner / -8 loser) to the `matches` row; it is only displayed as "points" and is never added to `ntrp_rating`. No automatic rating update (Elo-style) exists in the repo. `wins` / `win_rate` / `matches_played` have no update logic in the repo's SQL either — unverified whether a live trigger maintains them.
+- **Skill label** (`Player.skillLabel`, `models.dart`): >= 4.5 İleri Seviye, >= 3.0 Orta Seviye, else Başlangıç. Uzman (5.5) has no label of its own.
+- **Match compatibility %** (`_playerFromRow`, ADR in `decisions.md`): `100 - |their NTRP - mine| * 40`, clamped 0-100. Because NTRP has ~4 values, many players tie on the same score.
 
 ---
 

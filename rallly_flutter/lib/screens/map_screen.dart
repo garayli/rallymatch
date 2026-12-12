@@ -33,6 +33,8 @@ class _MapScreenState extends State<MapScreen> {
   // Bumped per lookup so a slow (city-list) lookup can't overwrite a newer one.
   int _lookup = 0;
   bool _mapReady = false;
+  // First page of players (closest NTRP first) — only fills [_playerSpots].
+  List<Player> _players = [];
 
   static LatLng? _toLatLng((double, double)? c) =>
       c == null ? null : LatLng(c.$1, c.$2);
@@ -45,6 +47,16 @@ class _MapScreenState extends State<MapScreen> {
     _userPos = _toLatLng(locationCenterSync(_resolvedLocation));
     if (_userPos == null) _resolveUserPos(_resolvedLocation);
     dataService.cacheVersion.addListener(_onDataChanged);
+    _loadPlayers();
+  }
+
+  Future<void> _loadPlayers() async {
+    try {
+      final page = await dataService.fetchPlayers(limit: _playerSpots.length);
+      if (mounted) setState(() => _players = page.players);
+    } catch (e) {
+      debugPrint('MAP PLAYERS LOAD ERROR: $e');
+    }
   }
 
   @override
@@ -97,7 +109,7 @@ class _MapScreenState extends State<MapScreen> {
   // Pairs spots with however many players are loaded — the live player list
   // can be shorter than the spot list.
   List<_MapPlayer> get _mapPlayers {
-    final players = dataService.getPlayers();
+    final players = _players;
     return [
       for (var i = 0; i < players.length && i < _playerSpots.length; i++)
         _MapPlayer(pos: _playerSpots[i], player: players[i]),

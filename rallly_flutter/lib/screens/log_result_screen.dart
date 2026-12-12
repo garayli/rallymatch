@@ -6,8 +6,8 @@ import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../models/models.dart';
 import '../services/analytics_service.dart';
-import '../services/data_service.dart';
 import '../main.dart' show supabase;
+import '../utils/player_pager.dart';
 import '../utils/uuid.dart';
 import 'result_card_screen.dart';
 import '../l10n/l10n.dart';
@@ -36,11 +36,38 @@ class _LogResultScreenState extends State<LogResultScreen> {
   String? _winner;  // 'me' or 'opponent'
   bool _loading = false;
 
+  // Opponent picker: first page of a debounced search.
+  final _searchCtrl = TextEditingController();
+  List<Player> _players = [];
+  bool _firstResults = true;
+  late final _search = PlayerSearch(_onPlayers);
+
+  void _onPlayers(List<Player> players) {
+    if (!mounted) return;
+    setState(() {
+      _players = players;
+      // As before: with no opponent passed in, preselect the first player.
+      if (_firstResults && _opponent == null && !_guestMode) {
+        _opponent = players.firstOrNull;
+      }
+      _firstResults = false;
+    });
+  }
+
+  /// The selected opponent stays listed even when the search leaves it out.
+  List<Player> get _pickerPlayers {
+    final sel = _opponent;
+    return [
+      if (sel != null && !_players.any((p) => p.id == sel.id)) sel,
+      ..._players,
+    ];
+  }
+
   @override
   void initState() {
     super.initState();
-    final players = dataService.getPlayers();
-    _opponent = widget.opponent ?? (players.isNotEmpty ? players.first : null);
+    _opponent = widget.opponent;
+    _search.search('', immediate: true);
     for (final c in [..._s1, ..._s2, ..._s3]) {
       c.addListener(_autoDetectWinner);
     }
@@ -173,6 +200,8 @@ class _LogResultScreenState extends State<LogResultScreen> {
 
   @override
   void dispose() {
+    _search.dispose();
+    _searchCtrl.dispose();
     _guestNameCtrl.dispose();
     _guestPhoneCtrl.dispose();
     for (final c in [..._s1, ..._s2, ..._s3]) {
@@ -201,15 +230,25 @@ class _LogResultScreenState extends State<LogResultScreen> {
             // Opponent selector
             _SLabel(l.logOpponentLabel),
             const SizedBox(height: 10),
+            TextField(
+              controller: _searchCtrl,
+              onChanged: _search.search,
+              decoration: InputDecoration(
+                hintText: l.searchNameOrLocation,
+                prefixIcon: const Icon(Icons.search),
+              ),
+            ),
+            const SizedBox(height: 10),
             SizedBox(
               height: 56,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: dataService.getPlayers().length + 1,
+                itemCount: _pickerPlayers.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, i) {
+                  final players = _pickerPlayers;
                   // Last item: guest chip
-                  if (i == dataService.getPlayers().length) {
+                  if (i == players.length) {
                     return GestureDetector(
                       onTap: () => setState(() { _guestMode = true; _opponent = null; }),
                       child: AnimatedContainer(
@@ -233,7 +272,7 @@ class _LogResultScreenState extends State<LogResultScreen> {
                       ),
                     );
                   }
-                  final p = dataService.getPlayers()[i];
+                  final p = players[i];
                   final sel = !_guestMode && _opponent?.id == p.id;
                   return GestureDetector(
                     onTap: () => setState(() { _guestMode = false; _opponent = p; }),
