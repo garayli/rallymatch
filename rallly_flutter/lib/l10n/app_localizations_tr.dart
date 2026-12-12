@@ -545,14 +545,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => 'Giriş Yap';
+  String get landingHeadline => 'Rakibini bul.';
 
   @override
-  String get landingHeadline => 'Mükemmel\nrakibini bul.';
-
-  @override
-  String get landingSubtitle =>
-      'Seviyenizde tenis oyuncuları bulun, kort rezervasyonu yapın ve gelişiminizi takip edin.';
+  String get landingSubtitle => 'Seviyene uygun tenis oyuncularıyla eşleş.';
 
   @override
   String get landingStatPlayers => 'Oyuncu';
@@ -564,14 +560,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get landingStatRating => 'Puan';
 
   @override
-  String get landingGetStarted => 'Başla — tamamen ücretsiz';
+  String get landingGetStarted => 'Başla';
 
   @override
-  String get landingHaveAccount => 'Zaten hesabım var';
+  String get landingHaveAccount => 'Giriş yap';
 
   @override
-  String get landingTerms =>
-      'Devam ederek Şartlarımızı ve Gizlilik Politikamızı kabul etmiş olursunuz';
+  String landingConsent(String privacyPolicy) {
+    return 'Devam ederek $privacyPolicy okuduğunu kabul edersin.';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => 'Gizlilik Politikası\'nı';
 
   @override
   String get signupFinish => 'Bitir — Oynayalım 🎾';

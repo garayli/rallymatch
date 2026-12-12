@@ -546,14 +546,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => 'Accedi';
+  String get landingHeadline => 'Trova il tuo avversario.';
 
   @override
-  String get landingHeadline => 'Trova il tuo\navversario perfetto.';
-
-  @override
-  String get landingSubtitle =>
-      'Trova giocatori del tuo livello, prenota i campi e segui i tuoi progressi.';
+  String get landingSubtitle => 'Gioca con tennisti del tuo livello.';
 
   @override
   String get landingStatPlayers => 'Giocatori';
@@ -565,14 +561,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get landingStatRating => 'Voto';
 
   @override
-  String get landingGetStarted => 'Inizia — del tutto gratis';
+  String get landingGetStarted => 'Inizia';
 
   @override
-  String get landingHaveAccount => 'Ho già un account';
+  String get landingHaveAccount => 'Accedi';
 
   @override
-  String get landingTerms =>
-      'Continuando accetti i nostri Termini e l\'Informativa sulla privacy';
+  String landingConsent(String privacyPolicy) {
+    return 'Continuando, confermi di aver letto la nostra $privacyPolicy.';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => 'Informativa sulla privacy';
 
   @override
   String get signupFinish => 'Fine — Si gioca 🎾';

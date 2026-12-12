@@ -539,13 +539,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => 'ログイン';
+  String get landingHeadline => '対戦相手を見つけよう。';
 
   @override
-  String get landingHeadline => '最高の対戦相手を\n見つけよう。';
-
-  @override
-  String get landingSubtitle => 'あなたのレベルに合ったテニス仲間を見つけて、コートを予約し、上達を記録しましょう。';
+  String get landingSubtitle => 'レベルの合うテニス仲間とマッチングしよう。';
 
   @override
   String get landingStatPlayers => 'プレーヤー';
@@ -557,13 +554,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get landingStatRating => '評価';
 
   @override
-  String get landingGetStarted => 'はじめる — 完全無料';
+  String get landingGetStarted => 'はじめる';
 
   @override
-  String get landingHaveAccount => 'アカウントをお持ちの方';
+  String get landingHaveAccount => 'ログイン';
 
   @override
-  String get landingTerms => '続行すると、利用規約とプライバシーポリシーに同意したものとみなされます';
+  String landingConsent(String privacyPolicy) {
+    return '続行すると、$privacyPolicyを読んだものとみなされます。';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => 'プライバシーポリシー';
 
   @override
   String get signupFinish => '完了 — プレーしよう 🎾';

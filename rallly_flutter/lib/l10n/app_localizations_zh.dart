@@ -537,13 +537,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => '登录';
+  String get landingHeadline => '找到你的对手。';
 
   @override
-  String get landingHeadline => '找到你的\n理想对手。';
-
-  @override
-  String get landingSubtitle => '找到与你水平相当的网球球友，预订球场，记录你的进步。';
+  String get landingSubtitle => '与水平相当的网球球友配对。';
 
   @override
   String get landingStatPlayers => '球友';
@@ -555,13 +552,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get landingStatRating => '评分';
 
   @override
-  String get landingGetStarted => '开始使用 — 完全免费';
+  String get landingGetStarted => '开始';
 
   @override
-  String get landingHaveAccount => '我已有账号';
+  String get landingHaveAccount => '登录';
 
   @override
-  String get landingTerms => '继续即表示你同意我们的条款和隐私政策';
+  String landingConsent(String privacyPolicy) {
+    return '继续即表示你已阅读$privacyPolicy。';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => '隐私政策';
 
   @override
   String get signupFinish => '完成 — 开始打球 🎾';

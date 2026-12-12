@@ -1102,22 +1102,16 @@ abstract class AppLocalizations {
   /// **'{seconds} saniye sonra tekrar gönder'**
   String authResendIn(int seconds);
 
-  /// No description provided for @landingSignInButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Giriş Yap'**
-  String get landingSignInButton;
-
   /// No description provided for @landingHeadline.
   ///
   /// In tr, this message translates to:
-  /// **'Mükemmel\nrakibini bul.'**
+  /// **'Rakibini bul.'**
   String get landingHeadline;
 
   /// No description provided for @landingSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Seviyenizde tenis oyuncuları bulun, kort rezervasyonu yapın ve gelişiminizi takip edin.'**
+  /// **'Seviyene uygun tenis oyuncularıyla eşleş.'**
   String get landingSubtitle;
 
   /// No description provided for @landingStatPlayers.
@@ -1141,20 +1135,26 @@ abstract class AppLocalizations {
   /// No description provided for @landingGetStarted.
   ///
   /// In tr, this message translates to:
-  /// **'Başla — tamamen ücretsiz'**
+  /// **'Başla'**
   String get landingGetStarted;
 
   /// No description provided for @landingHaveAccount.
   ///
   /// In tr, this message translates to:
-  /// **'Zaten hesabım var'**
+  /// **'Giriş yap'**
   String get landingHaveAccount;
 
-  /// No description provided for @landingTerms.
+  /// No description provided for @landingConsent.
   ///
   /// In tr, this message translates to:
-  /// **'Devam ederek Şartlarımızı ve Gizlilik Politikamızı kabul etmiş olursunuz'**
-  String get landingTerms;
+  /// **'Devam ederek {privacyPolicy} okuduğunu kabul edersin.'**
+  String landingConsent(String privacyPolicy);
+
+  /// No description provided for @landingPrivacyPolicyLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik Politikası\'nı'**
+  String get landingPrivacyPolicyLink;
 
   /// No description provided for @signupFinish.
   ///

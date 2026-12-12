@@ -110,9 +110,8 @@ void main() {
       expect(f, findsOneWidget);
       expect(tester.renderObject<RenderParagraph>(f).didExceedMaxLines,
           isFalse);
-      // Sits at the end of the free space, next to the sign-in button.
-      expect(tester.getRect(f).right,
-          lessThanOrEqualTo(tester.getRect(find.text(l.landingSignInButton)).left));
+      // Sits at the end of the free space (28dp bar padding).
+      expect(tester.getRect(f).right, lessThanOrEqualTo(640 - 28));
       expect(tester.takeException(), isNull);
     });
   }

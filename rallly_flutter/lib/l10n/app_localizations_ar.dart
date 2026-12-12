@@ -553,14 +553,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => 'دخول';
+  String get landingHeadline => 'اعثر على خصمك.';
 
   @override
-  String get landingHeadline => 'اعثر على\nخصمك المثالي.';
-
-  @override
-  String get landingSubtitle =>
-      'اعثر على لاعبي تنس بمستواك، واحجز الملاعب وتابع تقدمك.';
+  String get landingSubtitle => 'تعرّف على لاعبي تنس بمستواك.';
 
   @override
   String get landingStatPlayers => 'لاعب';
@@ -572,13 +568,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landingStatRating => 'التقييم';
 
   @override
-  String get landingGetStarted => 'ابدأ الآن — مجانًا تمامًا';
+  String get landingGetStarted => 'ابدأ';
 
   @override
-  String get landingHaveAccount => 'لدي حساب بالفعل';
+  String get landingHaveAccount => 'تسجيل الدخول';
 
   @override
-  String get landingTerms => 'بالمتابعة فإنك توافق على الشروط وسياسة الخصوصية';
+  String landingConsent(String privacyPolicy) {
+    return 'بالمتابعة، تؤكد أنك قرأت $privacyPolicy.';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => 'سياسة الخصوصية';
 
   @override
   String get signupFinish => 'إنهاء — هيا نلعب 🎾';

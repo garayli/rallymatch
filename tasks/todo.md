@@ -438,3 +438,16 @@ Branch: `feat/scalable-lists` from `main`. Both phases touch `data_service.dart`
 Review: Plan Reviewer (Opus) → CHANGES REQUIRED, folded into the plan. Migration written by Developer (Opus), applied + verified in production (see Phase 0). Phase A and Phase B by Developer (Opus). Code Reviewer (Opus): CHANGES REQUIRED (2 medium: a gap in a thread after 50+ new messages arrived while the chat was closed; older-loading switched off if the list was scrolled before the first fetch; 3 low: mark-read during build, 200-uuid inFilter URL, user switch mid-fetch) → all fixed → APPROVED. Final: analyze clean, 411/411 tests.
 Real app (local web build 360x740, signed in as a real user, page sizes temporarily 5, OTP boxes temporarily 8 because Supabase still sends 8 digits — all reverted): header "19 players" = SQL total; closest NTRP first; scrolling loads pages and stops at the end; "azerbaijan" → the 2 Baku players with ONE request for 10 typed letters (debounce); inbox via my_conversations; chat loads latest 5, scrolling up loads older pages (lte cursor) and the 4 s refresh keeps them.
 Open: (1) if a thread's first page doesn't fill the screen nothing can scroll, so older pages never load — only reachable with tiny page sizes (50 bubbles always overflow), seen only with the temporary size 5; (2) unread badge after read/send not exercised live (no unread messages; did not message a real user) — covered by unit tests; (3) reviewer's accepted edge case: full-page replace while a chat is open at its oldest message keeps older-loading off until reopen; (4) out of scope as planned: Realtime, `matches` still unbounded ascending, Pro/Resend plans, load test.
+
+---
+
+# Landing screen cleanup (2026-12-12)
+
+User feedback: too much text, slogan too long, fonts hard to read, Terms not tappable, button labels too long. Decisions (user): no Terms page yet → link only the Privacy Policy; copy as proposed.
+- [x] Copy (12 languages): headline "Rakibini bul.", subtitle "Seviyene uygun tenis oyuncularıyla eşleş." (dropped the court-booking claim the app doesn't do), buttons "Başla" / "Giriş yap"; removed the duplicate top-bar "Giriş Yap"
+- [x] Readability: headline letterSpacing -2 → -0.5 (46px), subtitle 17px w500 at 0.88 white, consent 13px in textSecondary (6.7:1 on the card)
+- [x] Consent line "Devam ederek Gizlilik Politikası'nı okuduğunu kabul edersin." — link is a wrapping TextSpan, whole 48dp line tappable, opens `$appOrigin/privacy`, floating SnackBar if launching fails
+- [x] Tests: 6 languages × text scale 1.0/1.3/1.5 at 360dp, tap + failed-launch tests
+
+Review: Developer (Sonnet). Code Reviewer (Opus): CHANGES REQUIRED (WidgetSpan link couldn't wrap at large text, launch errors dropped) → fixed → APPROVED; its two low notes (tap area only on the link text, whole sentence announced as a link) fixed by the orchestrator. Final: analyze clean, 430/430. Real fonts (release web build, 360x740, signed out): tr, en, de, ar (RTL) clean; tapping the link opens kortagel.com (popup, blocked only by the test browser).
+Open: a real Terms of Use page (then link both); native review of the non-tr/en strings.
