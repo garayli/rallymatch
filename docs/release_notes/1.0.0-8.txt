@@ -1,0 +1,6 @@
+<en-US>
+• Cleaner welcome screen: shorter text that's easier to read, and the Privacy Policy link now opens.
+</en-US>
+<tr-TR>
+• Daha sade karşılama ekranı: kısa ve okunaklı metinler; Gizlilik Politikası linki artık açılıyor.
+</tr-TR>
