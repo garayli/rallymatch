@@ -1,0 +1,6 @@
+<en-US>
+• The sign-in code is now 6 digits instead of 8. If an older version of the app asks you for 8 digits, update it.
+</en-US>
+<tr-TR>
+• Giriş kodu artık 8 değil 6 haneli. Uygulamanın eski sürümü 8 hane istiyorsa güncelleyin.
+</tr-TR>
