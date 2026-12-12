@@ -280,6 +280,7 @@ Checked 2026-12-12 against the repo's Dart and SQL only (live Supabase triggers 
 | `opponent_name` | text | nullable — unregistered opponent display name |
 | `opponent_phone` | text | nullable — unregistered opponent phone (min 10 digits) |
 | `lobby_id` | uuid | nullable FK → `lobbies.id` — set when the row is a lobby join request (lobby v2) |
+| `court_type` | text | nullable, CHECK `outdoor` / `indoor` / `any` — set by "Maç Başlat" (2026-12-13, `2026-12-12_match_court_type_applied.sql`); NULL = not asked (older rows, lobby joins, request sheet). App writes it while `kMatchCourtTypeColumn` is true |
 | `created_at` | timestamptz | auto |
 | `updated_at` | timestamptz | auto |
 

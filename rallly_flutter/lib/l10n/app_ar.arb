@@ -491,5 +491,12 @@
   "clarityConsentDecline": "لا، شكرًا",
   "clarityToggleTitle": "ساعد في تحسين التطبيق",
   "clarityToggleSub": "شارك تسجيلات الشاشة مع Microsoft Clarity",
-  "privacyPolicyLink": "اقرأ سياسة الخصوصية"
+  "privacyPolicyLink": "اقرأ سياسة الخصوصية",
+  "courtTypeLabel": "نوع الملعب",
+  "courtTypeOutdoor": "مكشوف",
+  "courtTypeIndoor": "مغطى",
+  "courtTypeAny": "لا يهم",
+  "courtOutdoorDisplay": "ملعب مكشوف",
+  "courtIndoorDisplay": "ملعب مغطى",
+  "pickCourtHint": "اختر ملعبًا"
 }

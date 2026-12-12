@@ -491,5 +491,12 @@
   "clarityConsentDecline": "Agora não",
   "clarityToggleTitle": "Ajude a melhorar o app",
   "clarityToggleSub": "Compartilhe gravações de tela com o Microsoft Clarity",
-  "privacyPolicyLink": "Ler a política de privacidade"
+  "privacyPolicyLink": "Ler a política de privacidade",
+  "courtTypeLabel": "TIPO DE QUADRA",
+  "courtTypeOutdoor": "Descoberta",
+  "courtTypeIndoor": "Coberta",
+  "courtTypeAny": "Tanto faz",
+  "courtOutdoorDisplay": "Quadra descoberta",
+  "courtIndoorDisplay": "Quadra coberta",
+  "pickCourtHint": "Escolha uma quadra"
 }

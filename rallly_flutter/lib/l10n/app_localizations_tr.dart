@@ -1618,4 +1618,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'Gizlilik politikasını oku';
+
+  @override
+  String get courtTypeLabel => 'KORT TİPİ';
+
+  @override
+  String get courtTypeOutdoor => 'Açık';
+
+  @override
+  String get courtTypeIndoor => 'Kapalı';
+
+  @override
+  String get courtTypeAny => 'Fark etmez';
+
+  @override
+  String get courtOutdoorDisplay => 'Açık kort';
+
+  @override
+  String get courtIndoorDisplay => 'Kapalı kort';
+
+  @override
+  String get pickCourtHint => 'Kort seç';
 }

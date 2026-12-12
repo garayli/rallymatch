@@ -753,5 +753,12 @@
   "clarityConsentDecline": "Hayır, teşekkürler",
   "clarityToggleTitle": "Uygulamayı geliştirmeye yardım et",
   "clarityToggleSub": "Ekran kayıtlarını Microsoft Clarity ile paylaş",
-  "privacyPolicyLink": "Gizlilik politikasını oku"
+  "privacyPolicyLink": "Gizlilik politikasını oku",
+  "courtTypeLabel": "KORT TİPİ",
+  "courtTypeOutdoor": "Açık",
+  "courtTypeIndoor": "Kapalı",
+  "courtTypeAny": "Fark etmez",
+  "courtOutdoorDisplay": "Açık kort",
+  "courtIndoorDisplay": "Kapalı kort",
+  "pickCourtHint": "Kort seç"
 }

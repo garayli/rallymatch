@@ -1625,4 +1625,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'اقرأ سياسة الخصوصية';
+
+  @override
+  String get courtTypeLabel => 'نوع الملعب';
+
+  @override
+  String get courtTypeOutdoor => 'مكشوف';
+
+  @override
+  String get courtTypeIndoor => 'مغطى';
+
+  @override
+  String get courtTypeAny => 'لا يهم';
+
+  @override
+  String get courtOutdoorDisplay => 'ملعب مكشوف';
+
+  @override
+  String get courtIndoorDisplay => 'ملعب مغطى';
+
+  @override
+  String get pickCourtHint => 'اختر ملعبًا';
 }

@@ -224,13 +224,35 @@ abstract class DataService {
 
   /// Sends a match request to [opponentId]. In mock mode this simulates a
   /// network call; SupabaseDataService will insert into `matches`.
+  /// [courtType] is stored only while [kMatchCourtTypeColumn] is true.
   Future<void> sendMatchRequest({
     required String opponentId,
     required DateTime proposedDate,
     required String court,
     required String format,
+    CourtType? courtType,
   });
 }
+
+/// Whether `matches.court_type` exists in the live DB
+/// (docs/migrations/2026-12-12_match_court_type_applied.sql, applied
+/// 2026-12-13). Inserting an unknown column fails the whole insert, so only
+/// set this back to false if that column is ever dropped.
+const kMatchCourtTypeColumn = true;
+
+/// The `court_type` part of a `matches` insert: empty when there is no type
+/// or the column doesn't exist yet.
+Map<String, Object> courtTypeInsertFields(CourtType? type,
+        {bool columnExists = kMatchCourtTypeColumn}) =>
+    {if (columnExists && type != null) 'court_type': type.name};
+
+/// The court as written into the opponent's request notification. Turkish
+/// only, like all notification text (ADR-011); "any" adds nothing.
+String courtWithTypeTr(String court, CourtType? type) => switch (type) {
+      CourtType.outdoor => '$court (açık kort)',
+      CourtType.indoor => '$court (kapalı kort)',
+      _ => court,
+    };
 
 // ─── Mock implementation ──────────────────────────────────────────────────────
 class MockDataService implements DataService {
@@ -618,6 +640,7 @@ class MockDataService implements DataService {
         lobbyId: row['lobby_id'] as String?,
         dateTime: DateTime.parse(row['date_time'] as String),
         court: row['court'] as String? ?? '',
+        courtType: courtTypeFromDb(row['court_type']),
         status: MatchStatus.values.firstWhere(
           (e) => e.name == row['status'],
           orElse: () => MatchStatus.pending,
@@ -1204,6 +1227,7 @@ class MockDataService implements DataService {
     required DateTime proposedDate,
     required String court,
     required String format,
+    CourtType? courtType,
   }) async {
     final uid = supabase.auth.currentUser?.id;
     if (uid == null) throw const DataException(DataError.notSignedIn);
@@ -1212,6 +1236,7 @@ class MockDataService implements DataService {
       if (isUuid(opponentId)) 'player2_id': opponentId,
       'date_time': proposedDate.toUtc().toIso8601String(),
       'court': court,
+      ...courtTypeInsertFields(courtType),
       'format': format,
       'status': 'pending',
     }).select('id').single();
@@ -1225,7 +1250,7 @@ class MockDataService implements DataService {
         matchId: inserted['id'] as String,
         opponentId: opponentId,
         requesterId: uid,
-        court: court,
+        court: courtWithTypeTr(court, courtType),
       );
     }
 

@@ -380,7 +380,7 @@ class _SessionCard extends StatelessWidget {
                   maxLines: 1,
                 ),
                 Text(
-                  courtDisplay(context.l10n, session.court),
+                  matchCourtDisplay(context.l10n, session.court, session.courtType),
                   style: const TextStyle(
                       fontSize: 12, color: RallyColors.muted),
                   overflow: TextOverflow.ellipsis,

@@ -1636,4 +1636,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'Datenschutzerklärung lesen';
+
+  @override
+  String get courtTypeLabel => 'PLATZART';
+
+  @override
+  String get courtTypeOutdoor => 'Draußen';
+
+  @override
+  String get courtTypeIndoor => 'Halle';
+
+  @override
+  String get courtTypeAny => 'Egal';
+
+  @override
+  String get courtOutdoorDisplay => 'Außenplatz';
+
+  @override
+  String get courtIndoorDisplay => 'Hallenplatz';
+
+  @override
+  String get pickCourtHint => 'Platz wählen';
 }

@@ -491,5 +491,12 @@
   "clarityConsentDecline": "Нет, спасибо",
   "clarityToggleTitle": "Помочь улучшить приложение",
   "clarityToggleSub": "Отправлять записи экрана в Microsoft Clarity",
-  "privacyPolicyLink": "Политика конфиденциальности"
+  "privacyPolicyLink": "Политика конфиденциальности",
+  "courtTypeLabel": "ТИП КОРТА",
+  "courtTypeOutdoor": "Открытый",
+  "courtTypeIndoor": "Крытый",
+  "courtTypeAny": "Неважно",
+  "courtOutdoorDisplay": "Открытый корт",
+  "courtIndoorDisplay": "Крытый корт",
+  "pickCourtHint": "Выберите корт"
 }

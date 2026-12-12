@@ -1586,4 +1586,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'プライバシーポリシーを読む';
+
+  @override
+  String get courtTypeLabel => 'コートの種類';
+
+  @override
+  String get courtTypeOutdoor => '屋外';
+
+  @override
+  String get courtTypeIndoor => '屋内';
+
+  @override
+  String get courtTypeAny => 'どちらでも';
+
+  @override
+  String get courtOutdoorDisplay => '屋外コート';
+
+  @override
+  String get courtIndoorDisplay => '屋内コート';
+
+  @override
+  String get pickCourtHint => 'コートを選択';
 }

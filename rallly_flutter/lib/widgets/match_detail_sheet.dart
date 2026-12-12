@@ -121,7 +121,7 @@ class _MatchDetailSheet extends StatelessWidget {
             const SizedBox(height: Spacing.xl),
             _row(Icons.calendar_today_outlined, DateFormat('EEEE, d MMMM', context.localeName).format(dt)),
             _row(Icons.access_time, DateFormat('HH:mm', context.localeName).format(dt)),
-            _row(Icons.place_outlined, courtDisplay(context.l10n, session.court)),
+            _row(Icons.place_outlined, matchCourtDisplay(context.l10n, session.court, session.courtType)),
             _row(Icons.sports_tennis_outlined,
               session.format == MatchFormat.doubles
                   ? context.l10n.formatDoubles

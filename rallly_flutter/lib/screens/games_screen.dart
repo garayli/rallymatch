@@ -160,7 +160,7 @@ class _UpcomingCard extends StatelessWidget {
                         maxLines: 1,
                       ),
                       Text(
-                        courtDisplay(context.l10n, session.court),
+                        matchCourtDisplay(context.l10n, session.court, session.courtType),
                         style: const TextStyle(fontSize: 12, color: RallyColors.muted),
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
@@ -303,7 +303,7 @@ class _PastCard extends StatelessWidget {
               children: [
                 Text(context.l10n.vsOpponent(player.name), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15), overflow: TextOverflow.ellipsis, maxLines: 1),
                 Text(DateFormat('EEE, MMM d', context.localeName).format(session.dateTime), style: const TextStyle(fontSize: 12, color: RallyColors.muted), overflow: TextOverflow.ellipsis, maxLines: 1),
-                Text(courtDisplay(context.l10n, session.court), style: const TextStyle(fontSize: 12, color: RallyColors.muted), overflow: TextOverflow.ellipsis, maxLines: 1),
+                Text(matchCourtDisplay(context.l10n, session.court, session.courtType), style: const TextStyle(fontSize: 12, color: RallyColors.muted), overflow: TextOverflow.ellipsis, maxLines: 1),
               ],
             ),
           ),

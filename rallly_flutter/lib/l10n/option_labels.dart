@@ -4,6 +4,7 @@
 // (e.g. written by an older client) fall back to the raw string.
 import 'package:intl/intl.dart';
 import '../config/profile_options.dart';
+import '../models/models.dart' show CourtType;
 import '../theme/app_theme.dart';
 import 'app_localizations.dart';
 
@@ -70,6 +71,24 @@ String slotPartLabel(AppLocalizations l, String v) => switch (v) {
 /// `matches.court` holds 'Belirtilmedi' when no court was chosen.
 String courtDisplay(AppLocalizations l, String court) =>
     court == 'Belirtilmedi' ? l.courtUnspecified : court;
+
+/// Segment label in the court type picker.
+String courtTypeLabel(AppLocalizations l, CourtType t) => switch (t) {
+      CourtType.outdoor => l.courtTypeOutdoor,
+      CourtType.indoor => l.courtTypeIndoor,
+      CourtType.any => l.courtTypeAny,
+    };
+
+/// A match's court plus its type when one was chosen, e.g.
+/// "Caddebostan Tenis Kortları · Açık kort". No type or "any" adds nothing.
+String matchCourtDisplay(AppLocalizations l, String court, CourtType? type) {
+  final c = courtDisplay(l, court);
+  return switch (type) {
+    CourtType.outdoor => '$c · ${l.courtOutdoorDisplay}',
+    CourtType.indoor => '$c · ${l.courtIndoorDisplay}',
+    _ => c,
+  };
+}
 
 String timeLabel(AppLocalizations l, String v) => switch (v) {
       'Sabah' => l.timeMorning,

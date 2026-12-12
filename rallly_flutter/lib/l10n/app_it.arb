@@ -491,5 +491,12 @@
   "clarityConsentDecline": "No, grazie",
   "clarityToggleTitle": "Aiuta a migliorare l'app",
   "clarityToggleSub": "Condividi le registrazioni dello schermo con Microsoft Clarity",
-  "privacyPolicyLink": "Leggi l'informativa sulla privacy"
+  "privacyPolicyLink": "Leggi l'informativa sulla privacy",
+  "courtTypeLabel": "TIPO DI CAMPO",
+  "courtTypeOutdoor": "All'aperto",
+  "courtTypeIndoor": "Coperto",
+  "courtTypeAny": "Indifferente",
+  "courtOutdoorDisplay": "Campo all'aperto",
+  "courtIndoorDisplay": "Campo coperto",
+  "pickCourtHint": "Scegli un campo"
 }

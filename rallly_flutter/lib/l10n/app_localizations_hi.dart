@@ -1620,4 +1620,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'गोपनीयता नीति पढ़ें';
+
+  @override
+  String get courtTypeLabel => 'कोर्ट का प्रकार';
+
+  @override
+  String get courtTypeOutdoor => 'आउटडोर';
+
+  @override
+  String get courtTypeIndoor => 'इनडोर';
+
+  @override
+  String get courtTypeAny => 'कोई भी';
+
+  @override
+  String get courtOutdoorDisplay => 'आउटडोर कोर्ट';
+
+  @override
+  String get courtIndoorDisplay => 'इनडोर कोर्ट';
+
+  @override
+  String get pickCourtHint => 'कोर्ट चुनें';
 }

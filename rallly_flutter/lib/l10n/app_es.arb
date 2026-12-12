@@ -491,5 +491,12 @@
   "clarityConsentDecline": "No, gracias",
   "clarityToggleTitle": "Ayuda a mejorar la app",
   "clarityToggleSub": "Comparte grabaciones de pantalla con Microsoft Clarity",
-  "privacyPolicyLink": "Leer la política de privacidad"
+  "privacyPolicyLink": "Leer la política de privacidad",
+  "courtTypeLabel": "TIPO DE PISTA",
+  "courtTypeOutdoor": "Exterior",
+  "courtTypeIndoor": "Cubierta",
+  "courtTypeAny": "Indiferente",
+  "courtOutdoorDisplay": "Pista exterior",
+  "courtIndoorDisplay": "Pista cubierta",
+  "pickCourtHint": "Elige una pista"
 }

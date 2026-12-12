@@ -3069,6 +3069,48 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Gizlilik politikasını oku'**
   String get privacyPolicyLink;
+
+  /// No description provided for @courtTypeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'KORT TİPİ'**
+  String get courtTypeLabel;
+
+  /// No description provided for @courtTypeOutdoor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get courtTypeOutdoor;
+
+  /// No description provided for @courtTypeIndoor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get courtTypeIndoor;
+
+  /// No description provided for @courtTypeAny.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fark etmez'**
+  String get courtTypeAny;
+
+  /// No description provided for @courtOutdoorDisplay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık kort'**
+  String get courtOutdoorDisplay;
+
+  /// No description provided for @courtIndoorDisplay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı kort'**
+  String get courtIndoorDisplay;
+
+  /// No description provided for @pickCourtHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kort seç'**
+  String get pickCourtHint;
 }
 
 class _AppLocalizationsDelegate
