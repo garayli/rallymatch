@@ -739,7 +739,7 @@ class _SessionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        courtDisplay(context.l10n, session.court),
+                        matchCourtDisplay(context.l10n, session.court, session.courtType),
                         style: RallyType.bodySM.copyWith(color: cp.muted),
                         overflow: TextOverflow.ellipsis,
                       ),

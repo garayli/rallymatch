@@ -118,11 +118,19 @@ class Player {
 enum MatchStatus { confirmed, pending, completed, cancelled }
 enum MatchFormat { singles, doubles }
 
+/// `matches.court_type`; the enum names are the stored values.
+enum CourtType { outdoor, indoor, any }
+
+/// Null for rows without a court type (older rows, lobby joins) or an
+/// unknown value.
+CourtType? courtTypeFromDb(Object? v) => CourtType.values.asNameMap()[v];
+
 class MatchSession {
   final String id;
   final Player opponent;
   final DateTime dateTime;
   final String court;
+  final CourtType? courtType;
   final MatchStatus status;
   final MatchFormat format;
   final MatchResult? result;
@@ -139,6 +147,7 @@ class MatchSession {
     required this.opponent,
     required this.dateTime,
     required this.court,
+    this.courtType,
     required this.status,
     this.format = MatchFormat.singles,
     this.result,
@@ -183,6 +192,7 @@ class MatchSession {
         opponent: Player.fromJson(j['opponent'] as Map<String, dynamic>),
         dateTime: DateTime.parse(j['date_time'] as String),
         court: j['court'] as String,
+        courtType: courtTypeFromDb(j['court_type']),
         status: MatchStatus.values.firstWhere(
           (e) => e.name == j['status'],
           orElse: () => MatchStatus.pending,
@@ -201,6 +211,7 @@ class MatchSession {
         'opponent': opponent.toJson(),
         'date_time': dateTime.toIso8601String(),
         'court': court,
+        'court_type': courtType?.name,
         'status': status.name,
         'format': format.name,
         'result': result?.toJson(),

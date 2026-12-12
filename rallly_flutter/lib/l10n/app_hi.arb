@@ -491,5 +491,12 @@
   "clarityConsentDecline": "नहीं, धन्यवाद",
   "clarityToggleTitle": "ऐप सुधारने में मदद करें",
   "clarityToggleSub": "Microsoft Clarity के साथ स्क्रीन रिकॉर्डिंग साझा करें",
-  "privacyPolicyLink": "गोपनीयता नीति पढ़ें"
+  "privacyPolicyLink": "गोपनीयता नीति पढ़ें",
+  "courtTypeLabel": "कोर्ट का प्रकार",
+  "courtTypeOutdoor": "आउटडोर",
+  "courtTypeIndoor": "इनडोर",
+  "courtTypeAny": "कोई भी",
+  "courtOutdoorDisplay": "आउटडोर कोर्ट",
+  "courtIndoorDisplay": "इनडोर कोर्ट",
+  "pickCourtHint": "कोर्ट चुनें"
 }

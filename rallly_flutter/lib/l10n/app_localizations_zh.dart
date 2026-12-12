@@ -1582,4 +1582,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => '阅读隐私政策';
+
+  @override
+  String get courtTypeLabel => '球场类型';
+
+  @override
+  String get courtTypeOutdoor => '室外';
+
+  @override
+  String get courtTypeIndoor => '室内';
+
+  @override
+  String get courtTypeAny => '都可以';
+
+  @override
+  String get courtOutdoorDisplay => '室外球场';
+
+  @override
+  String get courtIndoorDisplay => '室内球场';
+
+  @override
+  String get pickCourtHint => '选择球场';
 }

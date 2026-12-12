@@ -451,3 +451,17 @@ User feedback: too much text, slogan too long, fonts hard to read, Terms not tap
 
 Review: Developer (Sonnet). Code Reviewer (Opus): CHANGES REQUIRED (WidgetSpan link couldn't wrap at large text, launch errors dropped) → fixed → APPROVED; its two low notes (tap area only on the link text, whole sentence announced as a link) fixed by the orchestrator. Final: analyze clean, 430/430. Real fonts (release web build, 360x740, signed out): tr, en, de, ar (RTL) clean; tapping the link opens kortagel.com (popup, blocked only by the test browser).
 Open: a real Terms of Use page (then link both); native review of the non-tr/en strings.
+
+---
+
+# "Maç Başlat" redesign (2026-12-12)
+
+User report: after picking a player the list stays open (long with many players), date/time/court get pushed down; the screen needs a redesign; the court should not be a carousel (dropdown); indoor/outdoor must be clear. Past-time booking is already fixed in 1.0.0 (9) (in review) — test REQ-03/LOB-02.
+Decisions (user): indoor/outdoor = a separate choice stored on the match; court = simple dropdown of the existing `courtOptions`; scope = only "Maç Başlat" (`doubles_organise_screen.dart`, singles; doubles path kept consistent). Lobby form and request sheet unchanged.
+
+- [x] Migration `docs/migrations/2026-12-12_match_court_type_applied.sql` (**applied 2026-12-13**, verified; `kMatchCourtTypeColumn = true`): `matches.court_type text null check (court_type in ('outdoor','indoor','any'))`; nullable so old builds and other creators keep working; NOTIFY pgrst. **User approves before applying to production.**
+- [ ] Data: `DataService.sendMatchRequest(..., courtType)` writes `court_type` (conditional spread until the column exists); `MatchSession` reads it; the opponent's request notification mentions it if notification text includes the court (Turkish, ADR-011)
+- [ ] Screen: sections Rakip → Tarih & Saat → Kort (dropdown) → Kort tipi (Açık / Kapalı / Fark etmez, segmented) → send. Player picker collapses to the chosen card + "Değiştir" (already written) with the Code Review fixes: reset the search on select (doubles partner list stuck on the opponent query), ≥48dp "Değiştir", `@visibleForTesting`, tests not mutating shared lists
+- [ ] Show court type where a match's court is shown (match detail sheet; schedule/match cards if they show the court)
+- [ ] l10n: new strings in all 12 ARBs (court type label + 3 options)
+- [ ] Tests + Code Review + real app at 360dp (tr/de/ar) + PR

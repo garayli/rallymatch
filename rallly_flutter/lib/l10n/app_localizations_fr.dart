@@ -1643,4 +1643,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'Lire la politique de confidentialité';
+
+  @override
+  String get courtTypeLabel => 'TYPE DE COURT';
+
+  @override
+  String get courtTypeOutdoor => 'Extérieur';
+
+  @override
+  String get courtTypeIndoor => 'Couvert';
+
+  @override
+  String get courtTypeAny => 'Peu importe';
+
+  @override
+  String get courtOutdoorDisplay => 'Court extérieur';
+
+  @override
+  String get courtIndoorDisplay => 'Court couvert';
+
+  @override
+  String get pickCourtHint => 'Choisir un court';
 }

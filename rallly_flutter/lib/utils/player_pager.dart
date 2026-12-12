@@ -11,8 +11,11 @@ import '../services/data_service.dart';
 class PlayerSearch {
   final void Function(List<Player> players) onResults;
   final Duration debounce;
+
+  /// Defaults to [DataService.fetchPlayers]; tests pass their own.
+  final Future<PlayerPage> Function(String query)? fetch;
   PlayerSearch(this.onResults,
-      {this.debounce = const Duration(milliseconds: 300)});
+      {this.debounce = const Duration(milliseconds: 300), this.fetch});
 
   Timer? _timer;
   int _seq = 0;
@@ -30,7 +33,9 @@ class PlayerSearch {
   Future<void> _run(String query) async {
     final seq = ++_seq;
     try {
-      final page = await dataService.fetchPlayers(query: query.trim());
+      final q = query.trim();
+      final page =
+          await (fetch?.call(q) ?? dataService.fetchPlayers(query: q));
       if (seq == _seq) onResults(page.players);
     } catch (e) {
       debugPrint('PLAYER SEARCH ERROR: $e');

@@ -491,5 +491,12 @@
   "clarityConsentDecline": "Nein danke",
   "clarityToggleTitle": "App verbessern helfen",
   "clarityToggleSub": "Bildschirmaufnahmen mit Microsoft Clarity teilen",
-  "privacyPolicyLink": "Datenschutzerklärung lesen"
+  "privacyPolicyLink": "Datenschutzerklärung lesen",
+  "courtTypeLabel": "PLATZART",
+  "courtTypeOutdoor": "Draußen",
+  "courtTypeIndoor": "Halle",
+  "courtTypeAny": "Egal",
+  "courtOutdoorDisplay": "Außenplatz",
+  "courtIndoorDisplay": "Hallenplatz",
+  "pickCourtHint": "Platz wählen"
 }

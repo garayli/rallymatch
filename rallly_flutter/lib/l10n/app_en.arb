@@ -750,5 +750,12 @@
   "clarityConsentDecline": "No thanks",
   "clarityToggleTitle": "Help improve the app",
   "clarityToggleSub": "Share screen recordings with Microsoft Clarity",
-  "privacyPolicyLink": "Read the privacy policy"
+  "privacyPolicyLink": "Read the privacy policy",
+  "courtTypeLabel": "COURT TYPE",
+  "courtTypeOutdoor": "Outdoor",
+  "courtTypeIndoor": "Indoor",
+  "courtTypeAny": "Either",
+  "courtOutdoorDisplay": "Outdoor court",
+  "courtIndoorDisplay": "Indoor court",
+  "pickCourtHint": "Choose a court"
 }

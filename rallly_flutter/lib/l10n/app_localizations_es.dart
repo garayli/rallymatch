@@ -1628,4 +1628,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'Leer la política de privacidad';
+
+  @override
+  String get courtTypeLabel => 'TIPO DE PISTA';
+
+  @override
+  String get courtTypeOutdoor => 'Exterior';
+
+  @override
+  String get courtTypeIndoor => 'Cubierta';
+
+  @override
+  String get courtTypeAny => 'Indiferente';
+
+  @override
+  String get courtOutdoorDisplay => 'Pista exterior';
+
+  @override
+  String get courtIndoorDisplay => 'Pista cubierta';
+
+  @override
+  String get pickCourtHint => 'Elige una pista';
 }

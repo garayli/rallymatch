@@ -1632,4 +1632,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'Ler a política de privacidade';
+
+  @override
+  String get courtTypeLabel => 'TIPO DE QUADRA';
+
+  @override
+  String get courtTypeOutdoor => 'Descoberta';
+
+  @override
+  String get courtTypeIndoor => 'Coberta';
+
+  @override
+  String get courtTypeAny => 'Tanto faz';
+
+  @override
+  String get courtOutdoorDisplay => 'Quadra descoberta';
+
+  @override
+  String get courtIndoorDisplay => 'Quadra coberta';
+
+  @override
+  String get pickCourtHint => 'Escolha uma quadra';
 }

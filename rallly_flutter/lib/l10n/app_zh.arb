@@ -491,5 +491,12 @@
   "clarityConsentDecline": "不用了",
   "clarityToggleTitle": "帮助改进应用",
   "clarityToggleSub": "与 Microsoft Clarity 分享屏幕录制",
-  "privacyPolicyLink": "阅读隐私政策"
+  "privacyPolicyLink": "阅读隐私政策",
+  "courtTypeLabel": "球场类型",
+  "courtTypeOutdoor": "室外",
+  "courtTypeIndoor": "室内",
+  "courtTypeAny": "都可以",
+  "courtOutdoorDisplay": "室外球场",
+  "courtIndoorDisplay": "室内球场",
+  "pickCourtHint": "选择球场"
 }

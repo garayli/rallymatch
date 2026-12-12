@@ -1634,4 +1634,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'Leggi l\'informativa sulla privacy';
+
+  @override
+  String get courtTypeLabel => 'TIPO DI CAMPO';
+
+  @override
+  String get courtTypeOutdoor => 'All\'aperto';
+
+  @override
+  String get courtTypeIndoor => 'Coperto';
+
+  @override
+  String get courtTypeAny => 'Indifferente';
+
+  @override
+  String get courtOutdoorDisplay => 'Campo all\'aperto';
+
+  @override
+  String get courtIndoorDisplay => 'Campo coperto';
+
+  @override
+  String get pickCourtHint => 'Scegli un campo';
 }

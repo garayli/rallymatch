@@ -16,7 +16,13 @@ import '../utils/past_time.dart';
 
 class DoublesOrganiseScreen extends StatefulWidget {
   final bool isSingles;
-  const DoublesOrganiseScreen({super.key, required this.isSingles});
+
+  /// Player search; null = [DataService.fetchPlayers].
+  @visibleForTesting
+  final Future<PlayerPage> Function(String query)? fetchPlayers;
+
+  const DoublesOrganiseScreen(
+      {super.key, required this.isSingles, this.fetchPlayers});
 
   @override
   State<DoublesOrganiseScreen> createState() => _DoublesOrganiseScreenState();
@@ -27,17 +33,18 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
   Player? _partner;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
-  String _court = '';
+  String? _court;
+  // "Fark etmez" until the user says otherwise: no extra required tap, and
+  // it is stored as 'any', telling it apart from rows that never asked.
+  CourtType _courtType = CourtType.any;
   bool _loading = false;
-
-  final _courtCtrl = TextEditingController();
 
   // Player pickers: first page of a debounced search.
   final _searchCtrl = TextEditingController();
   List<Player> _players = [];
   late final _search = PlayerSearch((players) {
     if (mounted) setState(() => _players = players);
-  });
+  }, fetch: widget.fetchPlayers);
 
   @override
   void initState() {
@@ -84,7 +91,11 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
     if (t != null) setState(() => _selectedTime = t);
   }
 
-  bool get _canSubmit => _opponent != null && _selectedDate != null && _selectedTime != null && _court.isNotEmpty;
+  bool get _canSubmit =>
+      _opponent != null &&
+      _selectedDate != null &&
+      _selectedTime != null &&
+      _court != null;
 
   Future<void> _submit() async {
     if (_loading) return;
@@ -107,8 +118,9 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
       await dataService.sendMatchRequest(
         opponentId: opponent.id,
         proposedDate: dt,
-        court: _court,
+        court: _court!,
         format: widget.isSingles ? 'singles' : 'doubles',
+        courtType: _courtType,
       );
       if (!mounted) return;
       navigator.pop();
@@ -119,7 +131,8 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
               : l.doublesInviteSent),
           backgroundColor: RallyColors.accent,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
     } catch (e) {
@@ -131,7 +144,8 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
           content: Text(l.actionFailed(dataErrorMessage(l, e))),
           backgroundColor: RallyColors.accent2,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
     }
@@ -141,7 +155,6 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
   void dispose() {
     _search.dispose();
     _searchCtrl.dispose();
-    _courtCtrl.dispose();
     super.dispose();
   }
 
@@ -152,7 +165,9 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
     return Scaffold(
       backgroundColor: RallyColors.bg,
       appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontFamily: 'InstrumentSerif', fontSize: 22)),
+        title: Text(title,
+            style:
+                const TextStyle(fontFamily: 'InstrumentSerif', fontSize: 22)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, size: 18),
           onPressed: () => Navigator.pop(context),
@@ -166,29 +181,51 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
             // Opponent
             _SectionLabel(l.pickOpponentLabel),
             const SizedBox(height: 8),
-            TextField(
-              controller: _searchCtrl,
-              onChanged: _search.search,
-              decoration: InputDecoration(
-                hintText: l.searchNameOrLocation,
-                prefixIcon: const Icon(Icons.search),
-              ),
-            ),
-            ..._playerList(
+            PlayerPickerSection(
               players: _withSelected(_opponent),
               selected: _opponent,
-              onSelect: (p) => setState(() => _opponent = p),
+              searchField: TextField(
+                controller: _searchCtrl,
+                onChanged: _search.search,
+                decoration: InputDecoration(
+                  hintText: l.searchNameOrLocation,
+                  prefixIcon: const Icon(Icons.search),
+                ),
+              ),
+              onSelect: (p) {
+                FocusScope.of(context).unfocus();
+                // The partner list shares these results; don't leave it
+                // filtered by the opponent's name.
+                if (_searchCtrl.text.isNotEmpty) {
+                  _searchCtrl.clear();
+                  _search.search('', immediate: true);
+                }
+                setState(() {
+                  _opponent = p;
+                  if (_partner?.id == p.id) _partner = null;
+                });
+              },
+              onClear: () {
+                _searchCtrl.clear();
+                _search.search('', immediate: true);
+                setState(() => _opponent = null);
+              },
             ),
 
             if (!widget.isSingles) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               _SectionLabel(l.partnerLabel),
-              ..._playerList(
+              const SizedBox(height: 8),
+              PlayerPickerSection(
                 players: _withSelected(_partner)
                     .where((p) => p.id != _opponent?.id)
                     .toList(),
                 selected: _partner,
-                onSelect: (p) => setState(() => _partner = p),
+                onSelect: (p) {
+                  FocusScope.of(context).unfocus();
+                  setState(() => _partner = p);
+                },
+                onClear: () => setState(() => _partner = null),
               ),
             ],
 
@@ -202,7 +239,8 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
                     icon: Icons.calendar_today_outlined,
                     label: _selectedDate == null
                         ? l.pickDate
-                        : DateFormat('EEE, MMM d', context.localeName).format(_selectedDate!),
+                        : DateFormat('EEE, MMM d', context.localeName)
+                            .format(_selectedDate!),
                     onTap: _pickDate,
                   ),
                 ),
@@ -222,96 +260,173 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
             const SizedBox(height: 24),
             _SectionLabel(l.openLobbyCourt),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: _courts.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, i) {
-                  final c = _courts[i];
-                  final selected = _court == c;
-                  return GestureDetector(
-                    onTap: () => setState(() => _court = c),
-                    child: AnimatedContainer(
-                      duration: 160.ms,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: selected ? RallyColors.accent : RallyColors.white,
-                        borderRadius: BorderRadius.circular(100),
-                        border: Border.all(color: selected ? RallyColors.accent : RallyColors.border2, width: 1.5),
-                      ),
-                      child: Text(
-                        c,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: selected ? Colors.white : RallyColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  );
-                },
+            DropdownButtonFormField<String>(
+              initialValue: _court,
+              isExpanded: true,
+              hint: Text(l.pickCourtHint, overflow: TextOverflow.ellipsis),
+              icon: const Icon(Icons.keyboard_arrow_down,
+                  color: RallyColors.muted),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.place_outlined,
+                    size: 18, color: RallyColors.muted),
               ),
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: RallyColors.textPrimary),
+              borderRadius: BorderRadius.circular(14),
+              items: [
+                for (final c in _courts)
+                  DropdownMenuItem(
+                    value: c,
+                    child: Text(c, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (c) => setState(() => _court = c),
             ).animate().fadeIn(delay: 160.ms),
+
+            const SizedBox(height: 24),
+            _SectionLabel(l.courtTypeLabel),
+            const SizedBox(height: 10),
+            SegmentedButton<CourtType>(
+              expandedInsets: EdgeInsets.zero,
+              showSelectedIcon: false,
+              segments: [
+                for (final t in CourtType.values)
+                  ButtonSegment(
+                    value: t,
+                    label:
+                        Text(courtTypeLabel(l, t), textAlign: TextAlign.center),
+                  ),
+              ],
+              selected: {_courtType},
+              onSelectionChanged: (s) => setState(() => _courtType = s.first),
+              style: SegmentedButton.styleFrom(
+                backgroundColor: RallyColors.white,
+                foregroundColor: RallyColors.textPrimary,
+                selectedBackgroundColor: RallyColors.accent,
+                selectedForegroundColor: Colors.white,
+                side: const BorderSide(color: RallyColors.border2, width: 1.5),
+                textStyle:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ).animate().fadeIn(delay: 180.ms),
 
             const SizedBox(height: 32),
             RallyButton(
-              label: widget.isSingles ? l.sendMatchRequestButton : l.sendInviteButton,
+              label: widget.isSingles
+                  ? l.sendMatchRequestButton
+                  : l.sendInviteButton,
               onPressed: _canSubmit ? _submit : null,
               loading: _loading,
-            ).animate().fadeIn(delay: 200.ms),
+            ).animate().fadeIn(delay: 220.ms),
           ],
         ),
       ),
     );
   }
+}
 
-  List<Widget> _playerList({
-    required List<Player> players,
-    required Player? selected,
-    required void Function(Player) onSelect,
-  }) {
-    return players.map((p) {
-      final isSelected = selected?.id == p.id;
-      return GestureDetector(
-        onTap: () => onSelect(p),
-        child: AnimatedContainer(
-          duration: 160.ms,
-          margin: const EdgeInsets.only(top: 8),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isSelected ? RallyColors.accentLight : RallyColors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isSelected ? RallyColors.accent : RallyColors.border,
-              width: isSelected ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              PlayerAvatar(
-                initials: p.initials,
-                gradientStart: p.avatarGradientStart,
-                gradientEnd: p.avatarGradientEnd,
-                size: 42,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(p.name, textDirection: textDirectionOf(p.name), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                    Text('${skillLevelLabel(context.l10n, p.skillLabel)} · ${displayLocation(p.location, context.languageCode)}', style: const TextStyle(fontSize: 12, color: RallyColors.muted)),
-                  ],
-                ),
-              ),
-              if (isSelected) const Icon(Icons.check_circle, color: RallyColors.accent, size: 22),
-            ],
+/// Player picker: [players] (with an optional [searchField] above) until one is
+/// chosen, then only the chosen player's card with a "Değiştir" button.
+@visibleForTesting
+class PlayerPickerSection extends StatelessWidget {
+  final List<Player> players;
+  final Player? selected;
+  final ValueChanged<Player> onSelect;
+  final VoidCallback onClear;
+  final Widget? searchField;
+
+  const PlayerPickerSection({
+    super.key,
+    required this.players,
+    required this.selected,
+    required this.onSelect,
+    required this.onClear,
+    this.searchField,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sel = selected;
+    return AnimatedSize(
+      duration: 200.ms,
+      curve: Curves.easeOut,
+      alignment: AlignmentDirectional.topStart,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: sel != null
+            ? [_tile(context, sel, true, onClear)]
+            : [
+                if (searchField != null) searchField!,
+                for (final p in players)
+                  _tile(context, p, false, () => onSelect(p)),
+              ],
+      ),
+    );
+  }
+
+  Widget _tile(
+      BuildContext context, Player p, bool isSelected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: 160.ms,
+        margin: const EdgeInsetsDirectional.only(top: 8),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: isSelected ? RallyColors.accentLight : RallyColors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? RallyColors.accent : RallyColors.border,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
-      );
-    }).toList();
+        child: Row(
+          children: [
+            PlayerAvatar(
+              initials: p.initials,
+              gradientStart: p.avatarGradientStart,
+              gradientEnd: p.avatarGradientEnd,
+              size: 42,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(p.name,
+                      textDirection: textDirectionOf(p.name),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(
+                      '${skillLevelLabel(context.l10n, p.skillLabel)} · ${displayLocation(p.location, context.languageCode)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12, color: RallyColors.muted)),
+                ],
+              ),
+            ),
+            if (isSelected) ...[
+              const SizedBox(width: 4),
+              const Icon(Icons.check_circle,
+                  color: RallyColors.accent, size: 22),
+              TextButton(
+                onPressed: onTap,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(48, 48),
+                ),
+                child: Text(context.l10n.change),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -321,9 +436,13 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: RallyColors.muted, letterSpacing: 0.8),
-  );
+        text,
+        style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: RallyColors.muted,
+            letterSpacing: 0.8),
+      );
 }
 
 class _PickerTile extends StatelessWidget {
@@ -331,7 +450,8 @@ class _PickerTile extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _PickerTile({required this.icon, required this.label, required this.onTap});
+  const _PickerTile(
+      {required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -351,7 +471,8 @@ class _PickerTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                 overflow: TextOverflow.ellipsis,
               ),
             ),

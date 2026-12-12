@@ -491,5 +491,12 @@
   "clarityConsentDecline": "今はしない",
   "clarityToggleTitle": "アプリの改善に協力",
   "clarityToggleSub": "Microsoft Clarity と画面録画を共有",
-  "privacyPolicyLink": "プライバシーポリシーを読む"
+  "privacyPolicyLink": "プライバシーポリシーを読む",
+  "courtTypeLabel": "コートの種類",
+  "courtTypeOutdoor": "屋外",
+  "courtTypeIndoor": "屋内",
+  "courtTypeAny": "どちらでも",
+  "courtOutdoorDisplay": "屋外コート",
+  "courtIndoorDisplay": "屋内コート",
+  "pickCourtHint": "コートを選択"
 }

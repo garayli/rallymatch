@@ -1630,4 +1630,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyPolicyLink => 'Политика конфиденциальности';
+
+  @override
+  String get courtTypeLabel => 'ТИП КОРТА';
+
+  @override
+  String get courtTypeOutdoor => 'Открытый';
+
+  @override
+  String get courtTypeIndoor => 'Крытый';
+
+  @override
+  String get courtTypeAny => 'Неважно';
+
+  @override
+  String get courtOutdoorDisplay => 'Открытый корт';
+
+  @override
+  String get courtIndoorDisplay => 'Крытый корт';
+
+  @override
+  String get pickCourtHint => 'Выберите корт';
 }
