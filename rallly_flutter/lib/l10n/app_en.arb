@@ -258,15 +258,22 @@
       }
     }
   },
-  "landingSignInButton": "Sign In",
-  "landingHeadline": "Find your\nperfect opponent.",
-  "landingSubtitle": "Find tennis players at your level, book courts and track your progress.",
+  "landingHeadline": "Find your opponent.",
+  "landingSubtitle": "Get matched with tennis players at your level.",
   "landingStatPlayers": "Players",
   "landingStatMatchRate": "Match rate",
   "landingStatRating": "Rating",
-  "landingGetStarted": "Get started — completely free",
-  "landingHaveAccount": "I already have an account",
-  "landingTerms": "By continuing you agree to our Terms and Privacy Policy",
+  "landingGetStarted": "Get started",
+  "landingHaveAccount": "Sign in",
+  "landingConsent": "By continuing, you confirm you've read our {privacyPolicy}.",
+  "@landingConsent": {
+    "placeholders": {
+      "privacyPolicy": {
+        "type": "String"
+      }
+    }
+  },
+  "landingPrivacyPolicyLink": "Privacy Policy",
   "signupFinish": "Finish — Let's play 🎾",
   "signupContinue": "Continue",
   "signupStep1Title": "Tell us about yourself",

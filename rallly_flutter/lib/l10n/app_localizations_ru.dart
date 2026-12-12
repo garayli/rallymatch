@@ -548,14 +548,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => 'Войти';
+  String get landingHeadline => 'Найдите соперника.';
 
   @override
-  String get landingHeadline => 'Найдите своего\nидеального соперника.';
-
-  @override
-  String get landingSubtitle =>
-      'Находите игроков вашего уровня, бронируйте корты и следите за прогрессом.';
+  String get landingSubtitle => 'Играйте с теннисистами своего уровня.';
 
   @override
   String get landingStatPlayers => 'Игроки';
@@ -567,14 +563,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get landingStatRating => 'Рейтинг';
 
   @override
-  String get landingGetStarted => 'Начать — совершенно бесплатно';
+  String get landingGetStarted => 'Начать';
 
   @override
-  String get landingHaveAccount => 'У меня уже есть аккаунт';
+  String get landingHaveAccount => 'Войти';
 
   @override
-  String get landingTerms =>
-      'Продолжая, вы принимаете Условия и Политику конфиденциальности';
+  String landingConsent(String privacyPolicy) {
+    return 'Продолжая, вы подтверждаете, что ознакомились с $privacyPolicy.';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => 'Политикой конфиденциальности';
 
   @override
   String get signupFinish => 'Готово — играем 🎾';

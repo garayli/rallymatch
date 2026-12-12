@@ -545,14 +545,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => 'साइन इन';
+  String get landingHeadline => 'अपना प्रतिद्वंद्वी खोजें।';
 
   @override
-  String get landingHeadline => 'अपना सही\nप्रतिद्वंद्वी खोजें।';
-
-  @override
-  String get landingSubtitle =>
-      'अपने स्तर के टेनिस खिलाड़ी खोजें, कोर्ट बुक करें और अपनी प्रगति देखें।';
+  String get landingSubtitle => 'अपने स्तर के टेनिस खिलाड़ियों से मिलें।';
 
   @override
   String get landingStatPlayers => 'खिलाड़ी';
@@ -564,14 +560,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get landingStatRating => 'रेटिंग';
 
   @override
-  String get landingGetStarted => 'शुरू करें — बिल्कुल मुफ़्त';
+  String get landingGetStarted => 'शुरू करें';
 
   @override
-  String get landingHaveAccount => 'मेरा पहले से खाता है';
+  String get landingHaveAccount => 'साइन इन';
 
   @override
-  String get landingTerms =>
-      'आगे बढ़कर आप हमारी शर्तों और गोपनीयता नीति से सहमत होते हैं';
+  String landingConsent(String privacyPolicy) {
+    return 'आगे बढ़कर आप पुष्टि करते हैं कि आपने $privacyPolicy पढ़ ली है।';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => 'गोपनीयता नीति';
 
   @override
   String get signupFinish => 'पूरा करें — चलो खेलें 🎾';

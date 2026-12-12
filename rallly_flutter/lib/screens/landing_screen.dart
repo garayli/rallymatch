@@ -1,19 +1,31 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../config/app_links.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/rally_primitives.dart';
 import '../widgets/language_sheet.dart';
 import '../l10n/l10n.dart';
 
+typedef UrlLauncher = Future<bool> Function(Uri url);
+
+Future<bool> _launchExternal(Uri url) =>
+    launchUrl(url, mode: LaunchMode.externalApplication);
+
 class LandingScreen extends StatelessWidget {
   final VoidCallback onGetStarted;
   final VoidCallback onSignIn;
+
+  /// Opens the privacy policy URL; injectable for tests.
+  final UrlLauncher launcher;
 
   const LandingScreen({
     super.key,
     required this.onGetStarted,
     required this.onSignIn,
+    this.launcher = _launchExternal,
   });
 
   @override
@@ -90,22 +102,6 @@ class LandingScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 140),
-                                child: TextButton(
-                                  onPressed: onSignIn,
-                                  child: Text(
-                                    context.l10n.landingSignInButton,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white70,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
                         ).animate().fadeIn(delay: 100.ms),
@@ -120,9 +116,9 @@ class LandingScreen extends StatelessWidget {
                                 context.l10n.landingHeadline,
                                 style: const TextStyle(
                                   fontFamily: 'InstrumentSerif',
-                                  fontSize: 52,
+                                  fontSize: 46,
                                   color: Colors.white,
-                                  letterSpacing: -2,
+                                  letterSpacing: -0.5,
                                   height: 1.05,
                                 ),
                               ).animate().fadeIn(delay: 200.ms).slideY(
@@ -134,11 +130,16 @@ class LandingScreen extends StatelessWidget {
                               const SizedBox(height: 18),
                               Text(
                                 context.l10n.landingSubtitle,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 16,
-                                  height: 1.6,
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.copyWith(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.88),
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w500,
+                                      height: 1.4,
+                                    ),
                               ).animate().fadeIn(delay: 350.ms),
                             ],
                           ),
@@ -177,14 +178,7 @@ class LandingScreen extends StatelessWidget {
                                 outlined: true,
                               ),
                               const SizedBox(height: 16),
-                              Text(
-                                context.l10n.landingTerms,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: RallyColors.muted,
-                                ),
-                              ),
+                              _ConsentLine(launcher: launcher),
                             ],
                           ),
                         ).animate().fadeIn(delay: 500.ms).slideY(
@@ -203,6 +197,97 @@ class LandingScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "By continuing you confirm you've read our <Privacy Policy>." The localized
+/// sentence is split around the placeholder so each language keeps its own
+/// word order; the link is a TextSpan so it wraps with the rest of the line.
+class _ConsentLine extends StatefulWidget {
+  final UrlLauncher launcher;
+  const _ConsentLine({required this.launcher});
+
+  @override
+  State<_ConsentLine> createState() => _ConsentLineState();
+}
+
+class _ConsentLineState extends State<_ConsentLine> {
+  static const _marker = '\u0000';
+  late final TapGestureRecognizer _tap;
+
+  @override
+  void initState() {
+    super.initState();
+    _tap = TapGestureRecognizer()..onTap = _open;
+  }
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.errorUnknown;
+    var ok = false;
+    try {
+      ok = await widget.launcher(Uri.parse('$appOrigin/privacy'));
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(
+        content: Text(failed),
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final parts = l.landingConsent(_marker).split(_marker);
+    final before = parts.first;
+    final after = parts.length > 1 ? parts.sublist(1).join() : '';
+    const base = TextStyle(
+      fontSize: 13,
+      height: 1.4,
+      color: RallyColors.textSecondary,
+    );
+
+    // The whole 48dp line opens the policy, not just the ~18dp link text; the
+    // link span's own recognizer keeps the link semantics for screen readers.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: _open,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Center(
+          child: Text.rich(
+            TextSpan(
+              style: base,
+              children: [
+                if (before.isNotEmpty) TextSpan(text: before),
+                TextSpan(
+                  text: l.landingPrivacyPolicyLink,
+                  recognizer: _tap,
+                  style: base.copyWith(
+                    color: RallyColors.accent,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                    decorationColor: RallyColors.accent,
+                  ),
+                ),
+                if (after.isNotEmpty) TextSpan(text: after),
+              ],
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
       ),
     );
   }

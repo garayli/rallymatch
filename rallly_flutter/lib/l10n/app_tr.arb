@@ -261,15 +261,22 @@
       }
     }
   },
-  "landingSignInButton": "Giriş Yap",
-  "landingHeadline": "Mükemmel\nrakibini bul.",
-  "landingSubtitle": "Seviyenizde tenis oyuncuları bulun, kort rezervasyonu yapın ve gelişiminizi takip edin.",
+  "landingHeadline": "Rakibini bul.",
+  "landingSubtitle": "Seviyene uygun tenis oyuncularıyla eşleş.",
   "landingStatPlayers": "Oyuncu",
   "landingStatMatchRate": "Uyum oranı",
   "landingStatRating": "Puan",
-  "landingGetStarted": "Başla — tamamen ücretsiz",
-  "landingHaveAccount": "Zaten hesabım var",
-  "landingTerms": "Devam ederek Şartlarımızı ve Gizlilik Politikamızı kabul etmiş olursunuz",
+  "landingGetStarted": "Başla",
+  "landingHaveAccount": "Giriş yap",
+  "landingConsent": "Devam ederek {privacyPolicy} okuduğunu kabul edersin.",
+  "@landingConsent": {
+    "placeholders": {
+      "privacyPolicy": {
+        "type": "String"
+      }
+    }
+  },
+  "landingPrivacyPolicyLink": "Gizlilik Politikası'nı",
   "signupFinish": "Bitir — Oynayalım 🎾",
   "signupContinue": "Devam",
   "signupStep1Title": "Kendinizden bahsedin",

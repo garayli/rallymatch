@@ -546,14 +546,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get landingSignInButton => 'Sign In';
-
-  @override
-  String get landingHeadline => 'Find your\nperfect opponent.';
+  String get landingHeadline => 'Find your opponent.';
 
   @override
   String get landingSubtitle =>
-      'Find tennis players at your level, book courts and track your progress.';
+      'Get matched with tennis players at your level.';
 
   @override
   String get landingStatPlayers => 'Players';
@@ -565,14 +562,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landingStatRating => 'Rating';
 
   @override
-  String get landingGetStarted => 'Get started — completely free';
+  String get landingGetStarted => 'Get started';
 
   @override
-  String get landingHaveAccount => 'I already have an account';
+  String get landingHaveAccount => 'Sign in';
 
   @override
-  String get landingTerms =>
-      'By continuing you agree to our Terms and Privacy Policy';
+  String landingConsent(String privacyPolicy) {
+    return 'By continuing, you confirm you\'ve read our $privacyPolicy.';
+  }
+
+  @override
+  String get landingPrivacyPolicyLink => 'Privacy Policy';
 
   @override
   String get signupFinish => 'Finish — Let\'s play 🎾';
