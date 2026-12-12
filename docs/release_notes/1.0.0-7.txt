@@ -1,6 +1,8 @@
 <en-US>
 • The sign-in code is now 6 digits instead of 8. If an older version of the app asks you for 8 digits, update it.
+• Players, messages and notifications now load in pages, so the app stays fast as more players join. Scroll up in a chat to see older messages.
 </en-US>
 <tr-TR>
 • Giriş kodu artık 8 değil 6 haneli. Uygulamanın eski sürümü 8 hane istiyorsa güncelleyin.
+• Oyuncular, mesajlar ve bildirimler artık sayfa sayfa yükleniyor; oyuncu sayısı arttıkça uygulama hızlı kalıyor. Eski mesajlar için sohbette yukarı kaydırın.
 </tr-TR>
