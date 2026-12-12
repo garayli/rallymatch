@@ -428,20 +428,31 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   String get _otherId => widget.conversation.other.id;
 
+  /// Older pages: one at a time, and none once the server ran out.
+  bool _loadingOlder = false;
+  bool _hasOlder = true;
+
   @override
   void initState() {
     super.initState();
     _messages = List.from(widget.conversation.messages.reversed);
     dataService.cacheVersion.addListener(_syncFromCache);
-    _syncFromCache();
-    dataService.refreshLive();
-    _poll = Timer.periodic(_pollInterval, (_) => dataService.refreshLive());
+    _scrollController.addListener(_maybeLoadOlder);
+    // After the first frame: marking the chat read bumps cacheVersion, which
+    // must not happen while the tree is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncFromCache());
+    // MainShell's poll keeps the inbox fresh; an open chat only needs its
+    // own thread.
+    dataService.refreshThread(_otherId);
+    _poll = Timer.periodic(
+        _pollInterval, (_) => dataService.refreshThread(_otherId));
   }
 
   @override
   void dispose() {
     _poll?.cancel();
     dataService.cacheVersion.removeListener(_syncFromCache);
+    _scrollController.removeListener(_maybeLoadOlder);
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -451,25 +462,41 @@ class _ConversationScreenState extends State<ConversationScreen> {
   /// private copy of widget.conversation) is what keeps sent messages from
   /// "disappearing" when the chat is closed and reopened.
   void _syncFromCache() {
-    final convo = dataService
-        .getConversations()
-        .where((c) => c.other.id == _otherId)
-        .firstOrNull;
-    if (!mounted || convo == null) return;
-    dataService.markConversationRead(convo.id);
+    if (!mounted) return;
+    final thread = dataService.getThread(_otherId);
+    dataService.markConversationRead(_otherId);
     // Newest first (the list is reversed). Always order by timestamp so a
     // refresh can never leave the latest message above older ones, and drop
     // a pending bubble once the server already returned its twin — sendMessage
     // bumps the cache before _deliver gets to clear _pending, which briefly
     // showed every just-sent message twice.
-    final server = [...convo.messages]
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    // Until the thread's first fetch lands, the inbox's last message stands in.
+    final server = [
+      ...(thread.isEmpty ? widget.conversation.messages : thread)
+    ]..sort((a, b) => b.timestamp.compareTo(a.timestamp));
     final unmatched = _pending.where((p) => !server.any((m) =>
         m.senderId == p.senderId &&
         m.text == p.text &&
         !m.timestamp.isBefore(p.timestamp.subtract(const Duration(minutes: 2)))));
     setState(() {
       _messages = [...unmatched.toList().reversed, ...server];
+    });
+  }
+
+  /// The list is reversed, so the visual top is the max scroll extent.
+  void _maybeLoadOlder() {
+    if (_loadingOlder || !_hasOlder || !_scrollController.hasClients) return;
+    // Nothing to page back from until the first refreshThread lands.
+    if (dataService.getThread(_otherId).isEmpty) return;
+    final pos = _scrollController.position;
+    if (pos.pixels < pos.maxScrollExtent - 200) return;
+    setState(() => _loadingOlder = true);
+    dataService.loadOlderMessages(_otherId).then((more) {
+      if (!mounted) return;
+      setState(() {
+        _loadingOlder = false;
+        _hasOlder = more;
+      });
     });
   }
 
@@ -598,8 +625,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
               controller: _scrollController,
               padding: const EdgeInsets.symmetric(
                 horizontal: Spacing.lg, vertical: Spacing.md),
-              itemCount: _messages.length,
+              itemCount: _messages.length + (_loadingOlder ? 1 : 0),
               itemBuilder: (context, i) {
+                if (i == _messages.length) {
+                  return const Padding(
+                    padding: EdgeInsets.all(Spacing.sm),
+                    child: Center(
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  );
+                }
                 final msg = _messages[i];
                 final isMe = msg.senderId == dataService.currentUserId;
                 final failed = _failedIds.contains(msg.id);

@@ -103,6 +103,30 @@ String locationSearchText(String value) => foldTr({
         'Kuzey Kıbrıs',
     }.join(' '));
 
+/// Folded country names in every UI language, by ISO2 code or [kktcCode]
+/// (KKTC also "Kuzey Kıbrıs") — the country part of [locationSearchText].
+/// Türkiye is left out: its stored values carry no country code.
+final Map<String, List<String>> _countrySearchNames = {
+  for (final code in countryNames['en']?.keys ?? const <String>[])
+    if (code != turkeyCode)
+      code: {
+        for (final lang in countryNames.keys) foldTr(countryName(code, lang)),
+        if (code == kktcCode) foldTr('Kuzey Kıbrıs'),
+      }.toList(),
+};
+
+/// Country codes whose name, in any UI language, contains [query] (folded
+/// with [foldTr]). Lets a server-side search find "Baku, AZ" by "Azerbaijan",
+/// as [locationSearchText] does locally. Empty for a blank query.
+List<String> countryCodesMatching(String query) {
+  final q = foldTr(query);
+  if (q.isEmpty) return const [];
+  return [
+    for (final MapEntry(key: code, value: names) in _countrySearchNames.entries)
+      if (names.any((n) => n.contains(q))) code,
+  ];
+}
+
 /// A city from the GeoNames list. [name] is the label and the stored value;
 /// [aliases] (other spellings, e.g. "München" for "Munich") are for search
 /// only.

@@ -45,11 +45,25 @@ class Player {
     this.timePrefs = const [],
   });
 
+  // Skill thresholds: the one source for skillLabel and ntrpRangeOf.
+  static const double _advancedMin = 4.5;
+  static const double _intermediateMin = 3.0;
+
   String get skillLabel {
-    if (ntrpRating >= 4.5) return 'İleri Seviye';
-    if (ntrpRating >= 3.0) return 'Orta Seviye';
+    if (ntrpRating >= _advancedMin) return 'İleri Seviye';
+    if (ntrpRating >= _intermediateMin) return 'Orta Seviye';
     return 'Başlangıç';
   }
+
+  /// NTRP range of a [skillLabel] value: min inclusive, max exclusive, null
+  /// = unbounded. An unknown label (e.g. 'Tümü') is fully unbounded.
+  static ({double? min, double? max}) ntrpRangeOf(String? skillLabel) =>
+      switch (skillLabel) {
+        'İleri Seviye' => (min: _advancedMin, max: null),
+        'Orta Seviye' => (min: _intermediateMin, max: _advancedMin),
+        'Başlangıç' => (min: null, max: _intermediateMin),
+        _ => (min: null, max: null),
+      };
 
   String get ntrpDisplay => ntrpRating.toStringAsFixed(1);
 
@@ -323,6 +337,15 @@ class ChatMessage {
         isRead: j['is_read'] as bool? ?? false,
       );
 
+  /// A `messages` table row.
+  factory ChatMessage.fromRow(Map<String, dynamic> r) => ChatMessage(
+        id: r['id'] as String,
+        senderId: r['sender_id'] as String,
+        text: r['text'] as String? ?? '',
+        timestamp: DateTime.parse(r['created_at'] as String),
+        isRead: r['is_read'] as bool? ?? false,
+      );
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'sender_id': senderId,
@@ -332,25 +355,29 @@ class ChatMessage {
       };
 }
 
+/// An inbox row. [messages] holds only the last message (the full thread
+/// lives in `DataService.getThread`); [unread] is the server's count of
+/// incoming messages not read yet.
 class Conversation {
   final String id;
   final Player other;
   final List<ChatMessage> messages;
   final bool isOnline;
+  final int unread;
 
   const Conversation({
     required this.id,
     required this.other,
     required this.messages,
     this.isOnline = false,
+    this.unread = 0,
   });
 
   ChatMessage? get lastMessage => messages.isEmpty ? null : messages.last;
 
-  /// Pass the current user's ID so this works with real auth, not just the
-  /// 'me' sentinel used in mock data.
-  int unreadCount(String currentUserId) =>
-      messages.where((m) => !m.isRead && m.senderId != currentUserId).length;
+  /// Incoming messages not read yet. [currentUserId] is kept for the call
+  /// sites; the count itself comes from the server ([unread]).
+  int unreadCount(String currentUserId) => unread;
 
   factory Conversation.fromJson(Map<String, dynamic> j) => Conversation(
         id: j['id'] as String,
@@ -359,6 +386,25 @@ class Conversation {
             .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
             .toList(),
         isOnline: j['is_online'] as bool? ?? false,
+        unread: (j['unread'] as num?)?.toInt() ?? 0,
+      );
+
+  /// A `my_conversations` RPC row (docs/migrations/2026-12-12_scalable_lists.sql)
+  /// plus the counterpart's profile.
+  factory Conversation.fromInboxRow(Map<String, dynamic> r, Player other) =>
+      Conversation(
+        id: r['other_id'] as String,
+        other: other,
+        messages: [
+          ChatMessage(
+            id: r['last_id'] as String,
+            senderId: r['last_sender_id'] as String,
+            text: r['last_text'] as String? ?? '',
+            timestamp: DateTime.parse(r['last_created_at'] as String),
+            isRead: r['last_is_read'] as bool? ?? false,
+          ),
+        ],
+        unread: (r['unread_count'] as num?)?.toInt() ?? 0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -366,6 +412,7 @@ class Conversation {
         'other': other.toJson(),
         'messages': messages.map((m) => m.toJson()).toList(),
         'is_online': isOnline,
+        'unread': unread,
       };
 }
 

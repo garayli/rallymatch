@@ -11,6 +11,7 @@ import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../l10n/data_error_message.dart';
 import '../data/locations.dart';
+import '../utils/player_pager.dart';
 
 class DoublesOrganiseScreen extends StatefulWidget {
   final bool isSingles;
@@ -29,6 +30,26 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
   bool _loading = false;
 
   final _courtCtrl = TextEditingController();
+
+  // Player pickers: first page of a debounced search.
+  final _searchCtrl = TextEditingController();
+  List<Player> _players = [];
+  late final _search = PlayerSearch((players) {
+    if (mounted) setState(() => _players = players);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _search.search('', immediate: true);
+  }
+
+  /// Search results plus [selected] when the search leaves it out.
+  List<Player> _withSelected(Player? selected) => [
+        if (selected != null && !_players.any((p) => p.id == selected.id))
+          selected,
+        ..._players,
+      ];
 
   static const _courts = courtOptions;
 
@@ -111,6 +132,8 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
 
   @override
   void dispose() {
+    _search.dispose();
+    _searchCtrl.dispose();
     _courtCtrl.dispose();
     super.dispose();
   }
@@ -135,8 +158,17 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
           children: [
             // Opponent
             _SectionLabel(l.pickOpponentLabel),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _searchCtrl,
+              onChanged: _search.search,
+              decoration: InputDecoration(
+                hintText: l.searchNameOrLocation,
+                prefixIcon: const Icon(Icons.search),
+              ),
+            ),
             ..._playerList(
-              players: dataService.getPlayers(),
+              players: _withSelected(_opponent),
               selected: _opponent,
               onSelect: (p) => setState(() => _opponent = p),
             ),
@@ -145,7 +177,9 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
               const SizedBox(height: 20),
               _SectionLabel(l.partnerLabel),
               ..._playerList(
-                players: dataService.getPlayers().where((p) => p != _opponent).toList(),
+                players: _withSelected(_partner)
+                    .where((p) => p.id != _opponent?.id)
+                    .toList(),
                 selected: _partner,
                 onSelect: (p) => setState(() => _partner = p),
               ),

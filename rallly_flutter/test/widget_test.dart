@@ -167,40 +167,50 @@ void main() {
     final alice = _player(id: 'alice');
     const me = 'me';
 
-    test('counts only unread messages not from current user', () {
+    test('returns the server unread count, not a count of loaded messages', () {
       final convo = Conversation(
         id: 'c1',
         other: alice,
         messages: [
-          ChatMessage(id: '1', senderId: 'alice', text: 'Hey', timestamp: DateTime.now(), isRead: false),
-          ChatMessage(id: '2', senderId: 'alice', text: 'You there?', timestamp: DateTime.now(), isRead: false),
-          ChatMessage(id: '3', senderId: me, text: 'Hi!', timestamp: DateTime.now(), isRead: false),
-          ChatMessage(id: '4', senderId: 'alice', text: 'Great', timestamp: DateTime.now(), isRead: true),
+          ChatMessage(id: '4', senderId: 'alice', text: 'Great', timestamp: DateTime.now(), isRead: false),
         ],
+        unread: 7,
       );
-      expect(convo.unreadCount(me), 2); // only first two alice messages unread
+      expect(convo.unreadCount(me), 7);
     });
 
-    test('returns 0 when all messages are read', () {
-      final convo = Conversation(
-        id: 'c2',
-        other: alice,
-        messages: [
-          ChatMessage(id: '1', senderId: 'alice', text: 'Hey', timestamp: DateTime.now(), isRead: true),
-        ],
-      );
+    test('defaults to 0 (placeholder conversations)', () {
+      final convo = Conversation(id: 'new_alice', other: alice, messages: const []);
       expect(convo.unreadCount(me), 0);
+      expect(convo.lastMessage, isNull);
     });
 
-    test('returns 0 when all unread messages are from current user', () {
+    test('fromInboxRow maps a my_conversations row', () {
+      final convo = Conversation.fromInboxRow({
+        'other_id': 'alice',
+        'last_id': 'm9',
+        'last_text': 'See you at 6',
+        'last_sender_id': 'alice',
+        'last_created_at': '2026-12-12T10:00:00.123456+00:00',
+        'last_is_read': false,
+        'unread_count': 3,
+      }, alice);
+      expect(convo.id, 'alice');
+      expect(convo.other, same(alice));
+      expect(convo.messages, hasLength(1));
+      expect(convo.lastMessage!.id, 'm9');
+      expect(convo.lastMessage!.text, 'See you at 6');
+      expect(convo.lastMessage!.senderId, 'alice');
+      expect(convo.lastMessage!.isRead, isFalse);
+      expect(convo.lastMessage!.timestamp,
+          DateTime.utc(2026, 12, 12, 10, 0, 0, 123, 456));
+      expect(convo.unreadCount(me), 3);
+    });
+
+    test('toJson/fromJson keeps unread', () {
       final convo = Conversation(
-        id: 'c3',
-        other: alice,
-        messages: [
-          ChatMessage(id: '1', senderId: me, text: 'Sent by me', timestamp: DateTime.now(), isRead: false),
-        ],
-      );
-      expect(convo.unreadCount(me), 0);
+          id: 'c1', other: alice, messages: const [], unread: 2);
+      expect(Conversation.fromJson(convo.toJson()).unread, 2);
     });
   });
 
@@ -211,14 +221,15 @@ void main() {
       await tester.pumpWidget(_wrap(const LogResultScreen()));
       await tester.pump();
 
-      // Enter Set 1: me 6, opponent 4 (fields at index 0 = set1-me, 1 = set1-opp)
+      // Enter Set 1: me 6, opponent 4 (index 0 is the opponent search,
+      // then 1 = set1-me, 2 = set1-opp)
       final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), '6');
-      await tester.enterText(fields.at(1), '4');
+      await tester.enterText(fields.at(1), '6');
+      await tester.enterText(fields.at(2), '4');
 
       // Enter Set 2: me 6, opponent 3
-      await tester.enterText(fields.at(2), '6');
-      await tester.enterText(fields.at(3), '3');
+      await tester.enterText(fields.at(3), '6');
+      await tester.enterText(fields.at(4), '3');
       await tester.pump();
 
       // Winner banner should show "Bu maçı kazandınız!"
@@ -230,11 +241,11 @@ void main() {
           _wrap(const LogResultScreen(), locale: const Locale('en')));
       await tester.pump();
 
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), '6');
-      await tester.enterText(fields.at(1), '4');
-      await tester.enterText(fields.at(2), '6');
-      await tester.enterText(fields.at(3), '3');
+      final fields = find.byType(TextField); // 0 = opponent search
+      await tester.enterText(fields.at(1), '6');
+      await tester.enterText(fields.at(2), '4');
+      await tester.enterText(fields.at(3), '6');
+      await tester.enterText(fields.at(4), '3');
       await tester.pump();
 
       expect(find.text('You won this match!'), findsOneWidget);
@@ -253,9 +264,9 @@ void main() {
       expect(button.onPressed, isNull);
 
       // Fill Set 1 only
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), '6');
-      await tester.enterText(fields.at(1), '4');
+      final fields = find.byType(TextField); // 0 = opponent search
+      await tester.enterText(fields.at(1), '6');
+      await tester.enterText(fields.at(2), '4');
       await tester.pump();
 
       // Still disabled — Set 2 not filled, no winner set
@@ -281,9 +292,9 @@ void main() {
 // ── 6. MatchScreen: skill filter ─────────────────────────────────────────────
 
   group('MatchScreen skill filter', () {
-    // Player.getPlayers() is Supabase-backed now (data_service.dart) — with
-    // no authenticated session in this widget test, the cache is empty, so
-    // this only verifies the screen renders without crashing.
+    // dataService.fetchPlayers() is Supabase-backed (data_service.dart) — with
+    // no authenticated session in this widget test it returns an empty page,
+    // so this only verifies the screen renders without crashing.
     testWidgets('renders without crashing when player cache is empty', (tester) async {
       await tester.pumpWidget(_wrap(const MatchScreen()));
       await tester.pump();

@@ -68,8 +68,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _reloadSilently() => _load(silent: true);
 
+  // Players for the "nearby players" tile: only the total, so fetch one row.
+  int _nearbyCount = 0;
+
+  Future<void> _loadNearbyCount() async {
+    try {
+      final page = await dataService.fetchPlayers(limit: 1);
+      if (mounted) setState(() => _nearbyCount = page.total ?? 0);
+    } catch (e) {
+      debugPrint('NEARBY PLAYERS COUNT ERROR: $e');
+    }
+  }
+
   Future<void> _load({bool silent = false}) async {
     if (mounted && !silent) setState(() => _loading = true);
+    if (!silent) unawaited(_loadNearbyCount());
     final notifs = await dataService.getNotifications();
     if (!mounted) return;
     setState(() {
@@ -185,7 +198,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     for (final n in notifs) {
       groups.putIfAbsent(_groupOf(n), () => []).add(n);
     }
-    final unreadCount = _notifs.where((n) => !n.isRead).length;
+    // The list is capped at 50; the count covers every notification.
+    final unreadCount = dataService.getUnreadCount();
 
     return Scaffold(
       backgroundColor: cp.bg,
@@ -291,10 +305,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const SizedBox(height: Spacing.md),
 
             // ─── Nearby players summary (moved here from the Match tab) ──
-            if (_filter != _Filter.matches &&
-                dataService.getPlayers().isNotEmpty)
+            if (_filter != _Filter.matches && _nearbyCount > 0)
               _NearbyPlayersTile(
-                count: dataService.getPlayers().length,
+                count: _nearbyCount,
                 cp: cp,
                 onTap: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const MapScreen())),
