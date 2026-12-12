@@ -13,6 +13,7 @@ import '../main.dart' show CourtThemeProvider;
 import 'player_profile_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/data_error_message.dart';
+import '../data/tr_locations.dart' show foldTr;
 
 // ─── Inbox screen ─────────────────────────────────────────────────────────────
 enum _InboxFilter {
@@ -25,6 +26,16 @@ enum _InboxFilter {
         _InboxFilter.unread => l.inboxFilterUnread,
         _InboxFilter.matchPartners => l.inboxFilterMatchPartners,
       };
+}
+
+/// Conversations whose partner name or last message contains [query], folded
+/// with [foldTr] like the player search ("ipek" finds "İpek").
+List<Conversation> searchConversations(
+    List<Conversation> list, String query) {
+  final q = foldTr(query);
+  return list.where((c) =>
+    foldTr(c.other.name).contains(q) ||
+    foldTr(c.lastMessage?.text ?? '').contains(q)).toList();
 }
 
 class MessagesScreen extends StatefulWidget {
@@ -58,10 +69,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       list = list.where((c) => matchOpponentIds.contains(c.other.id)).toList();
     }
     if (_searchQuery.isNotEmpty) {
-      final q = _searchQuery.toLowerCase();
-      list = list.where((c) =>
-        c.other.name.toLowerCase().contains(q) ||
-        (c.lastMessage?.text.toLowerCase().contains(q) ?? false)).toList();
+      list = searchConversations(list, _searchQuery);
     }
     return list;
   }

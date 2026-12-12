@@ -39,19 +39,13 @@ class _LogResultScreenState extends State<LogResultScreen> {
   // Opponent picker: first page of a debounced search.
   final _searchCtrl = TextEditingController();
   List<Player> _players = [];
-  bool _firstResults = true;
   late final _search = PlayerSearch(_onPlayers);
 
+  // No preselection: the opponent stays empty until the user picks one
+  // (or the screen was opened with [LogResultScreen.opponent]).
   void _onPlayers(List<Player> players) {
     if (!mounted) return;
-    setState(() {
-      _players = players;
-      // As before: with no opponent passed in, preselect the first player.
-      if (_firstResults && _opponent == null && !_guestMode) {
-        _opponent = players.firstOrNull;
-      }
-      _firstResults = false;
-    });
+    setState(() => _players = players);
   }
 
   /// The selected opponent stays listed even when the search leaves it out.
@@ -228,7 +222,10 @@ class _LogResultScreenState extends State<LogResultScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Opponent selector
-            _SLabel(l.logOpponentLabel),
+            // "RAKİP SEÇ" until an opponent or the guest chip is chosen.
+            _SLabel((_opponent == null && !_guestMode)
+                ? l.pickOpponentLabel
+                : l.logOpponentLabel),
             const SizedBox(height: 10),
             TextField(
               controller: _searchCtrl,

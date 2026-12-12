@@ -43,7 +43,7 @@ Arayüz etiketleri Türkçe arayüzdeki gerçek metinlerdir (`lib/l10n/app_tr.ar
 ### 2.1 Test hesapları
 - **En az 2 hesap** (A ve B); lobi / kadro / oturum izolasyonu testleri için **3–4 hesap** (A organizatör, B, C, D). Hepsi **tamamlanmış profilli** olmalı (ad + soyad + konum).
 - Gmail `+` alias yöntemi: `<adın>+t1@gmail.com`, `<adın>+t2@gmail.com` … Supabase'de ayrı kullanıcıdır, kodlar aynı gelen kutusuna düşer. Silme testi için **ayrı, atılabilir** bir alias (`+sil1`) kullan.
-- **Gerçek kullanıcılara mesaj, maç isteği, lobi katılımı, sonuç gönderme.** Oyuncu listesi canlı veritabanından gelir; yalnız kendi test hesaplarına işlem yap. Dikkat: **Sonuç Kaydet ekranı listedeki ilk oyuncuyu otomatik seçer** (`log_result_screen.dart:50-52`) — rakibi her seferinde elle kendi test hesabına çevir.
+- **Gerçek kullanıcılara mesaj, maç isteği, lobi katılımı, sonuç gönderme.** Oyuncu listesi canlı veritabanından gelir; yalnız kendi test hesaplarına işlem yap. Sonuç Kaydet'te rakip artık boş gelir ("RAKİP SEÇ"); yine de kendi test hesabını seçtiğinden emin ol.
 - Test hesaplarına gerçek kişi adı verme (repo ve ekran görüntüleri public olabilir). Ekran görüntüsü paylaşırken gerçek kullanıcı kartlarını kırp.
 - Test bittikten sonra sahte lobileri kapat; atılabilir hesabı sil.
 
@@ -89,7 +89,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
 - **Maç isteği:** istek sheet'i geçmiş saati reddeder ("Geçmiş bir saat seçilemez"). Aynı oyuncuya ikinci istek yalnız aynı oturumda Rakip Bul kartından engellenir; sunucu tarafında çift istek engeli yok.
 - **Sonuç kaydı:** set kutuları yalnız rakam, en çok 2 hane; SET 1 ve SET 2 dolu, rakip seçili (veya misafir telefonu ≥10 hane) ve kazanan belli olmalı (`log_result_screen.dart:110-121, 441`). Kazanan setlerden **otomatik** bulunur; setler eşitse "Ben kazandım 🏆 / Rakip kazandı" butonları çıkar. Tenis skor kuralı (6-4, tie-break vb.) **denetlenmez**. Kazanan +12, kaybeden −8 "puan" yalnız gösterimdir; rakip tarafı işareti ters görür (A +12 ise B −12).
 - **Sonuç onayı / itirazı:** uygulama rakibe **bildirim yazmaz** — yalnız `matches` satırı ekler (`result_status = pending_confirmation`; misafir rakipte doğrudan `confirmed`) (`log_result_screen.dart:145-162`). "Onayla / İtiraz Et" butonlu bildirimi (tür `resultPending`) **n8n result-confirmation workflow'u** yazar (ADR-011, `tasks/todo.md`; bekleme süresi `RESULT_CONFIRM_WAIT_HOURS`). Onayla → `result_status = confirmed`, İtiraz Et → `disputed`; ikisinde de bildirim yalnız okundu yapılır, sonucu girene bildirim gitmez, itiraz çözüm akışı yoktur ve `result_status` uygulamada hiçbir yerde gösterilmez (`data_service.dart:832-845, 901-913`).
-- **Lobi:** "Lobi Oluştur 🎾" yalnız tarih + saat + kort seçilince aktif; tarih bugün…+60 gün; **saat kontrolü yok** — bugün için geçmiş bir saat seçilirse lobi oluşur ama listede hiç görünmez (`open_lobby_screen.dart:36-43`, `data_service.dart:799`). Kadro: tekler 1, çiftler 3 kabul (organizatör + 3) (`models.dart:454`); bekleyen istek sınırı 10 (ADR-013).
+- **Lobi:** "Lobi Oluştur 🎾" yalnız tarih + saat + kort seçilince aktif; tarih bugün…+60 gün; bugün için geçmiş bir saat "Geçmiş bir saat seçilemez" ile reddedilir (`lib/utils/past_time.dart`; aynı kural istek sheet'inde ve "Maç Başlat"ta). Kadro: tekler 1, çiftler 3 kabul (organizatör + 3) (`models.dart:454`); bekleyen istek sınırı 10 (ADR-013).
 - **Bildirim filtreleri:** "Tümü / Maçlar / Diğer" (`notifications_screen.dart:14-23`). Maçlar = istek, kabul, ret, sonuç (onay bekleyen/onaylı/itirazlı), iptal; Diğer = değerlendirme, hatırlatma, yakındaki oyuncu. Mesajlar bildirim listesine düşmez. Liste en yeni 50 kayıt; rozet ayrı sayım sorgusundan (`data_service.dart:669-683`).
 - **Bildirim tercihleri:** yalnız bellekte (`data_service.dart:915-931`); uygulama tamamen kapanınca varsayılana döner, aynı oturumda başka hesaba geçince de kalır, push'u ve uygulama içi bildirimleri etkilemez.
 - **Hesap silme:** uygulama `delete_my_account` RPC'sini çağırır (`data_service.dart:364`); fonksiyon `docs/migrations/2026-10-31_delete_account.sql`'de ve 2026-12-12'de canlıda var olduğu doğrulandı (ADR-014 güncellendi).
@@ -376,7 +376,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Kaynak: PR #44
 - [ ] **FIND-13** · P1 · Rakip seçiciler arama yapar
   Adımlar: 1) Profil → "Sonuç Kaydet" → RAKİP alanı 2) Rakip Bul → "Maç Oluştur" → "Maç Başlat" → RAKİP SEÇ.
-  Beklenen: Herkesi listelemez; arama kutusu + ilk sayfa; yazınca arar; seçilen rakip arama sonucunda olmasa da listede kalır. Sonuç Kaydet'te ilk oyuncu otomatik seçili gelir — mutlaka kendi test hesabını seç.
+  Beklenen: Herkesi listelemez; arama kutusu + ilk sayfa; yazınca arar; seçilen rakip arama sonucunda olmasa da listede kalır. Sonuç Kaydet'te rakip boş gelir, etiket "RAKİP SEÇ"; rakip ya da geçerli misafir seçilmeden Kaydet pasif.
   Kaynak: PR #44; `log_result_screen.dart:45-64`
 - [ ] **FIND-14** · P1 · Listeye kendin ve yarım profiller girmez
   Adımlar: 1) Kendi adını ara 2) Bilinen yarım hesabı ara.
@@ -424,12 +424,12 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   2) "Maç Sonucu" kartı "Zafer 🏆"; Sonuçlarım'da "Kazandı", 6–4, 6–3, "+12 puan"; NTRP değişmez.
   3) B'de aynı maç "Kaybetti", setler B bakışından (4–6, 3–6), "-12 puan".
   4) "Onayla / İtiraz Et" butonlu bildirim (+push). **Bu bildirimi uygulama değil n8n yazar** ve gecikmeli gelebilir. Hiç gelmezse: n8n çalışmıyordur → "kaldı" yaz, sürümü engelleyip engellemeyeceğine karar ver (uygulama kodu bu adımı üretmez).
-  5) Bildirim listeden kalkar; `result_confirmed` olayı; Supabase'de (SELECT) `matches.result_status = 'confirmed'`. A'ya bildirim **gitmez**; uygulamada onay durumu hiçbir yerde görünmez. Yenilemede bildirim butonlarıyla geri gelebilir — bilinen (todo.md), not et.
-  Kaynak: `log_result_screen.dart:76-189`; `data_service.dart:832-845`; `models.dart:157-182, 284-285`; ADR-011
+  5) Bildirim hemen kalkar; yenileyince "Sonuç Onaylandı" başlığıyla, okunmuş ve butonsuz geri gelir. `result_confirmed` olayı; Supabase'de (SELECT) `matches.result_status = 'confirmed'`. A'ya bildirim **gitmez**; uygulamada onay durumu hiçbir yerde görünmez.
+  Kaynak: `log_result_screen.dart:76-189`; `data_service.dart:832-866`; `models.dart:157-182, 284-285`; ADR-011
 - [ ] **FLOW-04** · P1 · Sonuç kaydı → itiraz
   Adımlar: 1) A yeni bir sonuç kaydeder (B rakip) 2) B onay bildiriminde "İtiraz Et".
-  Beklenen: Bildirim listeden kalkar; `result_disputed` olayı; Supabase'de `result_status = 'disputed'`. A'ya bildirim gitmez; sonuç **iki tarafın Sonuçlarım'ında ve istatistiklerinde kalır**; itiraz çözüm akışı yok (bilinen).
-  Kaynak: `data_service.dart:901-913`
+  Beklenen: Bildirim hemen kalkar; yenileyince "Sonuca İtiraz Edildi" başlığıyla, okunmuş ve butonsuz geri gelir. `result_disputed` olayı; Supabase'de `result_status = 'disputed'`. A'ya bildirim gitmez; sonuç **iki tarafın Sonuçlarım'ında ve istatistiklerinde kalır**; itiraz çözüm akışı yok (bilinen).
+  Kaynak: `data_service.dart:926-936`
 
 ### 3.7 Maç isteği: kenar durumlar (REQ)
 
@@ -443,8 +443,8 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Kaynak: `match_request_sheet.dart:101-104`
 - [ ] **REQ-03** · P2 · "Maç Başlat" ekranında geçmiş saat
   Adımlar: 1) "Maç Başlat"ta bugün + geçmiş bir saat seç, gönder.
-  Beklenen (koda göre): Uyarı yok, istek gönderilir — bilinen boşluk (Bölüm 4). Uyarı çıkıyorsa düzeltilmiş demektir; not et.
-  Kaynak: `doubles_organise_screen.dart:86-106`
+  Beklenen: "Geçmiş bir saat seçilemez" uyarısı; istek gönderilmez. İleri bir saatle gönderim normal çalışır.
+  Kaynak: `doubles_organise_screen.dart`, `lib/utils/past_time.dart`
 - [ ] **REQ-04** · P1 · Çift istek
   Adımlar: 1) Rakip Bul kartından B'ye istek gönder 2) Aynı karttan "İste"yi tekrar aç 3) Uygulamayı kapat-aç, aynı karttan tekrar dene.
   Beklenen (koda göre): 2) Sheet "İstek Gönderildi ✓" ve pasif. 3) Yeniden gönderilebilir; sunucuda engel yok — bilinen. Profil/sohbet/harita girişleri de 2'deki engeli görmez.
@@ -497,8 +497,8 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Kaynak: PR #9; ADR-013
 - [ ] **LOB-02** · P1 · Oluşturma doğrulaması
   Adımlar: 1) Tarih, saat veya kort eksikken butona bak 2) Tarih seçicide bugünden önceye ve 60 günden sonraya gitmeyi dene 3) Bugün + **geçmiş bir saat** ile lobi oluştur.
-  Beklenen (koda göre): 1) Buton pasif. 2) Seçilemez. 3) Uyarı yok, "Açık lobi oluşturuldu!" çıkar ama lobi hiçbir listede görünmez — bilinen (Bölüm 4).
-  Kaynak: `open_lobby_screen.dart:36-43`; `data_service.dart:792-800`
+  Beklenen (koda göre): 1) Buton pasif. 2) Seçilemez. 3) "Geçmiş bir saat seçilemez" uyarısı; lobi oluşturulmaz.
+  Kaynak: `open_lobby_screen.dart`, `lib/utils/past_time.dart`
 - [ ] **LOB-03** · P0 · Katıl = organizatöre maç isteği
   Adımlar: 1) B lobi kartında "Katıl" 2) A Bildirim'e bakar.
   Beklenen: B: "<Spor> lobisine katılma isteği gönderildi!", kart "İstek gönderildi". A: push + "Yeni Maç İsteği" ("<B adı>, <spor> lobine katılmak istiyor (<kort>)."), Kabul Et/Reddet (FLOW-01 ile aynı akış); A'nın kartında bekleyen sayısı artar.
@@ -603,7 +603,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Kaynak: PR #44
 - [ ] **MSG-06** · P1 · Gelen kutusu araması ve çipler
   Adımlar: 1) "İsim veya mesaj ara…"ya kişi adının ve son mesajın bir parçasını yaz 2) Adı "İ" ile başlayan kişiyi küçük "i" ile ara (ör. "ipek") 3) Çipler: Tümü / Okunmamış / Maç Eşleri.
-  Beklenen: 1) Ad veya son mesajda eşleşenler. 2) Bu arama Türkçe katlama yapmaz (`messages_screen.dart:60-64`) — bulamazsa P2 hata olarak not et. 3) Okunmamış = okunmamış mesajı olanlar; Maç Eşleri = seninle herhangi bir maçı olanlar.
+  Beklenen: 1) Ad veya son mesajda eşleşenler. 2) "ipek" → "İpek", "cagla" → "Çağla" bulunur (Türkçe katlama, `searchConversations`). 3) Okunmamış = okunmamış mesajı olanlar; Maç Eşleri = seninle herhangi bir maçı olanlar.
   Kaynak: PR #1, #2; `messages_screen.dart:48-66`
 - [ ] **MSG-07** · P1 · Sohbet sayfalaması (son 50 + eski sayfalar)
   Ön koşul: A–B arasında 55+ mesaj (kısa mesajlarla "1"…"55" yaz).
@@ -1030,7 +1030,6 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 - en ve tr dışındaki 10 dilin çevirisi **makine çevirisi**; yerel konuşur incelemesi bekliyor.
 - Şehir araması yalnız Latin harfle çalışır ("Москва", "دبي" bulunmaz).
 - Harita oyuncu kartı RTL'de cihazda hiç görülmedi (LOC-13).
-- Gelen kutusu araması Türkçe katlama yapmıyor olabilir ("ipek" → "İpek"; MSG-06).
 
 **Giriş / e-posta**
 - OTP 8→6 geçişi: Play'de 1.0.0 (6) ve öncesi 8 kutu, main ve 1.0.0 (7)+ 6 kutu. Flip'ten sonra eski build'ler giriş yapamaz; yerel 6 kutulu build sunucu 8'deyken giriş yapamaz. Sunucu 2026-12-12'den beri 6; açık kalmış bir sekme ya da kurulu PWA önbellekteki 8 kutulu sürümü yeniden yüklenene kadar gösterebilir.
@@ -1039,9 +1038,8 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 
 **Maç sonucu**
 - Sonuç onay/itiraz bildirimini n8n yazar; canlıda çalışıp çalışmadığı repodan doğrulanamıyor (FLOW-03).
-- Onayla/İtiraz Et sonrası bildirimin türü değişmez → yenilemede butonlar geri gelebilir (todo.md).
 - Sonucu girene onay/itiraz bildirimi gitmez; `result_status` uygulamada gösterilmez; itirazlı sonuç istatistiklerde kalır; çözüm akışı yok. "Skor Talepleri" Sonuçlarım'ı açar.
-- Skor kuralı denetimi yok (9–0, 6–6 kabul). Sonuç Kaydet ilk oyuncuyu otomatik seçer.
+- Skor kuralı denetimi yok (9–0, 6–6 kabul).
 - Adı boş misafir rakibin adı telefon numarası olarak saklanır ve gösterilir.
 - NTRP yalnız 4 değer alır; maç sonucu NTRP'yi değiştirmez; "Galibiyet" sıralamasının dayandığı `win_rate`'i güncelleyen bir mekanizma doğrulanmadı.
 
@@ -1049,7 +1047,6 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 - Rakip Bul varsayılan sıralaması "Mesafe" aslında NTRP yakınlığıdır; filtre sheet'indeki "Mesafe (km)" hiçbir şey yapmaz.
 - Seviye filtresinde ve lobi seviyesinde "Uzman" yok; Uzman (5.5) her yerde "İleri Seviye" görünür.
 - Aynı oyuncuya çift istek yalnız aynı oturumda Rakip Bul kartında engellenir; sunucuda engel yok.
-- "Maç Başlat" ekranı ve lobi formu geçmiş saati engellemez; geçmiş saatli lobi oluşur ama hiç listelenmez.
 - Çiftlerde partner kaydedilmez (`matches`'te sütun yok); lobi katılımı her zaman `format = singles` olarak yazılır; spor türü maça kaydedilmez.
 - Lobi davet linki önizlemesi WhatsApp'ta geneldir. Zamanı geçen lobi otomatik kapanmaz, yalnız listeden filtrelenir.
 

@@ -12,6 +12,7 @@ import '../l10n/option_labels.dart';
 import '../l10n/data_error_message.dart';
 import '../data/locations.dart';
 import '../utils/player_pager.dart';
+import '../utils/past_time.dart';
 
 class DoublesOrganiseScreen extends StatefulWidget {
   final bool isSingles;
@@ -90,11 +91,17 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final dt = combineDateAndTime(_selectedDate!, _selectedTime!);
+    if (isPastDateTime(dt)) {
+      messenger.showSnackBar(SnackBar(
+        content: Text(l.pastTimeNotAllowed),
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
     setState(() => _loading = true);
     try {
       final opponent = _opponent!;
-      final dt = DateTime(_selectedDate!.year, _selectedDate!.month,
-          _selectedDate!.day, _selectedTime!.hour, _selectedTime!.minute);
       // Doubles is sent to the opponent as a doubles request. `matches` has no
       // partner column yet, so the chosen partner isn't stored (see bugs.md).
       await dataService.sendMatchRequest(

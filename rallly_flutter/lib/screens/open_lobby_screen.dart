@@ -10,6 +10,7 @@ import '../services/analytics_service.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../l10n/data_error_message.dart';
+import '../utils/past_time.dart';
 
 class OpenLobbyScreen extends StatefulWidget {
   const OpenLobbyScreen({super.key});
@@ -63,12 +64,16 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
 
   Future<void> _submit() async {
     if (!_canSubmit || _loading) return;
+    final dt = combineDateAndTime(_date!, _time!);
+    if (isPastDateTime(dt)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.pastTimeNotAllowed),
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
     setState(() => _loading = true);
     try {
-      final dt = DateTime(
-        _date!.year, _date!.month, _date!.day,
-        _time!.hour, _time!.minute,
-      );
       await supabase.from('lobbies').insert({
         'creator_id': supabase.auth.currentUser?.id,
         'sport': _sport,
