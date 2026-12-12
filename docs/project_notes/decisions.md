@@ -235,7 +235,7 @@ Device testing showed (1) profiles "not saving": signup swallowed a failed save 
 
 ## ADR-014: In-app account deletion (`delete_my_account`)
 **Date:** 2026-10-31
-**Status:** Accepted (migration written, **not yet run** - see key_facts)
+**Status:** Accepted. Migration applied: `delete_my_account` confirmed present in production 2026-12-12
 
 ### Context
 Google Play requires an in-app way to delete the account plus a public deletion URL (`kortagel.com/delete-account/`). The schema (checked with an introspection query) already cascades most user data from `auth.users`.
