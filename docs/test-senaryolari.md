@@ -1,6 +1,6 @@
 # Korta gel! (RallyMatch) — Sürüm Öncesi Manuel Test Planı
 
-> Kaynaklar: birleştirilmiş PR'lar #1–#50, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6, -7, -8), `tasks/todo.md`. Son güncelleme: 2026-12-12 (main: 1.0.0+8 + PR #50).
+> Kaynaklar: birleştirilmiş PR'lar #1–#53, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -10), `tasks/todo.md`. Son güncelleme: 2026-12-13 (main: 1.0.0+10).
 
 ## 1. Kısa giriş
 
@@ -61,7 +61,7 @@ iOS uygulaması yok ve web'de Firebase anahtarı **yok** (bkz. Bölüm 4); iOS k
 ### 2.3 OTP uzunluğu (en kritik sürüm öncesi ayar)
 Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Providers → Email → **Email OTP length** aynı olmalı.
 - Play'deki **1.0.0 (6) ve öncesi: 8 kutu.** **main kodu (PR #41 sonrası) ve 1.0.0 (7)+: 6 kutu** (`auth_screen.dart:221` `_codeLength = 6`). OTP ekranı metni de "E-posta adresinize 6 haneli kod gönderdik" der.
-- Sürüm durumu (2026-12-12): Play Alpha'ya **1.0.0 (9)** yüklendi (PR #50'nin 4 düzeltmesi; (8) 22:12'den beri yayında); kortagel.com aynı commit'ten deploy edildi. Bir sonraki yükleme en az `+10` olmalı (REL-01).
+- Sürüm durumu (2026-12-13): Play Alpha'da **1.0.0 (9)** yayında; **1.0.0 (10)** ("Maç Başlat" yeniden tasarımı, kort tipi) yüklendi; kortagel.com aynı commit'ten deploy edildi. Bir sonraki yükleme en az `+11` olmalı (REL-01).
 - 8 → 6 geçişi **tamamlandı** (2026-12-12): Supabase Email OTP length = 6, web (kortagel.com) aynı akşam yeniden deploy edildi. Managed publishing şu an **kapalı** (onaylanan sürüm hemen yayına çıkar). Gelecekte kod uzunluğu yine değişirse key_facts → Email'deki sırayı izle (Managed publishing'i önce aç).
 - Yerel debug build (6 kutu) sunucu 8'deyken giriş yapamaz — bu beklenen; testi sunucu ayarıyla eşleşen build ile yap.
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
@@ -461,6 +461,10 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Adımlar: 1) Profil → MAÇLARIM: "Yaklaşan (n)", "Geçmiş (n)", "Bekleyen (n)" 2) Rakip Bul → "Tümünü gör" ("Maçlar": Yaklaşan / Geçmiş) 3) Kartlara dokun.
   Beklenen: Bekleyen'de gelen istekler "Sana gelen istek", gönderdiklerin "Yanıt bekleniyor"; Yaklaşan'da yalnız gelecekteki onaylı/bekleyen maçlar; sayılar listeyle tutarlı; boşken "Yaklaşan maç yok" / "Geçmiş maç yok" / "Bekleyen istek yok"; her kart detay sheet'i açar.
   Kaynak: bugs.md 2026-10-03 batch; `match_detail_sheet.dart:16-27`
+- [ ] **REQ-08** · P0 · "Maç Başlat" yeni düzeni ve kort tipi ⚠️
+  Adımlar: 1) Rakip Bul → "Maç Oluştur" → "Maç Başlat"; bir oyuncu seç 2) "Değiştir"e dokun, başka oyuncu seç 3) Tarih + saat seç; KORT açılır listesinden bir kort seç 4) KORT TİPİ: "Kapalı" seç; A → B'ye (kendi test hesabın) gönder 5) B'de bildirimi ve maç detayını aç; A'da Profil → MAÇLARIM → Bekleyen kartına bak.
+  Beklenen: 1) Liste kapanır; yalnız seçilen oyuncu kartı + "Değiştir"; klavye kapanır; tarih/saat/kort hemen görünür. 2) Liste ve arama geri gelir, seçim temizlenir. 3) Kort kayan çip değil açılır liste; kort seçilmeden gönder pasif; "Fark etmez" varsayılan seçili. 4) İstek gider. 5) B'nin bildirimi "… (kapalı kort) için maç yapmak istiyor."; detay ve kartlarda "<kort> · Kapalı kort"; Supabase'de (SELECT) `matches.court_type = 'indoor'`. "Fark etmez" seçilirse ek metin yok, `court_type = 'any'`.
+  Kaynak: PR #53; `doubles_organise_screen.dart`, `option_labels.dart` (`matchCourtDisplay`), `data_service.dart` (`courtWithTypeTr`, `kMatchCourtTypeColumn`)
 
 ### 3.8 Maç sonucu: kurallar ve kenar durumlar (RES)
 
@@ -986,11 +990,11 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 ### 3.24 Sürüm öncesi kontrol listesi (REL)
 
 - [ ] **REL-01** · P0 · Sürüm numarası
-  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 9; main `1.0.0+9` — bir sonraki build en az `+10`.
+  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 10; main `1.0.0+10` — bir sonraki build en az `+11`.
   Kaynak: key_facts → Uploading
 - [ ] **REL-02** · P1 · Sürüm notları ve iddiaları
-  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04).
-  Kaynak: PR #35, #39, #43, #48, #50
+  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04). 1.0.0-10 (PR #53) → "Maç Başlat" yeni düzeni, kort açılır listesi ve kort tipi (REQ-08).
+  Kaynak: PR #35, #39, #43, #48, #50, #53
 - [ ] **REL-03** · P0 · Supabase migration'ları canlıda
   Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`); DDL sonrası `NOTIFY pgrst, 'reload schema'`.
   Kaynak: CLAUDE.md (Supabase Column Checklist); PR #13, #14, #44
