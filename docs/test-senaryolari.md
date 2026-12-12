@@ -1,6 +1,6 @@
 # Korta gel! (RallyMatch) — Sürüm Öncesi Manuel Test Planı
 
-> Kaynaklar: birleştirilmiş PR'lar #1–#44, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/1.0.0-6.txt` ve `release/1.0.0-7` dalındaki `1.0.0-7.txt`, `tasks/todo.md`. Son güncelleme: 2026-12-12 (main: PR #44 sonrası).
+> Kaynaklar: birleştirilmiş PR'lar #1–#44, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6, -7, -8), `tasks/todo.md`. Son güncelleme: 2026-12-12 (main: 1.0.0+8, PR #48).
 
 ## 1. Kısa giriş
 
@@ -61,8 +61,8 @@ iOS uygulaması yok ve web'de Firebase anahtarı **yok** (bkz. Bölüm 4); iOS k
 ### 2.3 OTP uzunluğu (en kritik sürüm öncesi ayar)
 Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Providers → Email → **Email OTP length** aynı olmalı.
 - Play'deki **1.0.0 (6) ve öncesi: 8 kutu.** **main kodu (PR #41 sonrası) ve 1.0.0 (7)+: 6 kutu** (`auth_screen.dart:221` `_codeLength = 6`). OTP ekranı metni de "E-posta adresinize 6 haneli kod gönderdik" der.
-- Dikkat: main'deki `pubspec.yaml` hâlâ `1.0.0+6`; `1.0.0+7` sürüm artışı ve `docs/release_notes/1.0.0-7.txt` yalnız `release/1.0.0-7` dalında (main'e birleşmemiş). Main'den build alırken sürümü Play'deki son yüklemeden büyük yap (REL-01).
-- Geçiş sırası (key_facts → Email): Managed publishing aç → (7)'yi yükle, onay al → **Publish** → build Play'de "kullanılabilir" olunca Supabase'de 6'ya çevir → aynı oturumda web'i deploy et → test kullanıcılarına "güncelle" de.
+- Sürüm durumu (2026-12-12): Play Alpha'da 1.0.0 (7) yayında, (8) incelemede; main `1.0.0+8`. Bir sonraki yükleme en az `+9` olmalı (REL-01).
+- 8 → 6 geçişi **tamamlandı** (2026-12-12): Supabase Email OTP length = 6, web (kortagel.com) aynı akşam yeniden deploy edildi. Managed publishing şu an **kapalı** (onaylanan sürüm hemen yayına çıkar). Gelecekte kod uzunluğu yine değişirse key_facts → Email'deki sırayı izle (Managed publishing'i önce aç).
 - Yerel debug build (6 kutu) sunucu 8'deyken giriş yapamaz — bu beklenen; testi sunucu ayarıyla eşleşen build ile yap.
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
 
@@ -87,12 +87,12 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
 - **Rakip Bul listesi:** sunucu tarafında sayfalı (20'şer), kendin, adı boş/"New Player" ve konumu boş profiller hariç; arama ad + konumda Türkçe katlamalı (İ/I/ı, ş, ç, ğ, ö, ü) ve ülke adlarıyla **her dildeki** adla çalışır (`data/locations.dart:121-128`). Sıralama "Mesafe" = NTRP yakınlığı, "NTRP" = yüksekten düşüğe, "Galibiyet" = `win_rate`; eşitlikte sabit (id) sıra.
 - **Filtre sheet'i:** yalnız seviye uygulanır; **"Mesafe" (1/3/5/10 km) hiçbir şey yapmaz** — sunucuya gönderilmez ve sheet her açılışta 5 km'ye döner (`match_screen.dart:945, 957, 1082`).
 - **Maç isteği:** istek sheet'i geçmiş saati reddeder ("Geçmiş bir saat seçilemez"). Aynı oyuncuya ikinci istek yalnız aynı oturumda Rakip Bul kartından engellenir; sunucu tarafında çift istek engeli yok.
-- **Sonuç kaydı:** set kutuları yalnız rakam, en çok 2 hane; SET 1 ve SET 2 dolu, rakip seçili (veya misafir telefonu ≥10 hane) ve kazanan belli olmalı (`log_result_screen.dart:110-118`). Kazanan setlerden **otomatik** bulunur; setler eşitse "Ben kazandım 🏆 / Rakip kazandı" butonları çıkar. Tenis skor kuralı (6-4, tie-break vb.) **denetlenmez**. Kazanan +12, kaybeden −8 "puan" yalnız gösterimdir; rakip tarafı işareti ters görür (A +12 ise B −12).
+- **Sonuç kaydı:** set kutuları yalnız rakam, en çok 2 hane; SET 1 ve SET 2 dolu, rakip seçili (veya misafir telefonu ≥10 hane) ve kazanan belli olmalı (`log_result_screen.dart:110-121, 441`). Kazanan setlerden **otomatik** bulunur; setler eşitse "Ben kazandım 🏆 / Rakip kazandı" butonları çıkar. Tenis skor kuralı (6-4, tie-break vb.) **denetlenmez**. Kazanan +12, kaybeden −8 "puan" yalnız gösterimdir; rakip tarafı işareti ters görür (A +12 ise B −12).
 - **Sonuç onayı / itirazı:** uygulama rakibe **bildirim yazmaz** — yalnız `matches` satırı ekler (`result_status = pending_confirmation`; misafir rakipte doğrudan `confirmed`) (`log_result_screen.dart:145-162`). "Onayla / İtiraz Et" butonlu bildirimi (tür `resultPending`) **n8n result-confirmation workflow'u** yazar (ADR-011, `tasks/todo.md`; bekleme süresi `RESULT_CONFIRM_WAIT_HOURS`). Onayla → `result_status = confirmed`, İtiraz Et → `disputed`; ikisinde de bildirim yalnız okundu yapılır, sonucu girene bildirim gitmez, itiraz çözüm akışı yoktur ve `result_status` uygulamada hiçbir yerde gösterilmez (`data_service.dart:832-845, 901-913`).
 - **Lobi:** "Lobi Oluştur 🎾" yalnız tarih + saat + kort seçilince aktif; tarih bugün…+60 gün; **saat kontrolü yok** — bugün için geçmiş bir saat seçilirse lobi oluşur ama listede hiç görünmez (`open_lobby_screen.dart:36-43`, `data_service.dart:799`). Kadro: tekler 1, çiftler 3 kabul (organizatör + 3) (`models.dart:454`); bekleyen istek sınırı 10 (ADR-013).
 - **Bildirim filtreleri:** "Tümü / Maçlar / Diğer" (`notifications_screen.dart:14-23`). Maçlar = istek, kabul, ret, sonuç (onay bekleyen/onaylı/itirazlı), iptal; Diğer = değerlendirme, hatırlatma, yakındaki oyuncu. Mesajlar bildirim listesine düşmez. Liste en yeni 50 kayıt; rozet ayrı sayım sorgusundan (`data_service.dart:669-683`).
 - **Bildirim tercihleri:** yalnız bellekte (`data_service.dart:915-931`); uygulama tamamen kapanınca varsayılana döner, aynı oturumda başka hesaba geçince de kalır, push'u ve uygulama içi bildirimleri etkilemez.
-- **Hesap silme:** uygulama `delete_my_account` RPC'sini çağırır (`data_service.dart:364`); fonksiyon `docs/migrations/2026-10-31_delete_account.sql`'de ve 2026-12-12'de canlıda var olduğu doğrulandı (ADR-014'teki "çalıştırılmadı" notu eski).
+- **Hesap silme:** uygulama `delete_my_account` RPC'sini çağırır (`data_service.dart:364`); fonksiyon `docs/migrations/2026-10-31_delete_account.sql`'de ve 2026-12-12'de canlıda var olduğu doğrulandı (ADR-014 güncellendi).
 
 ---
 
@@ -181,7 +181,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Ön koşul: Supabase 6'ya çevrildi; bir cihazda hâlâ 1.0.0 (6) (8 kutu) kurulu.
   Adımlar: 1) Eski build'de kod iste 2) Play'den güncelle 3) Yeni build'de "Kodu tekrar gönder" ile yeni kod al.
   Beklenen: 1) 6 haneli kod gelir, 8 kutu dolmaz → eski build'de giriş yapılamaz (beklenen; sürüm notu "güncelleyin" der). 3) Yeni build 6 kutu gösterir, taze kodla giriş olur. Flip'ten önce gönderilmiş 8 haneli kod yeni build'de çalışmaz.
-  Kaynak: key_facts → OTP length; `release/1.0.0-7` → `docs/release_notes/1.0.0-7.txt`
+  Kaynak: key_facts → OTP length; `docs/release_notes/1.0.0-7.txt`
 - [ ] **AUTH-13** · P1 · Web'de giriş (kortagel.com)
   Adımlar: 1) kortagel.com'da mevcut hesapla giriş yap.
   Beklenen: Kodla giriş tamamlanır; kod e-postası link içermez. (Supabase Redirect URL'lerinde kortagel.com ve rallymatch.web.app tanımlı olmalı — REL-12.)
@@ -733,8 +733,8 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
 
 - [ ] **UI-01** · P0 · Açılış ekranı 360dp, gerçek font
   Adımlar: 1) W 360×740'ta de, es, en, ar, ru, fr açılış ekranı 2) Android'de yazı boyutu %130.
-  Beklenen: "Overflowed" şeridi yok; ana buton gerekirse 2 satır; üstte dil butonu ve giriş linki sığar.
-  Kaynak: bugs.md "Overflows that widget tests don't show"; PR #37
+  Beklenen: "Overflowed" şeridi yok; ana buton gerekirse 2 satır; üstte yalnız dil butonu (ayrı giriş linki yok, 1.0.0-8); alttaki onay satırındaki "Gizlilik Politikası" linki görünür ve dokununca kortagel.com/privacy açılır.
+  Kaynak: bugs.md "Overflows that widget tests don't show"; PR #37, #47
 - [ ] **UI-02** · P1 · Satırlarda tek esnek çocuk
   Adımlar: 1) de/ru'da bölüm başlıkları (AÇIK LOBİLER, YAKLAŞAN MAÇLAR), oyuncu kartı, lobi kartı, profil satırları.
   Beklenen: Başlık yarıda kesilmez; eylem linki doğal genişlikte.
@@ -828,7 +828,7 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 - [ ] **DEL-03** · P0 · RPC canlıda var ve veri gerçekten silindi
   Ön koşul: silmeden önce hesabın uuid'ini not et; hesapta lobi, maç, mesaj, bildirim, push token olsun.
   Adımlar: 1) Sil 2) Supabase SQL editor'de **yalnız SELECT**: `matches` (player1/player2), `messages`, `notifications`, `reviews`, `push_tokens`, `profiles`, `lobbies` sayımları.
-  Beklenen: Silme "Hesap silinemedi…" vermeden biter; sayımların hepsi 0. "Hesap silinemedi" çıkarsa `delete_my_account` canlıda yoktur (ADR-014 "çalıştırılmadı" der) → sürümü engeller.
+  Beklenen: Silme "Hesap silinemedi…" vermeden biter; sayımların hepsi 0. "Hesap silinemedi" çıkarsa `delete_my_account` canlıda yoktur → sürümü engeller.
   Kaynak: key_facts → Account deletion; ADR-014; `data_service.dart:359-370`
 - [ ] **DEL-04** · P1 · Diğer oyunculara etkisi
   Beklenen: Silinenin açık lobisi kapanır, bekleyen istekçilere bildirim ("Lobi Kapandı"); gelecek maçlardaki rakiplere iptal bildirimi (Türkçe); silinenin maçları rakibin Sonuçlarım'ından da kalkar (beklenen); rakibin NTRP'si değişmez.
@@ -982,16 +982,16 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 ### 3.24 Sürüm öncesi kontrol listesi (REL)
 
 - [ ] **REL-01** · P0 · Sürüm numarası
-  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: main'de `1.0.0+6`; `1.0.0+7` yalnız `release/1.0.0-7` dalında — main'den bir sonraki build en az `+8` olmalı (7 Play'e yüklendiyse).
+  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 8; main `1.0.0+8` — bir sonraki build en az `+9`.
   Kaynak: key_facts → Uploading
 - [ ] **REL-02** · P1 · Sürüm notları ve iddiaları
-  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12). `1.0.0-7.txt` main'e birleştirilmiş mi kontrol et.
-  Kaynak: PR #35, #39, #43; `release/1.0.0-7`
+  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları).
+  Kaynak: PR #35, #39, #43, #48
 - [ ] **REL-03** · P0 · Supabase migration'ları canlıda
   Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`); DDL sonrası `NOTIFY pgrst, 'reload schema'`.
   Kaynak: CLAUDE.md (Supabase Column Checklist); PR #13, #14, #44
 - [ ] **REL-04** · P0 · OTP ayarı eşleşiyor
-  Beklenen: Build'in kutu sayısı = Supabase Email OTP length; geçiş sürümünde Managed publishing sırası izlendi ve web aynı oturumda deploy edildi (Bölüm 2.3).
+  Beklenen: Build'in kutu sayısı (`_codeLength`, şu an 6) = Supabase Email OTP length (6); web (kortagel.com) da aynı build'den deploy edilmiş — canlı sitede giriş ekranı "6 haneli kod" diyor.
   Kaynak: PR #41; key_facts → Email
 - [ ] **REL-05** · P1 · E-posta şablonları
   Beklenen: "Confirm sign up" ve "Magic link or OTP" şablonlarında `{{ .Token }}` var, `{{ .ConfirmationURL }}` yok; SMTP açık, gönderen `noreply@kortagel.com`.
@@ -1033,7 +1033,7 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 - Gelen kutusu araması Türkçe katlama yapmıyor olabilir ("ipek" → "İpek"; MSG-06).
 
 **Giriş / e-posta**
-- OTP 8→6 geçişi: Play'de 1.0.0 (6) ve öncesi 8 kutu, main ve 1.0.0 (7)+ 6 kutu. Flip'ten sonra eski build'ler giriş yapamaz; yerel 6 kutulu build sunucu 8'deyken giriş yapamaz. `1.0.0+7` ve `1.0.0-7.txt` yalnız `release/1.0.0-7` dalında.
+- OTP 8→6 geçişi: Play'de 1.0.0 (6) ve öncesi 8 kutu, main ve 1.0.0 (7)+ 6 kutu. Flip'ten sonra eski build'ler giriş yapamaz; yerel 6 kutulu build sunucu 8'deyken giriş yapamaz. Sunucu 2026-12-12'den beri 6; açık kalmış bir sekme ya da kurulu PWA önbellekteki 8 kutulu sürümü yeniden yüklenene kadar gösterebilir.
 - Kodlar Gereksiz/Junk'a düşebilir (DMARC 2026-12-06'da eklendi; itibar oluşuyor). Resend ücretsiz limit 100/gün.
 - Web'de **Firebase anahtarı yok** (tarayıcı anahtarı 2026-09-21'de silindi; web'de analytics yok); iOS anahtarı da silindi, iOS uygulaması yok. Push ve Clarity yalnız Android.
 
@@ -1063,7 +1063,7 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 - Çözülemeyen eski konumlar haritada marker'sız kalır.
 
 **Canlıda doğrulanmamış**
-- ~~ADR-014 "henüz çalıştırılmadı"~~ — 2026-12-12 canlıda kontrol edildi: `delete_my_account` **var** (ADR metni eski). DEL-03 yine de silmenin uçtan uca çalıştığını doğrular.
+- ADR-014 güncellendi (2026-12-12): `delete_my_account` canlıda var. DEL-03 yine de silmenin uçtan uca çalıştığını doğrular.
 - Clarity maskelemesi cihazda doğrulanmadı (PRIV-06); iOS'ta Clarity hiç çalıştırılmadı.
 
 ---
