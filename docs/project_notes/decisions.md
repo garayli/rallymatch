@@ -254,7 +254,7 @@ Google Play requires an in-app way to delete the account plus a public deletion 
 
 ## ADR-019: UGC moderation: blocks enforced in the DB, reports reviewed by hand
 **Date:** 2026-12-13
-**Status:** Proposed. Blocks: `docs/migrations/2026-12-13_blocks.sql` written, not applied yet (`kBlocksTable = false`). Reports: PR 3, not built yet.
+**Status:** Proposed. Blocks: `docs/migrations/2026-12-13_blocks.sql` written, not applied yet (`kBlocksTable = false`). Reports: ADR-020 (`docs/migrations/2026-12-13_reports.sql` written, not applied yet, `kReportsTable = false`).
 
 ### Context
 Google Play's UGC policy requires apps with public profiles and 1:1 chat to let users block others, report users and content, and act on reports. A block that only hides things in the UI does nothing against an old build or a direct API call, and the blocked person must not be told they were blocked.
@@ -270,6 +270,26 @@ Google Play's UGC policy requires apps with public profiles and 1:1 chat to let 
 - **Positive:** a block holds for every client and build. One trigger function covers three write paths. Lobby/account-deletion triggers and n8n are unaffected.
 - **Negative / deliberately not filtered:** profiles stay publicly readable (a blocked user can still open the blocker's profile by id, but can't message them or send requests). Notifications received before the block stay. Lobby rosters are unchanged. Lobbies created by a blocked user still show up (deferred). The blocked side can work out that they were blocked by calling `my_block_ids()` directly or noticing that the blocker disappeared from their lists. That is inherent to hiding both directions.
 - **How to apply:** a new table where one user writes to another (e.g. reviews targeting a player) should get the same `guard_block` trigger. Any new list of other players should leave out `my_block_ids()`.
+
+---
+
+## ADR-020: Reports: insert-only table, snapshot copied by the DB, reviewed by hand
+**Date:** 2026-12-13
+**Status:** Proposed. `docs/migrations/2026-12-13_reports.sql` written, not applied yet (`kReportsTable = false`). Self-check: `2026-12-13_reports_verify.sql`.
+
+### Context
+Play's UGC policy requires reporting of users and content plus timely action. We have no moderation team or tooling, and the reported person must not learn who reported them.
+
+### Decision
+- **`reports` is insert-only for clients.** One RLS policy (INSERT: `reporter_id = auth.uid()`, `reported_id` set and not me, `message_id` null or a message I received from `reported_id`). No SELECT/UPDATE/DELETE policy or grant, so the app inserts without `.select()`. INSERT is granted per column, so clients can't set `id`, `status` or `created_at`. Anon gets nothing.
+- **The message snapshot comes from the DB.** A BEFORE INSERT trigger (`reports_snapshot_message`, security invoker) overwrites `message_text` with the real message text (NULL without `message_id`), so a report can't invent what someone said, and the evidence survives the message being deleted.
+- **Ids are ON DELETE SET NULL**, not cascade: account deletion (ADR-014) never fails on a report, and the moderator keeps the row.
+- **Reasons are a fixed list** (`harassment, hate, sexual, spam, fake_profile, other`, `kReportReasons`), details ≤ 500 chars. Entry points: the profile/chat ⋮ menu, long-press a received message, the lobby invite screen (lobby notes are the creator's text). After a report the app offers "Also block?" when blocks are on.
+- **Review is manual**: daily in the Supabase dashboard, act within 24h, set `status` (process in `key_facts.md` → Moderation). Email alerts via DB webhook → n8n are optional and not part of this.
+
+### Consequences
+- **Positive:** nothing to build or host for moderation; reports can't be read, edited or forged by clients.
+- **Negative:** a reporter gets no status updates. No rate limit (one user can file many reports; spot them by `reporter_id`). Snapshots of deleted accounts' messages stay in `reports`; the privacy policy has to say reports are kept for moderation. Lobbies are reportable only from the invite screen (the Match-tab card shows no notes).
 
 ---
 

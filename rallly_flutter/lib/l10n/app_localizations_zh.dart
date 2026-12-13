@@ -1670,4 +1670,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tryAgain => '重试';
+
+  @override
+  String get reportUser => '举报';
+
+  @override
+  String get reportMessage => '举报消息';
+
+  @override
+  String reportSheetTitle(String name) {
+    return '举报 $name';
+  }
+
+  @override
+  String get reportSheetSub => '我们会在 24 小时内审核举报。对方不会知道是谁举报的。';
+
+  @override
+  String get reportReasonHarassment => '骚扰或欺凌';
+
+  @override
+  String get reportReasonHate => '仇恨言论';
+
+  @override
+  String get reportReasonSexual => '色情内容';
+
+  @override
+  String get reportReasonSpam => '垃圾信息或诈骗';
+
+  @override
+  String get reportReasonFakeProfile => '虚假资料';
+
+  @override
+  String get reportReasonOther => '其他';
+
+  @override
+  String get reportDetailsHint => '补充详情（可选）';
+
+  @override
+  String get reportSend => '提交举报';
+
+  @override
+  String get reportSentToast => '谢谢，我们会尽快审核。';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return '同时屏蔽 $name？';
+  }
 }

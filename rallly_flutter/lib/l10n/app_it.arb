@@ -517,5 +517,21 @@
   "blockedUsersTitle": "Utenti bloccati",
   "blockedUsersSub": "Le persone che blocchi non possono scriverti né inviarti richieste",
   "blockedUsersEmpty": "Non hai bloccato nessuno.",
-  "tryAgain": "Riprova"
+  "tryAgain": "Riprova",
+  "reportUser": "Segnala",
+  "reportMessage": "Segnala messaggio",
+  "reportSheetTitle": "Segnala {name}",
+  "@reportSheetTitle": { "placeholders": { "name": { "type": "String" } } },
+  "reportSheetSub": "Esaminiamo le segnalazioni entro 24 ore. La persona non saprà chi l'ha segnalata.",
+  "reportReasonHarassment": "Molestie o bullismo",
+  "reportReasonHate": "Incitamento all'odio",
+  "reportReasonSexual": "Contenuti sessuali",
+  "reportReasonSpam": "Spam o truffa",
+  "reportReasonFakeProfile": "Profilo falso",
+  "reportReasonOther": "Altro",
+  "reportDetailsHint": "Aggiungi dettagli (facoltativo)",
+  "reportSend": "Invia segnalazione",
+  "reportSentToast": "Grazie, la esamineremo.",
+  "reportAlsoBlockTitle": "Bloccare anche {name}?",
+  "@reportAlsoBlockTitle": { "placeholders": { "name": { "type": "String" } } }
 }

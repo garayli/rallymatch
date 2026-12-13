@@ -14,6 +14,7 @@ import '../theme/design_tokens.dart';
 import '../utils/lobby_state.dart';
 import '../widgets/lobby_actions.dart';
 import '../widgets/lobby_manage_sheet.dart';
+import '../widgets/report_user.dart';
 
 /// Where an invite link (kortagel.com/l/<id>) lands. Signed out it is a public
 /// preview with "Kaydol ve katıl" — the link is kept through auth and the
@@ -30,7 +31,7 @@ class LobbyLinkScreen extends StatefulWidget {
 class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
   late Future<Lobby?> _lobby = _loadLobby();
   bool _joining = false;
-  String? _organiserName;
+  Player? _organiser;
 
   Future<Lobby?> _loadLobby() async {
     final lobby = await dataService.getLobby(widget.lobbyId);
@@ -41,7 +42,7 @@ class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
   Future<void> _loadOrganiser(String creatorId) async {
     try {
       final organiser = await dataService.getPlayer(creatorId);
-      if (mounted) setState(() => _organiserName = organiser?.name);
+      if (mounted) setState(() => _organiser = organiser);
     } catch (e) {
       debugPrint('LOBBY ORGANISER LOAD ERROR: $e'); // the card just omits it
     }
@@ -133,7 +134,7 @@ class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
             children: [
               LobbyInviteCard(
                 lobby: lobby,
-                organiserName: _organiserName,
+                organiserName: _organiser?.name,
               ),
               const SizedBox(height: Spacing.xl),
               if (_signedIn)
@@ -220,6 +221,12 @@ class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
           minimumSize: const Size.fromHeight(44),
         ),
       ),
+      // The notes are the organiser's own text (UGC): report them. Shown
+      // once the organiser's profile loaded; hidden on my own lobby.
+      if (state != LobbyCardState.own && _organiser != null) ...[
+        const SizedBox(height: Spacing.sm),
+        ReportUserButton(player: _organiser!, lobbyId: lobby.id),
+      ],
     ];
   }
 }

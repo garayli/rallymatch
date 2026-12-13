@@ -266,6 +266,20 @@ abstract class DataService {
   /// [warmCache] / [refreshLive]). Whether *they* blocked me is never known
   /// to the client.
   bool isBlockedByMe(String userId);
+
+  /// Reports [userId] for moderation (ADR-020). [reason] is one of
+  /// [kReportReasons]; [details] is trimmed and capped at
+  /// [kReportDetailsMaxLength]. [messageId] / [messageText] point at a chat
+  /// message I received from them, [lobbyId] at a lobby they created. Does
+  /// nothing while [kReportsTable] is false. Throws on failure.
+  Future<void> reportUser(
+    String userId,
+    String reason, {
+    String? details,
+    String? messageId,
+    String? messageText,
+    String? lobbyId,
+  });
 }
 
 /// Whether `matches.court_type` exists in the live DB
@@ -286,6 +300,70 @@ const kTermsAcceptedColumn = false;
 /// point is hidden and no `blocks` query is sent. Flip to true once the
 /// migration has run (and update the tripwire in test/block_user_test.dart).
 const kBlocksTable = false;
+
+/// Whether the `reports` table exists in the live DB
+/// (docs/migrations/2026-12-13_reports.sql). While false every Report entry
+/// point is hidden and no `reports` insert is sent. Flip to true once the
+/// migration has run (and update the tripwire in test/report_user_test.dart).
+const kReportsTable = false;
+
+/// `reports.reason` values, in the order the report sheet shows them. Must
+/// match the CHECK constraint in docs/migrations/2026-12-13_reports.sql.
+const kReportReasons = [
+  'harassment',
+  'hate',
+  'sexual',
+  'spam',
+  'fake_profile',
+  'other',
+];
+
+/// `reports.details` CHECK limit.
+const kReportDetailsMaxLength = 500;
+
+/// `reports.message_text` CHECK limit (the DB copies the real message text
+/// anyway; this only keeps the request within the constraint).
+const kReportMessageTextMaxLength = 2000;
+
+/// The fields of a `reports` insert, validated and trimmed. Throws
+/// [DataError.recipientNotRegistered] for a guest/invalid id or myself and an
+/// [ArgumentError] for an unknown [reason]. Lengths are counted in code
+/// points, like Postgres `char_length`.
+Map<String, Object> reportInsertFields({
+  required String myId,
+  required String userId,
+  required String reason,
+  String? details,
+  String? messageId,
+  String? messageText,
+  String? lobbyId,
+}) {
+  if (!isUuid(userId) || userId == myId) {
+    throw const DataException(DataError.recipientNotRegistered);
+  }
+  if (!kReportReasons.contains(reason)) {
+    throw ArgumentError.value(reason, 'reason');
+  }
+  String? capped(String? text, int max) {
+    final t = text?.trim() ?? '';
+    if (t.isEmpty) return null;
+    final runes = t.runes;
+    return runes.length <= max ? t : String.fromCharCodes(runes.take(max));
+  }
+
+  final d = capped(details, kReportDetailsMaxLength);
+  final hasMessage = messageId != null && isUuid(messageId);
+  final text = hasMessage ? capped(messageText, kReportMessageTextMaxLength) : null;
+  return {
+    'reporter_id': myId,
+    'reported_id': userId,
+    'reason': reason,
+    if (d != null) 'details': d,
+    if (hasMessage) 'message_id': messageId,
+    if (text != null) 'message_text': text,
+    if (lobbyId != null && isUuid(lobbyId)) 'lobby_id': lobbyId,
+  };
+}
 
 /// Maps the `guard_block` trigger's `RAISE EXCEPTION 'user_blocked'` to
 /// [DataError.blocked]; null for any other error.
@@ -1478,6 +1556,31 @@ class MockDataService implements DataService {
         r['id'] as String: _playerFromRow(Map<String, dynamic>.from(r), _myNtrp),
     };
     return [for (final id in ids) if (byId[id] case final p?) p];
+  }
+
+  @override
+  Future<void> reportUser(
+    String userId,
+    String reason, {
+    String? details,
+    String? messageId,
+    String? messageText,
+    String? lobbyId,
+  }) async {
+    if (!kReportsTable) return;
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null) throw const DataException(DataError.notSignedIn);
+    // No .select(): clients have no SELECT on reports, so asking for the row
+    // back would fail the insert.
+    await supabase.from('reports').insert(reportInsertFields(
+          myId: uid,
+          userId: userId,
+          reason: reason,
+          details: details,
+          messageId: messageId,
+          messageText: messageText,
+          lobbyId: lobbyId,
+        ));
   }
 
   /// Tells the requester (player1) that their request was accepted/declined.

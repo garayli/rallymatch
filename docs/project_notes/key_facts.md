@@ -106,6 +106,22 @@ Profile -> "Hesabi sil" (`delete_account_dialog.dart`) -> `dataService.deleteAcc
 
 Test with a throwaway Gmail `+` alias account, never a real one. Afterwards `select count(*) from matches where player1_id = '<uuid>' or player2_id = '<uuid>'` (and messages, notifications, reviews, push_tokens, profiles) must all be 0.
 
+## Moderation (reports) — ADR-020
+
+In-app "Report" (profile and chat ⋮ menu, long-press a received message, lobby invite screen) inserts a row into `reports` (`docs/migrations/2026-12-13_reports.sql`; app flag `kReportsTable`). Clients can only insert, so reports are read in the dashboard only. Play expects us to act on them, so:
+
+- **Daily:** Supabase → Table editor → `reports`, filter `status = open`, newest first. `message_text` is a server-side copy of the reported message (kept even if the message or account is deleted later); `lobby_id` points at the reported lobby; `reported_id` → `profiles`.
+- **Act within 24h:** depending on the case, delete the content (the `messages` row, or clear `lobbies.notes` / close the lobby), or remove the account. To remove it, run the normal delete flow as that user in the SQL editor (same cleanup and notifications as in-app deletion):
+  ```sql
+  BEGIN;
+  SELECT set_config('request.jwt.claims', json_build_object('sub', '<reported uuid>', 'role', 'authenticated')::text, true);
+  SELECT public.delete_my_account();
+  COMMIT;
+  ```
+  Repeat offenders from new accounts: also block the email in Authentication. A report the reporter only needs protection from: suggest they block (the app offers it right after reporting).
+- **Then set `status`** to `actioned` or `dismissed`.
+- Optional, not built: email on new report via a Database Webhook on `reports` INSERT → n8n → email.
+
 ## Profile location backfill (one-off)
 
 **Done 2026-11-29.** Legacy `profiles.location` free text that `parseTrLocation()` can't read left those players without a map marker. Applied: `docs/migrations/2026-11-29_backfill_profile_location_applied.sql` — an explicit 10-row map (the whole table was only 25 rows, 20 distinct values, so every change was listed rather than derived). Canonical locations went 4 → 14 rows. Old values are in `profiles_location_backup_20261129` with the value written next to them; the rollback is in the file's header. **Dropped 2026-12-06.** Still unreadable, by design: 5 empty, "Baku" ×2, "cyprus kyrenia", bare "istanbul", "Ata mah Ankara", "Kardelen mah Ankara". The method (survey first, explicit map when the data is small enough to read) is ADR-018 in `decisions.md`; the generic rule engine written first was deleted unrun.

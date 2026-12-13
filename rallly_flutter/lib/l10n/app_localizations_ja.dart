@@ -1675,4 +1675,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tryAgain => '再試行';
+
+  @override
+  String get reportUser => '報告';
+
+  @override
+  String get reportMessage => 'メッセージを報告';
+
+  @override
+  String reportSheetTitle(String name) {
+    return '$nameさんを報告';
+  }
+
+  @override
+  String get reportSheetSub => '報告は24時間以内に確認します。誰が報告したかは相手に伝わりません。';
+
+  @override
+  String get reportReasonHarassment => '嫌がらせ・いじめ';
+
+  @override
+  String get reportReasonHate => 'ヘイトスピーチ';
+
+  @override
+  String get reportReasonSexual => '性的なコンテンツ';
+
+  @override
+  String get reportReasonSpam => 'スパム・詐欺';
+
+  @override
+  String get reportReasonFakeProfile => '偽のプロフィール';
+
+  @override
+  String get reportReasonOther => 'その他';
+
+  @override
+  String get reportDetailsHint => '詳細を追加（任意）';
+
+  @override
+  String get reportSend => '報告を送信';
+
+  @override
+  String get reportSentToast => 'ありがとうございます。内容を確認します。';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return 'あわせて$nameさんをブロックしますか？';
+  }
 }

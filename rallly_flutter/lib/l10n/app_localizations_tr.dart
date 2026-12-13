@@ -1709,4 +1709,51 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tryAgain => 'Tekrar dene';
+
+  @override
+  String get reportUser => 'Şikâyet et';
+
+  @override
+  String get reportMessage => 'Mesajı şikâyet et';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'Şikâyet et: $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'Şikâyetleri 24 saat içinde inceliyoruz. Kimin şikâyet ettiği karşı tarafa söylenmez.';
+
+  @override
+  String get reportReasonHarassment => 'Taciz veya zorbalık';
+
+  @override
+  String get reportReasonHate => 'Nefret söylemi';
+
+  @override
+  String get reportReasonSexual => 'Cinsel içerik';
+
+  @override
+  String get reportReasonSpam => 'Spam veya dolandırıcılık';
+
+  @override
+  String get reportReasonFakeProfile => 'Sahte profil';
+
+  @override
+  String get reportReasonOther => 'Diğer';
+
+  @override
+  String get reportDetailsHint => 'Ayrıntı ekle (isteğe bağlı)';
+
+  @override
+  String get reportSend => 'Şikâyeti gönder';
+
+  @override
+  String get reportSentToast => 'Teşekkürler, inceleyeceğiz.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return '$name ayrıca engellensin mi?';
+  }
 }

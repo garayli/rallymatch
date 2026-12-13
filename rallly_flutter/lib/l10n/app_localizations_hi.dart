@@ -1711,4 +1711,51 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tryAgain => 'फिर कोशिश करें';
+
+  @override
+  String get reportUser => 'रिपोर्ट करें';
+
+  @override
+  String get reportMessage => 'संदेश की रिपोर्ट करें';
+
+  @override
+  String reportSheetTitle(String name) {
+    return '$name की रिपोर्ट करें';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'हम 24 घंटे के भीतर रिपोर्ट की समीक्षा करते हैं। उन्हें नहीं बताया जाएगा कि रिपोर्ट किसने की।';
+
+  @override
+  String get reportReasonHarassment => 'उत्पीड़न या धमकाना';
+
+  @override
+  String get reportReasonHate => 'नफ़रत भरी बातें';
+
+  @override
+  String get reportReasonSexual => 'यौन सामग्री';
+
+  @override
+  String get reportReasonSpam => 'स्पैम या धोखाधड़ी';
+
+  @override
+  String get reportReasonFakeProfile => 'नकली प्रोफ़ाइल';
+
+  @override
+  String get reportReasonOther => 'कुछ और';
+
+  @override
+  String get reportDetailsHint => 'विवरण जोड़ें (वैकल्पिक)';
+
+  @override
+  String get reportSend => 'रिपोर्ट भेजें';
+
+  @override
+  String get reportSentToast => 'धन्यवाद, हम इसकी समीक्षा करेंगे।';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return '$name को भी ब्लॉक करें?';
+  }
 }

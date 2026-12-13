@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../theme/design_tokens.dart';
 import '../utils/text_direction.dart';
 import '../utils/uuid.dart';
+import 'report_user.dart';
 import 'shared_widgets.dart';
 
 /// Block / unblock UI (Play UGC policy, ADR-019). Every entry point is
@@ -20,13 +21,14 @@ typedef UserAction = Future<void> Function(String userId);
 bool canBlockPlayer(Player player, {bool enabled = kBlocksTable}) =>
     enabled && isUuid(player.id) && player.id != dataService.currentUserId;
 
-/// "Block {name}?" with what a block does. True when confirmed.
-Future<bool> confirmBlockUser(BuildContext context, String name) async {
+/// "Block {name}?" (or [title]) with what a block does. True when confirmed.
+Future<bool> confirmBlockUser(BuildContext context, String name,
+    {String? title}) async {
   final l = context.l10n;
   final ok = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(l.blockConfirmTitle(name)),
+      title: Text(title ?? l.blockConfirmTitle(name)),
       content: Text(l.blockConfirmBody),
       actions: [
         TextButton(
@@ -44,37 +46,55 @@ Future<bool> confirmBlockUser(BuildContext context, String name) async {
   return ok ?? false;
 }
 
-/// ⋮ menu with "Block" (after a confirm dialog) or "Unblock". Renders
-/// nothing for my own profile, guests, or while [enabled] is false.
+/// ⋮ menu with "Report" (opens the report sheet, ADR-020) and "Block"
+/// (after a confirm dialog) or "Unblock". [enabled] gates the block entry,
+/// [reportsEnabled] the report entry; renders nothing for my own profile,
+/// guests, or while both are false.
 class BlockMenuButton extends StatefulWidget {
   final Player player;
   final Color? iconColor;
   final bool enabled;
+  final bool reportsEnabled;
   final bool Function(String userId)? isBlocked;
   final UserAction? block;
   final UserAction? unblock;
+  final ReportAction? report;
 
   const BlockMenuButton({
     super.key,
     required this.player,
     this.iconColor,
     this.enabled = kBlocksTable,
+    this.reportsEnabled = kReportsTable,
     this.isBlocked,
     this.block,
     this.unblock,
+    this.report,
   });
 
   @override
   State<BlockMenuButton> createState() => _BlockMenuButtonState();
 }
 
-enum _BlockAction { block, unblock }
+enum _BlockAction { report, block, unblock }
 
 class _BlockMenuButtonState extends State<BlockMenuButton> {
   bool get _blocked =>
       (widget.isBlocked ?? dataService.isBlockedByMe)(widget.player.id);
 
   Future<void> _onSelected(_BlockAction action) async {
+    if (action == _BlockAction.report) {
+      await showReportSheet(
+        context,
+        widget.player,
+        report: widget.report,
+        blocksEnabled: widget.enabled,
+        isBlocked: widget.isBlocked,
+        block: widget.block,
+      );
+      if (mounted) setState(() {});
+      return;
+    }
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final name = widget.player.name;
@@ -107,31 +127,44 @@ class _BlockMenuButtonState extends State<BlockMenuButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (!canBlockPlayer(widget.player, enabled: widget.enabled)) {
-      return const SizedBox.shrink();
-    }
+    final canBlock = canBlockPlayer(widget.player, enabled: widget.enabled);
+    final canReport =
+        canReportPlayer(widget.player, enabled: widget.reportsEnabled);
+    if (!canBlock && !canReport) return const SizedBox.shrink();
     final l = context.l10n;
-    final blocked = _blocked;
+    final blocked = canBlock && _blocked;
     return PopupMenuButton<_BlockAction>(
       icon: Icon(Icons.more_vert, color: widget.iconColor),
       onSelected: _onSelected,
       itemBuilder: (_) => [
-        PopupMenuItem(
-          value: blocked ? _BlockAction.unblock : _BlockAction.block,
-          child: Row(
-            children: [
-              Icon(blocked ? Icons.lock_open_outlined : Icons.block,
-                  size: 20,
-                  color: blocked ? null : RallyColors.accent2),
-              const SizedBox(width: Spacing.md),
-              Flexible(
-                child: Text(blocked ? l.unblockUser : l.blockUser,
-                    style: TextStyle(
-                        color: blocked ? null : RallyColors.accent2)),
-              ),
-            ],
+        if (canReport)
+          PopupMenuItem(
+            value: _BlockAction.report,
+            child: Row(
+              children: [
+                const Icon(Icons.flag_outlined, size: 20),
+                const SizedBox(width: Spacing.md),
+                Flexible(child: Text(l.reportUser)),
+              ],
+            ),
           ),
-        ),
+        if (canBlock)
+          PopupMenuItem(
+            value: blocked ? _BlockAction.unblock : _BlockAction.block,
+            child: Row(
+              children: [
+                Icon(blocked ? Icons.lock_open_outlined : Icons.block,
+                    size: 20,
+                    color: blocked ? null : RallyColors.accent2),
+                const SizedBox(width: Spacing.md),
+                Flexible(
+                  child: Text(blocked ? l.unblockUser : l.blockUser,
+                      style: TextStyle(
+                          color: blocked ? null : RallyColors.accent2)),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
