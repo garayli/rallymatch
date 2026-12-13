@@ -517,5 +517,21 @@
   "blockedUsersTitle": "Blockierte Nutzer",
   "blockedUsersSub": "Blockierte Personen können dir keine Nachrichten oder Anfragen senden",
   "blockedUsersEmpty": "Du hast niemanden blockiert.",
-  "tryAgain": "Erneut versuchen"
+  "tryAgain": "Erneut versuchen",
+  "reportUser": "Melden",
+  "reportMessage": "Nachricht melden",
+  "reportSheetTitle": "{name} melden",
+  "@reportSheetTitle": { "placeholders": { "name": { "type": "String" } } },
+  "reportSheetSub": "Wir prüfen Meldungen innerhalb von 24 Stunden. Die Person erfährt nicht, wer sie gemeldet hat.",
+  "reportReasonHarassment": "Belästigung oder Mobbing",
+  "reportReasonHate": "Hassrede",
+  "reportReasonSexual": "Sexuelle Inhalte",
+  "reportReasonSpam": "Spam oder Betrug",
+  "reportReasonFakeProfile": "Gefälschtes Profil",
+  "reportReasonOther": "Etwas anderes",
+  "reportDetailsHint": "Details hinzufügen (optional)",
+  "reportSend": "Meldung senden",
+  "reportSentToast": "Danke, wir prüfen das.",
+  "reportAlsoBlockTitle": "{name} auch blockieren?",
+  "@reportAlsoBlockTitle": { "placeholders": { "name": { "type": "String" } } }
 }

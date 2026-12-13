@@ -1715,4 +1715,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get reportUser => 'إبلاغ';
+
+  @override
+  String get reportMessage => 'الإبلاغ عن الرسالة';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'الإبلاغ عن $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'نراجع البلاغات خلال 24 ساعة. لن يُعرف من قدّم البلاغ.';
+
+  @override
+  String get reportReasonHarassment => 'تحرّش أو تنمّر';
+
+  @override
+  String get reportReasonHate => 'خطاب كراهية';
+
+  @override
+  String get reportReasonSexual => 'محتوى جنسي';
+
+  @override
+  String get reportReasonSpam => 'رسائل مزعجة أو احتيال';
+
+  @override
+  String get reportReasonFakeProfile => 'ملف شخصي مزيّف';
+
+  @override
+  String get reportReasonOther => 'سبب آخر';
+
+  @override
+  String get reportDetailsHint => 'أضف تفاصيل (اختياري)';
+
+  @override
+  String get reportSend => 'إرسال البلاغ';
+
+  @override
+  String get reportSentToast => 'شكرًا، سنراجعه.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return 'هل تريد حظر $name أيضًا؟';
+  }
 }

@@ -492,10 +492,10 @@ Play UGC policy (support.google.com/googleplay/android-developer/answer/9876937)
 - Deferred: hiding lobbies created by blocked users; filtering already-received notifications.
 
 ### PR 3 — Report
-- [ ] Migration `reports(id, reporter_id default auth.uid() → set null on delete, reported_id → set null on delete, message_id → set null, message_text snapshot, lobby_id nullable, reason check in ('harassment','hate','sexual','spam','fake_profile','other'), details ≤500, status default 'open', created_at)`. RLS insert only: `reporter_id = auth.uid()`, `reported_id <> auth.uid()`, `message_id` null or a message the reporter received from `reported_id`. No client select.
-- [ ] DataService: `reportUser(id, reason, details, {messageId, messageText, lobbyId})`
-- [ ] UI: "Report" next to Block (profile + chat menus), long-press a received message → "Report message", "Report" in the lobby detail sheet (lobby notes are UGC, reports the creator). Report sheet = reason chips + optional text; after sending, offer "Also block?"
-- [ ] Moderation process in `key_facts.md`: check `reports` in the Supabase dashboard daily, act within 24h (remove content / delete account), set `status`. Email via DB webhook → n8n optional, not part of the PR.
+- [ ] (SQL written in `docs/migrations/2026-12-13_reports.sql` + self-check `2026-12-13_reports_verify.sql`, **user runs it**, then flip `kReportsTable` + tripwire in `test/report_user_test.dart`) Migration `reports(id, reporter_id default auth.uid() → set null on delete, reported_id → set null on delete, message_id → set null, message_text snapshot, lobby_id nullable, reason check in ('harassment','hate','sexual','spam','fake_profile','other'), details ≤500, status default 'open', created_at)`. RLS insert only: `reporter_id = auth.uid()`, `reported_id <> auth.uid()`, `message_id` null or a message the reporter received from `reported_id`. No client select.
+- [x] DataService: `reportUser(id, reason, {details, messageId, messageText, lobbyId})` (validation in `reportInsertFields`; insert without `.select()`)
+- [x] UI: "Report" next to Block (profile + chat menus), long-press a received message → "Report message", "Report" on the lobby invite screen, the only place lobby notes show (lobby notes are UGC, reports the creator; shown once the organiser profile loaded). Report sheet = reason chips + optional text; after sending, offer "Also block?"
+- [x] Moderation process in `key_facts.md`: check `reports` in the Supabase dashboard daily, act within 24h (remove content / delete account), set `status`. Email via DB webhook → n8n optional, not part of the PR.
 - [ ] Play: re-run the content-rating questionnaire (Yes to report/block); privacy policy lines for reports/blocks
 
 ### Verification (each PR)

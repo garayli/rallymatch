@@ -3225,6 +3225,90 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Tekrar dene'**
   String get tryAgain;
+
+  /// No description provided for @reportUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şikâyet et'**
+  String get reportUser;
+
+  /// No description provided for @reportMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı şikâyet et'**
+  String get reportMessage;
+
+  /// No description provided for @reportSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şikâyet et: {name}'**
+  String reportSheetTitle(String name);
+
+  /// No description provided for @reportSheetSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şikâyetleri 24 saat içinde inceliyoruz. Kimin şikâyet ettiği karşı tarafa söylenmez.'**
+  String get reportSheetSub;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taciz veya zorbalık'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonHate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nefret söylemi'**
+  String get reportReasonHate;
+
+  /// No description provided for @reportReasonSexual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cinsel içerik'**
+  String get reportReasonSexual;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spam veya dolandırıcılık'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonFakeProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sahte profil'**
+  String get reportReasonFakeProfile;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportDetailsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıntı ekle (isteğe bağlı)'**
+  String get reportDetailsHint;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şikâyeti gönder'**
+  String get reportSend;
+
+  /// No description provided for @reportSentToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teşekkürler, inceleyeceğiz.'**
+  String get reportSentToast;
+
+  /// No description provided for @reportAlsoBlockTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} ayrıca engellensin mi?'**
+  String reportAlsoBlockTitle(String name);
 }
 
 class _AppLocalizationsDelegate

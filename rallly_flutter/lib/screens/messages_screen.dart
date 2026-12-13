@@ -8,6 +8,7 @@ import '../theme/design_tokens.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
 import '../widgets/block_user.dart';
+import '../widgets/report_user.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 import '../main.dart' show CourtThemeProvider;
@@ -15,6 +16,7 @@ import 'player_profile_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/data_error_message.dart';
 import '../data/tr_locations.dart' show foldTr;
+import '../utils/uuid.dart';
 
 // ─── Inbox screen ─────────────────────────────────────────────────────────────
 enum _InboxFilter {
@@ -415,7 +417,14 @@ class _InboxTile extends StatelessWidget {
 class ConversationScreen extends StatefulWidget {
   final Conversation conversation;
 
-  const ConversationScreen({super.key, required this.conversation});
+  /// Report entries (menu, long-press a received message); tests turn it on.
+  final bool reportsEnabled;
+
+  const ConversationScreen({
+    super.key,
+    required this.conversation,
+    this.reportsEnabled = kReportsTable,
+  });
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
@@ -545,6 +554,36 @@ class _ConversationScreenState extends State<ConversationScreen> {
     }
   }
 
+  /// Long-press on a received message: "Report message".
+  Future<void> _showMessageActions(ChatMessage msg) async {
+    final cp = CourtThemeProvider.of(context);
+    final report = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: cp.bg,
+      shape: RoundedRectangleBorder(borderRadius: RR.sheetTop),
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+            top: Spacing.sm,
+            bottom: MediaQuery.of(sheetContext).padding.bottom + Spacing.sm),
+        child: ListTile(
+          leading: const Icon(Icons.flag_outlined, color: RallyColors.accent2),
+          title: Text(context.l10n.reportMessage,
+              style: const TextStyle(color: RallyColors.accent2)),
+          onTap: () => Navigator.pop(sheetContext, true),
+        ),
+      ),
+    );
+    if (report != true || !mounted) return;
+    await showReportSheet(
+      context,
+      widget.conversation.other,
+      messageId: msg.id,
+      messageText: msg.text,
+    );
+    // "Also block" may have changed the input bar.
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final cp = CourtThemeProvider.of(context);
@@ -622,6 +661,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           BlockMenuButton(
             player: widget.conversation.other,
             iconColor: cp.text,
+            reportsEnabled: widget.reportsEnabled,
           ),
         ],
         bottom: PreferredSize(
@@ -710,10 +750,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     ),
                   ),
                 );
-                // Tap a failed bubble to retry it.
-                return failed
-                    ? GestureDetector(onTap: () => _deliver(msg), child: bubble)
-                    : bubble;
+                // Tap a failed bubble to retry it; long-press a received one
+                // (already on the server) to report it.
+                if (failed) {
+                  return GestureDetector(
+                      onTap: () => _deliver(msg), child: bubble);
+                }
+                if (!isMe &&
+                    !pending &&
+                    isUuid(msg.id) &&
+                    canReportPlayer(widget.conversation.other,
+                        enabled: widget.reportsEnabled)) {
+                  return GestureDetector(
+                      onLongPress: () => _showMessageActions(msg),
+                      child: bubble);
+                }
+                return bubble;
               },
             ),
           ),

@@ -1721,4 +1721,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tryAgain => 'Повторить';
+
+  @override
+  String get reportUser => 'Пожаловаться';
+
+  @override
+  String get reportMessage => 'Пожаловаться на сообщение';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'Жалоба: $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'Мы рассматриваем жалобы в течение 24 часов. Пользователь не узнает, кто на него пожаловался.';
+
+  @override
+  String get reportReasonHarassment => 'Оскорбления или травля';
+
+  @override
+  String get reportReasonHate => 'Язык вражды';
+
+  @override
+  String get reportReasonSexual => 'Сексуальный контент';
+
+  @override
+  String get reportReasonSpam => 'Спам или мошенничество';
+
+  @override
+  String get reportReasonFakeProfile => 'Фейковый профиль';
+
+  @override
+  String get reportReasonOther => 'Другое';
+
+  @override
+  String get reportDetailsHint => 'Добавьте подробности (необязательно)';
+
+  @override
+  String get reportSend => 'Отправить жалобу';
+
+  @override
+  String get reportSentToast => 'Спасибо, мы рассмотрим жалобу.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return 'Также заблокировать $name?';
+  }
 }

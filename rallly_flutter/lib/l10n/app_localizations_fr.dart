@@ -1733,4 +1733,51 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tryAgain => 'Réessayer';
+
+  @override
+  String get reportUser => 'Signaler';
+
+  @override
+  String get reportMessage => 'Signaler le message';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'Signaler $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'Nous examinons les signalements sous 24 heures. La personne ne saura pas qui l\'a signalée.';
+
+  @override
+  String get reportReasonHarassment => 'Harcèlement ou intimidation';
+
+  @override
+  String get reportReasonHate => 'Discours haineux';
+
+  @override
+  String get reportReasonSexual => 'Contenu sexuel';
+
+  @override
+  String get reportReasonSpam => 'Spam ou arnaque';
+
+  @override
+  String get reportReasonFakeProfile => 'Faux profil';
+
+  @override
+  String get reportReasonOther => 'Autre chose';
+
+  @override
+  String get reportDetailsHint => 'Ajouter des détails (facultatif)';
+
+  @override
+  String get reportSend => 'Envoyer le signalement';
+
+  @override
+  String get reportSentToast => 'Merci, nous allons l\'examiner.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return 'Bloquer aussi $name ?';
+  }
 }

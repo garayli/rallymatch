@@ -793,5 +793,21 @@
   "blockedUsersTitle": "Blocked users",
   "blockedUsersSub": "People you blocked can't message you or send requests",
   "blockedUsersEmpty": "You haven't blocked anyone.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "reportUser": "Report",
+  "reportMessage": "Report message",
+  "reportSheetTitle": "Report {name}",
+  "@reportSheetTitle": { "placeholders": { "name": { "type": "String" } } },
+  "reportSheetSub": "We review reports within 24 hours. They won't be told who reported them.",
+  "reportReasonHarassment": "Harassment or bullying",
+  "reportReasonHate": "Hate speech",
+  "reportReasonSexual": "Sexual content",
+  "reportReasonSpam": "Spam or scam",
+  "reportReasonFakeProfile": "Fake profile",
+  "reportReasonOther": "Something else",
+  "reportDetailsHint": "Add details (optional)",
+  "reportSend": "Send report",
+  "reportSentToast": "Thanks, we'll review it.",
+  "reportAlsoBlockTitle": "Also block {name}?",
+  "@reportAlsoBlockTitle": { "placeholders": { "name": { "type": "String" } } }
 }

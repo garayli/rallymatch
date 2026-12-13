@@ -517,5 +517,21 @@
   "blockedUsersTitle": "ブロック中のユーザー",
   "blockedUsersSub": "ブロックした相手はあなたにメッセージやリクエストを送れません",
   "blockedUsersEmpty": "ブロックしているユーザーはいません。",
-  "tryAgain": "再試行"
+  "tryAgain": "再試行",
+  "reportUser": "報告",
+  "reportMessage": "メッセージを報告",
+  "reportSheetTitle": "{name}さんを報告",
+  "@reportSheetTitle": { "placeholders": { "name": { "type": "String" } } },
+  "reportSheetSub": "報告は24時間以内に確認します。誰が報告したかは相手に伝わりません。",
+  "reportReasonHarassment": "嫌がらせ・いじめ",
+  "reportReasonHate": "ヘイトスピーチ",
+  "reportReasonSexual": "性的なコンテンツ",
+  "reportReasonSpam": "スパム・詐欺",
+  "reportReasonFakeProfile": "偽のプロフィール",
+  "reportReasonOther": "その他",
+  "reportDetailsHint": "詳細を追加（任意）",
+  "reportSend": "報告を送信",
+  "reportSentToast": "ありがとうございます。内容を確認します。",
+  "reportAlsoBlockTitle": "あわせて{name}さんをブロックしますか？",
+  "@reportAlsoBlockTitle": { "placeholders": { "name": { "type": "String" } } }
 }

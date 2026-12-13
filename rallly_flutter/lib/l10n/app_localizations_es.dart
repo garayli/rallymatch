@@ -1718,4 +1718,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tryAgain => 'Reintentar';
+
+  @override
+  String get reportUser => 'Denunciar';
+
+  @override
+  String get reportMessage => 'Denunciar mensaje';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'Denunciar a $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'Revisamos las denuncias en un plazo de 24 horas. No se le dirá quién lo denunció.';
+
+  @override
+  String get reportReasonHarassment => 'Acoso o intimidación';
+
+  @override
+  String get reportReasonHate => 'Discurso de odio';
+
+  @override
+  String get reportReasonSexual => 'Contenido sexual';
+
+  @override
+  String get reportReasonSpam => 'Spam o estafa';
+
+  @override
+  String get reportReasonFakeProfile => 'Perfil falso';
+
+  @override
+  String get reportReasonOther => 'Otro motivo';
+
+  @override
+  String get reportDetailsHint => 'Añadir detalles (opcional)';
+
+  @override
+  String get reportSend => 'Enviar denuncia';
+
+  @override
+  String get reportSentToast => 'Gracias, lo revisaremos.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return '¿Bloquear también a $name?';
+  }
 }

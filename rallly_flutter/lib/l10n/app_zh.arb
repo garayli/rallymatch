@@ -517,5 +517,21 @@
   "blockedUsersTitle": "已屏蔽的用户",
   "blockedUsersSub": "被你屏蔽的人无法给你发消息或请求",
   "blockedUsersEmpty": "你还没有屏蔽任何人。",
-  "tryAgain": "重试"
+  "tryAgain": "重试",
+  "reportUser": "举报",
+  "reportMessage": "举报消息",
+  "reportSheetTitle": "举报 {name}",
+  "@reportSheetTitle": { "placeholders": { "name": { "type": "String" } } },
+  "reportSheetSub": "我们会在 24 小时内审核举报。对方不会知道是谁举报的。",
+  "reportReasonHarassment": "骚扰或欺凌",
+  "reportReasonHate": "仇恨言论",
+  "reportReasonSexual": "色情内容",
+  "reportReasonSpam": "垃圾信息或诈骗",
+  "reportReasonFakeProfile": "虚假资料",
+  "reportReasonOther": "其他",
+  "reportDetailsHint": "补充详情（可选）",
+  "reportSend": "提交举报",
+  "reportSentToast": "谢谢，我们会尽快审核。",
+  "reportAlsoBlockTitle": "同时屏蔽 {name}？",
+  "@reportAlsoBlockTitle": { "placeholders": { "name": { "type": "String" } } }
 }
