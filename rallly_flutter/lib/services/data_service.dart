@@ -277,9 +277,9 @@ const kMatchCourtTypeColumn = true;
 /// Whether `profiles.terms_accepted_at` exists in the live DB
 /// (docs/migrations/2026-12-13_terms_accepted_at.sql). While false the app
 /// neither reads nor writes it: signup still requires the Terms checkbox but
-/// doesn't store it, and existing users get no Terms step. Flip to true once
-/// the migration has run.
-const kTermsAcceptedColumn = false;
+/// doesn't store it, and existing users get no Terms step. Applied
+/// 2026-12-13; only set back to false if the column is ever dropped.
+const kTermsAcceptedColumn = true;
 
 /// Whether the `blocks` table and its guards exist in the live DB
 /// (docs/migrations/2026-12-13_blocks.sql). While false every Block entry

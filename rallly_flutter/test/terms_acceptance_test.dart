@@ -126,16 +126,10 @@ ProfileGate _gate({
 void main() {
   setUpAll(_loadFonts);
 
-  test('the terms column stays off until the migration has run', () {
-    // Flip together with docs/migrations/2026-12-13_terms_accepted_at.sql.
-    expect(kTermsAcceptedColumn, isFalse);
-  });
-
-  test('with the flag off, DataService skips the terms column entirely',
-      () async {
-    // Supabase isn't initialized in tests, so any query would throw.
-    expect(await dataService.hasAcceptedTerms(), isTrue);
-    await dataService.acceptTerms();
+  test('the terms column is on (migration applied 2026-12-13)', () {
+    // docs/migrations/2026-12-13_terms_accepted_at.sql ran on 2026-12-13.
+    // Only set back to false if profiles.terms_accepted_at is dropped.
+    expect(kTermsAcceptedColumn, isTrue);
   });
 
   testWidgets('gate sends an unfinished profile to /signup, no terms check',
