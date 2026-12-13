@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../theme/design_tokens.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
+import '../widgets/block_user.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 import '../main.dart' show CourtThemeProvider;
@@ -618,6 +619,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
             onPressed: () =>
                 showMatchRequestSheet(context, widget.conversation.other),
           ),
+          BlockMenuButton(
+            player: widget.conversation.other,
+            iconColor: cp.text,
+          ),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -713,71 +718,77 @@ class _ConversationScreenState extends State<ConversationScreen> {
             ),
           ),
 
-          // Input bar
-          Container(
-            padding: EdgeInsets.fromLTRB(
-              Spacing.lg, 10, Spacing.lg,
-              MediaQuery.of(context).padding.bottom + 10,
-            ),
-            decoration: BoxDecoration(
-              color: cp.surface,
-              border: Border(top: BorderSide(color: cp.border)),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    style: RallyType.body.copyWith(color: cp.text),
-                    decoration: InputDecoration(
-                      hintText:
-                        context.l10n.messageHint(widget.conversation.other.name.split(' ').first),
-                      hintStyle: RallyType.body.copyWith(color: cp.muted),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RallyRadius.pill),
-                        borderSide: BorderSide(color: cp.border2),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RallyRadius.pill),
-                        borderSide: BorderSide(color: cp.border2),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RallyRadius.pill),
-                        borderSide: BorderSide(color: cp.accent),
-                      ),
-                      fillColor: cp.surface,
-                      filled: true,
-                    ),
-                    onSubmitted: (_) => _send(),
-                    textInputAction: TextInputAction.send,
-                  ),
-                ),
-                const SizedBox(width: Spacing.sm),
-                GestureDetector(
-                  onTap: _send,
-                  child: Container(
-                    width: 44, height: 44,
-                    decoration: BoxDecoration(
-                      color: cp.accent,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: cp.accent.withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+          // Input bar, or "You blocked X · Unblock" once I blocked them
+          if (kBlocksTable && dataService.isBlockedByMe(_otherId))
+            BlockedChatBar(
+              name: widget.conversation.other.name,
+              onUnblock: () => dataService.unblockUser(_otherId),
+            )
+          else
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                Spacing.lg, 10, Spacing.lg,
+                MediaQuery.of(context).padding.bottom + 10,
+              ),
+              decoration: BoxDecoration(
+                color: cp.surface,
+                border: Border(top: BorderSide(color: cp.border)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      style: RallyType.body.copyWith(color: cp.text),
+                      decoration: InputDecoration(
+                        hintText:
+                          context.l10n.messageHint(widget.conversation.other.name.split(' ').first),
+                        hintStyle: RallyType.body.copyWith(color: cp.muted),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(RallyRadius.pill),
+                          borderSide: BorderSide(color: cp.border2),
                         ),
-                      ],
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(RallyRadius.pill),
+                          borderSide: BorderSide(color: cp.border2),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(RallyRadius.pill),
+                          borderSide: BorderSide(color: cp.accent),
+                        ),
+                        fillColor: cp.surface,
+                        filled: true,
+                      ),
+                      onSubmitted: (_) => _send(),
+                      textInputAction: TextInputAction.send,
                     ),
-                    child: const Icon(
-                      Icons.send_rounded,
-                      color: Colors.white, size: 18),
                   ),
-                ),
-              ],
+                  const SizedBox(width: Spacing.sm),
+                  GestureDetector(
+                    onTap: _send,
+                    child: Container(
+                      width: 44, height: 44,
+                      decoration: BoxDecoration(
+                        color: cp.accent,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: cp.accent.withValues(alpha: 0.35),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white, size: 18),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -1669,4 +1669,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get termsOfUseLink => 'اقرأ شروط الاستخدام';
+
+  @override
+  String get errorBlocked => 'هذا اللاعب غير متاح.';
+
+  @override
+  String get blockUser => 'حظر';
+
+  @override
+  String get unblockUser => 'إلغاء الحظر';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return 'حظر $name؟';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'لن تتمكنا من تبادل الرسائل أو طلبات المباريات، وسيختفي كلٌّ منكما من قوائم الآخر. لن يتلقى الطرف الآخر أي إشعار.';
+
+  @override
+  String blockedToast(String name) {
+    return 'تم حظر $name';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return 'تم إلغاء حظر $name';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return 'لقد حظرت $name';
+  }
+
+  @override
+  String get blockedUsersTitle => 'المستخدمون المحظورون';
+
+  @override
+  String get blockedUsersSub =>
+      'لا يمكن لمن حظرتهم مراسلتك أو إرسال طلبات إليك';
+
+  @override
+  String get blockedUsersEmpty => 'لم تحظر أحدًا.';
+
+  @override
+  String get tryAgain => 'حاول مرة أخرى';
 }

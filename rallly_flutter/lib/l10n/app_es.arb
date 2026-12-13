@@ -505,5 +505,17 @@
   "termsGateTitle": "Términos de uso",
   "termsGateBody": "Acepta los términos de uso para continuar.",
   "termsGateContinue": "Continuar",
-  "termsOfUseLink": "Leer los términos de uso"
+  "termsOfUseLink": "Leer los términos de uso",
+  "errorBlocked": "Este jugador no está disponible.",
+  "blockUser": "Bloquear",
+  "unblockUser": "Desbloquear",
+  "blockConfirmTitle": "¿Bloquear a {name}?",
+  "blockConfirmBody": "No podréis enviaros mensajes ni solicitudes de partido, y desapareceréis de las listas del otro. No se le avisará.",
+  "blockedToast": "{name} bloqueado",
+  "unblockedToast": "{name} desbloqueado",
+  "blockedChatBar": "Bloqueaste a {name}",
+  "blockedUsersTitle": "Usuarios bloqueados",
+  "blockedUsersSub": "Las personas que bloqueas no pueden escribirte ni enviarte solicitudes",
+  "blockedUsersEmpty": "No has bloqueado a nadie.",
+  "tryAgain": "Reintentar"
 }

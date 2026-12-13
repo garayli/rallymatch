@@ -1681,4 +1681,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get termsOfUseLink => 'Nutzungsbedingungen lesen';
+
+  @override
+  String get errorBlocked => 'Dieser Spieler ist nicht verfügbar.';
+
+  @override
+  String get blockUser => 'Blockieren';
+
+  @override
+  String get unblockUser => 'Blockierung aufheben';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return '$name blockieren?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'Ihr könnt euch keine Nachrichten oder Spielanfragen mehr senden und verschwindet aus den Listen des anderen. Die Person wird nicht benachrichtigt.';
+
+  @override
+  String blockedToast(String name) {
+    return '$name blockiert';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return 'Blockierung von $name aufgehoben';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return 'Du hast $name blockiert';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Blockierte Nutzer';
+
+  @override
+  String get blockedUsersSub =>
+      'Blockierte Personen können dir keine Nachrichten oder Anfragen senden';
+
+  @override
+  String get blockedUsersEmpty => 'Du hast niemanden blockiert.';
+
+  @override
+  String get tryAgain => 'Erneut versuchen';
 }

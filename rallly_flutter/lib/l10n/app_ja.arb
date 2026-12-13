@@ -505,5 +505,17 @@
   "termsGateTitle": "利用規約",
   "termsGateBody": "続行するには利用規約に同意してください。",
   "termsGateContinue": "続行",
-  "termsOfUseLink": "利用規約を読む"
+  "termsOfUseLink": "利用規約を読む",
+  "errorBlocked": "このプレーヤーは利用できません。",
+  "blockUser": "ブロック",
+  "unblockUser": "ブロックを解除",
+  "blockConfirmTitle": "{name}さんをブロックしますか？",
+  "blockConfirmBody": "お互いにメッセージや試合リクエストを送れなくなり、お互いのリストにも表示されなくなります。相手には通知されません。",
+  "blockedToast": "{name}さんをブロックしました",
+  "unblockedToast": "{name}さんのブロックを解除しました",
+  "blockedChatBar": "{name}さんをブロックしています",
+  "blockedUsersTitle": "ブロック中のユーザー",
+  "blockedUsersSub": "ブロックした相手はあなたにメッセージやリクエストを送れません",
+  "blockedUsersEmpty": "ブロックしているユーザーはいません。",
+  "tryAgain": "再試行"
 }

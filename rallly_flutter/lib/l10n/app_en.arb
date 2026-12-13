@@ -777,5 +777,21 @@
   "termsGateTitle": "Terms of Use",
   "termsGateBody": "Please accept the Terms of Use to continue.",
   "termsGateContinue": "Continue",
-  "termsOfUseLink": "Read the terms of use"
+  "termsOfUseLink": "Read the terms of use",
+  "errorBlocked": "This player isn't available.",
+  "blockUser": "Block",
+  "unblockUser": "Unblock",
+  "blockConfirmTitle": "Block {name}?",
+  "@blockConfirmTitle": { "placeholders": { "name": { "type": "String" } } },
+  "blockConfirmBody": "You won't be able to message each other or send match requests, and you'll disappear from each other's lists. They won't be notified.",
+  "blockedToast": "{name} blocked",
+  "@blockedToast": { "placeholders": { "name": { "type": "String" } } },
+  "unblockedToast": "{name} unblocked",
+  "@unblockedToast": { "placeholders": { "name": { "type": "String" } } },
+  "blockedChatBar": "You blocked {name}",
+  "@blockedChatBar": { "placeholders": { "name": { "type": "String" } } },
+  "blockedUsersTitle": "Blocked users",
+  "blockedUsersSub": "People you blocked can't message you or send requests",
+  "blockedUsersEmpty": "You haven't blocked anyone.",
+  "tryAgain": "Try again"
 }
