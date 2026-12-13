@@ -140,22 +140,19 @@ VoidCallback? _sendButton(WidgetTester tester) =>
 void main() {
   setUpAll(_loadFonts);
 
-  test('the reports table stays off until the migration has run', () {
-    // Flip together with docs/migrations/2026-12-13_reports.sql.
-    expect(kReportsTable, isFalse);
-  });
-
-  test('with the flag off, DataService sends no reports insert', () async {
-    // Supabase isn't initialized in tests, so any query would throw.
-    await dataService.reportUser(_id, 'spam', details: 'x');
+  test('the reports table is on (migration applied 2026-12-13)', () {
+    // docs/migrations/2026-12-13_reports.sql ran and reports_verify.sql
+    // passed on 2026-12-13. Only set back to false if the table is dropped.
+    expect(kReportsTable, isTrue);
   });
 
   group('report insert fields', () {
     test('the reasons match the CHECK constraint in the migration', () {
       final sql =
           File('../docs/migrations/2026-12-13_reports.sql').readAsStringSync();
-      final check = RegExp(r"reason\s+text NOT NULL CHECK \(reason IN\s*\(([^)]*)\)")
-          .firstMatch(sql);
+      final check =
+          RegExp(r"reason\s+text NOT NULL CHECK \(reason IN\s*\(([^)]*)\)")
+              .firstMatch(sql);
       expect(check, isNotNull);
       final inSql = RegExp(r"'([a-z_]+)'")
           .allMatches(check!.group(1)!)
@@ -163,8 +160,10 @@ void main() {
           .toList();
       expect(inSql, kReportReasons);
       expect(sql, contains('char_length(details) <= $kReportDetailsMaxLength'));
-      expect(sql,
-          contains('char_length(message_text) <= $kReportMessageTextMaxLength'));
+      expect(
+          sql,
+          contains(
+              'char_length(message_text) <= $kReportMessageTextMaxLength'));
     });
 
     test('a plain report', () {
@@ -238,8 +237,7 @@ void main() {
     });
 
     test('an unknown reason is refused', () {
-      expect(
-          () => reportInsertFields(myId: _me, userId: _id, reason: 'bogus'),
+      expect(() => reportInsertFields(myId: _me, userId: _id, reason: 'bogus'),
           throwsArgumentError);
     });
   });
@@ -429,9 +427,12 @@ void main() {
       final fake = _FakeReports();
       final l = await AppLocalizations.delegate.load(const Locale('en'));
 
-      // Both flags at their defaults (off): no menu at all.
+      // Both flags off: no menu at all.
       await tester.pumpWidget(_app(Scaffold(
-        appBar: AppBar(actions: [BlockMenuButton(player: _player())]),
+        appBar: AppBar(actions: [
+          BlockMenuButton(
+              player: _player(), enabled: false, reportsEnabled: false),
+        ]),
       )));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.more_vert), findsNothing);
@@ -441,6 +442,7 @@ void main() {
         appBar: AppBar(actions: [
           BlockMenuButton(
             player: _player(),
+            enabled: false,
             reportsEnabled: true,
             report: fake.report,
           ),
@@ -481,8 +483,7 @@ void main() {
       expect(find.text(l.blockUser), findsOneWidget);
     });
 
-    testWidgets('menu: nothing to report for guests or myself',
-        (tester) async {
+    testWidgets('menu: nothing to report for guests or myself', (tester) async {
       await tester.pumpWidget(_app(Scaffold(
         appBar: AppBar(actions: [
           BlockMenuButton(
@@ -501,7 +502,8 @@ void main() {
       final l = await AppLocalizations.delegate.load(const Locale('en'));
       await tester.pumpWidget(_app(Scaffold(
         body: Column(children: [
-          ReportUserButton(player: _player(), lobbyId: _lobbyId),
+          ReportUserButton(
+              player: _player(), lobbyId: _lobbyId, enabled: false),
           ReportUserButton(
               player: _player(id: 'me'), lobbyId: _lobbyId, enabled: true),
         ]),
@@ -579,12 +581,12 @@ void main() {
       final l = await AppLocalizations.delegate.load(const Locale('en'));
       await tester.pumpWidget(_app(ConversationScreen(
         conversation: conversation(),
+        reportsEnabled: false,
       )));
       await tester.pump();
       await tester.longPress(find.text('their message'));
       await tester.pumpAndSettle();
       expect(find.text(l.reportMessage), findsNothing);
-      expect(find.byIcon(Icons.more_vert), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
   });

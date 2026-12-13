@@ -304,9 +304,10 @@ const kBlocksTable = true;
 
 /// Whether the `reports` table exists in the live DB
 /// (docs/migrations/2026-12-13_reports.sql). While false every Report entry
-/// point is hidden and no `reports` insert is sent. Flip to true once the
-/// migration has run (and update the tripwire in test/report_user_test.dart).
-const kReportsTable = false;
+/// point is hidden and no `reports` insert is sent. Applied and verified
+/// (reports_verify.sql: OK) 2026-12-13; only set back to false if the table
+/// is ever dropped (and update the tripwire in test/report_user_test.dart).
+const kReportsTable = true;
 
 /// `reports.reason` values, in the order the report sheet shows them. Must
 /// match the CHECK constraint in docs/migrations/2026-12-13_reports.sql.

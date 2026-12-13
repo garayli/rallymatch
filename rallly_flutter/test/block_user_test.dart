@@ -210,11 +210,11 @@ void main() {
           SnackBarBehavior.floating);
     });
 
-    testWidgets('no menu for guests or while the flag is off',
-        (tester) async {
+    testWidgets('no menu for guests or while the flag is off', (tester) async {
       await tester.pumpWidget(_app(Scaffold(
         appBar: AppBar(actions: [
-          BlockMenuButton(player: _player(), enabled: false),
+          BlockMenuButton(
+              player: _player(), enabled: false, reportsEnabled: false),
           BlockMenuButton(
               player: _player(id: 'guest:05551234567'), enabled: true),
           // 'me' is the signed-out currentUserId in tests
@@ -313,8 +313,7 @@ void main() {
       final unblocked = <String>[];
       await tester.pumpWidget(_app(Scaffold(
         body: BlockedUsersList(
-          load: () async =>
-              [_player(), _player(id: _id2, name: 'Mehmet Kaya')],
+          load: () async => [_player(), _player(id: _id2, name: 'Mehmet Kaya')],
           unblock: (id) async => unblocked.add(id),
         ),
       )));
@@ -334,8 +333,7 @@ void main() {
       expect(find.text(l.blockedUsersEmpty), findsOneWidget);
     });
 
-    testWidgets('a failed unblock keeps the row and says why',
-        (tester) async {
+    testWidgets('a failed unblock keeps the row and says why', (tester) async {
       final l = await AppLocalizations.delegate.load(const Locale('tr'));
       await tester.pumpWidget(_app(Scaffold(
         body: BlockedUsersList(
@@ -391,8 +389,8 @@ void main() {
         _phone(tester);
         await tester.pumpWidget(_app(
           Scaffold(
-            bottomNavigationBar: BlockedChatBar(
-                name: _longName, onUnblock: () async {}),
+            bottomNavigationBar:
+                BlockedChatBar(name: _longName, onUnblock: () async {}),
           ),
           lang: lang,
         ));
@@ -420,7 +418,7 @@ void main() {
         ));
         await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
-        // The real sheet with DataService: flag off → empty state.
+        // The real sheet with DataService (no Supabase in tests → error state).
         expect(find.byType(BlockedUsersList), findsOneWidget);
         final sheet = tester.getRect(find.byType(BlockedUsersList));
         expect(sheet.left, greaterThanOrEqualTo(0));
