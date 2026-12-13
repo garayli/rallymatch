@@ -96,7 +96,6 @@
   "privacySecuritySub": "画面録画、プライバシーポリシー",
   "sectionAbout": "情報",
   "termsPrivacy": "利用規約とプライバシー",
-  "termsPrivacySoon": "利用規約とプライバシーは近日公開",
   "signOut": "ログアウト",
   "profileLoadingRetry": "プロフィールを読み込み中です。もう一度お試しください",
   "profileUpdated": "プロフィールを更新しました",
@@ -171,8 +170,9 @@
   "landingStatRating": "評価",
   "landingGetStarted": "はじめる",
   "landingHaveAccount": "ログイン",
-  "landingConsent": "続行すると、{privacyPolicy}を読んだものとみなされます。",
+  "landingConsent": "続行すると、{terms}に同意し、{privacyPolicy}を読んだものとみなされます。",
   "landingPrivacyPolicyLink": "プライバシーポリシー",
+  "landingTermsLink": "利用規約",
   "signupFinish": "完了 — プレーしよう 🎾",
   "signupContinue": "続ける",
   "signupStep1Title": "あなたについて教えてください",
@@ -498,5 +498,12 @@
   "courtTypeAny": "どちらでも",
   "courtOutdoorDisplay": "屋外コート",
   "courtIndoorDisplay": "屋内コート",
-  "pickCourtHint": "コートを選択"
+  "pickCourtHint": "コートを選択",
+  "termsConsentLabel": "{terms}と{privacyPolicy}を読み、同意します。",
+  "termsConsentTermsLink": "利用規約",
+  "termsConsentPrivacyLink": "プライバシーポリシー",
+  "termsGateTitle": "利用規約",
+  "termsGateBody": "続行するには利用規約に同意してください。",
+  "termsGateContinue": "続行",
+  "termsOfUseLink": "利用規約を読む"
 }

@@ -465,3 +465,40 @@ Decisions (user): indoor/outdoor = a separate choice stored on the match; court 
 - [ ] Show court type where a match's court is shown (match detail sheet; schedule/match cards if they show the court)
 - [ ] l10n: new strings in all 12 ARBs (court type label + 3 options)
 - [ ] Tests + Code Review + real app at 360dp (tr/de/ar) + PR
+
+---
+
+## 2026-12-13 — Play UGC blockers: Terms acceptance, Block, Report
+
+Play UGC policy (support.google.com/googleplay/android-developer/answer/9876937) says apps with public profiles + 1:1 chat **must** have: terms of use accepted before creating UGC, in-app report of users and content, in-app block of users, and action on reports. Production needs all three PRs; done in this order, one PR each. No Supabase MCP in this session → each PR ships `docs/migrations/2026-12-13_*.sql` (ending with `NOTIFY pgrst, 'reload schema'` + a `SET LOCAL ROLE authenticated` check block like 12-12), which the user runs **before** the build that uses it. Every new table cascades on account deletion (ADR-014). New ADR-019 "UGC moderation: blocks enforced in the DB, reports reviewed by hand". Plan reviewed by Plan Reviewer (Opus): approved with changes, applied below.
+
+### PR 1 — Terms of Use + acceptance
+- [x] `web/terms/index.html` (TR + EN, same style as `web/privacy/`): eligibility (must match the Play target age group), prohibited content/behaviour (harassment, hate, sexual content, spam, impersonation, fake results), report/block, we may remove content or suspend accounts, contact support@kortagel.com. **Draft — needs legal review before production.**
+- [ ] (SQL written, **user runs it**, then flip `kTermsAcceptedColumn` + tripwire test) Migration: `profiles.terms_accepted_at timestamptz` (nullable). Applied before merge; signup sends the key only once it exists. Profile edit (`updateMyProfile`) never writes it.
+- [x] Shared terms-checkbox widget (Terms + Privacy links). Signup last step: required; `_finish()` writes `terms_accepted_at = now()`
+- [x] Existing users: `_ProfileGate._check()` → 3 states (`ok` / `needsProfile` / `needsTerms`); `needsTerms` renders the checkbox inline in the gate + sign-out link. No new route. Keeps fail-open on error.
+- [x] Profile → "Terms & Privacy" placeholder row opens the real pages; landing consent line links Terms too
+- [x] ARB keys in all 12 languages; `flutter gen-l10n`
+- [ ] Deploy hosting together with PR 3 (page mentions report/block); user adds the Terms URL in Play Console
+
+### PR 2 — Block
+- [ ] Migration `blocks(blocker_id, blocked_id, created_at, pk(blocker_id, blocked_id))`, both FKs → `profiles(id) on delete cascade`, index on `blocked_id`. RLS: select/delete own; insert `blocker_id = auth.uid() and blocked_id <> auth.uid()`; no update.
+- [ ] `my_block_ids() returns setof uuid` (both directions for `auth.uid()`), `stable security definer set search_path = public`, revoke from public/anon, grant to authenticated. **No two-argument helper** (would reveal who blocked whom).
+- [ ] Writes: `BEFORE INSERT` trigger `guard_block()` (security definer, search_path) on `messages` (receiver_id) and `matches` (player2_id, any status — covers match request, lobby join and Log Result) raising `'blocked'`; null ids (guests) skip.
+- [ ] Notifications: `AS RESTRICTIVE` INSERT policy (no block either way between `auth.uid()` and `user_id`). Not a trigger, so `lobby_on_close` and service-role inserts keep working.
+- [ ] Reads: `list_players` and `my_conversations` exclude `my_block_ids()`. Profiles stay public; old notifications and lobby rosters unchanged.
+- [ ] DataService: `blockUser` (insert, then best-effort cancel pending matches between the pair, clear the thread cache, refresh conversations/players, `cacheVersion++`), `unblockUser`, `getBlockedUsers`; `'blocked'` → `DataError.blocked`
+- [ ] UI: "Block" in player profile header menu and chat app-bar menu (confirm dialog). Blocker's open chat shows "You blocked X · Unblock" instead of the input; blocked side only sees the generic send error. "Blocked users" list (Profile → Privacy, bottom sheet) with Unblock.
+- Deferred: hiding lobbies created by blocked users; filtering already-received notifications.
+
+### PR 3 — Report
+- [ ] Migration `reports(id, reporter_id default auth.uid() → set null on delete, reported_id → set null on delete, message_id → set null, message_text snapshot, lobby_id nullable, reason check in ('harassment','hate','sexual','spam','fake_profile','other'), details ≤500, status default 'open', created_at)`. RLS insert only: `reporter_id = auth.uid()`, `reported_id <> auth.uid()`, `message_id` null or a message the reporter received from `reported_id`. No client select.
+- [ ] DataService: `reportUser(id, reason, details, {messageId, messageText, lobbyId})`
+- [ ] UI: "Report" next to Block (profile + chat menus), long-press a received message → "Report message", "Report" in the lobby detail sheet (lobby notes are UGC, reports the creator). Report sheet = reason chips + optional text; after sending, offer "Also block?"
+- [ ] Moderation process in `key_facts.md`: check `reports` in the Supabase dashboard daily, act within 24h (remove content / delete account), set `status`. Email via DB webhook → n8n optional, not part of the PR.
+- [ ] Play: re-run the content-rating questionnaire (Yes to report/block); privacy policy lines for reports/blocks
+
+### Verification (each PR)
+- [ ] `flutter analyze`, `flutter test` (widget tests for the terms gate, block menu, report sheet), 360dp real-font check, Arabic RTL
+- [ ] Two-account device test: block → hidden from each other's list/inbox, message/request/Log Result refused server-side; report row appears
+- [ ] Code Reviewer (Opus) on every PR diff; Tester before deploy

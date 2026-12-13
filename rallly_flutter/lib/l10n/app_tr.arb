@@ -144,7 +144,6 @@
   "privacySecuritySub": "Ekran kaydı, gizlilik politikası",
   "sectionAbout": "HAKKINDA",
   "termsPrivacy": "Şartlar ve Gizlilik",
-  "termsPrivacySoon": "Şartlar ve Gizlilik yakında",
   "signOut": "Çıkış Yap",
   "profileLoadingRetry": "Profil yükleniyor, lütfen tekrar deneyin",
   "profileUpdated": "Profil güncellendi",
@@ -268,15 +267,19 @@
   "landingStatRating": "Puan",
   "landingGetStarted": "Başla",
   "landingHaveAccount": "Giriş yap",
-  "landingConsent": "Devam ederek {privacyPolicy} okuduğunu kabul edersin.",
+  "landingConsent": "Devam ederek {terms} kabul edip {privacyPolicy} okuduğunu onaylarsın.",
   "@landingConsent": {
     "placeholders": {
+      "terms": {
+        "type": "String"
+      },
       "privacyPolicy": {
         "type": "String"
       }
     }
   },
   "landingPrivacyPolicyLink": "Gizlilik Politikası'nı",
+  "landingTermsLink": "Kullanım Şartları'nı",
   "signupFinish": "Bitir — Oynayalım 🎾",
   "signupContinue": "Devam",
   "signupStep1Title": "Kendinizden bahsedin",
@@ -760,5 +763,22 @@
   "courtTypeAny": "Fark etmez",
   "courtOutdoorDisplay": "Açık kort",
   "courtIndoorDisplay": "Kapalı kort",
-  "pickCourtHint": "Kort seç"
+  "pickCourtHint": "Kort seç",
+  "termsConsentLabel": "{terms} ve {privacyPolicy} okudum, kabul ediyorum.",
+  "@termsConsentLabel": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacyPolicy": {
+        "type": "String"
+      }
+    }
+  },
+  "termsConsentTermsLink": "Kullanım Şartları'nı",
+  "termsConsentPrivacyLink": "Gizlilik Politikası'nı",
+  "termsGateTitle": "Kullanım Şartları",
+  "termsGateBody": "Devam etmek için Kullanım Şartları'nı kabul etmen gerekiyor.",
+  "termsGateContinue": "Devam",
+  "termsOfUseLink": "Kullanım şartlarını oku"
 }

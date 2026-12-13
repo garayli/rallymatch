@@ -309,9 +309,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get termsPrivacy => '条款与隐私';
 
   @override
-  String get termsPrivacySoon => '条款与隐私即将上线';
-
-  @override
   String get signOut => '退出登录';
 
   @override
@@ -558,12 +555,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get landingHaveAccount => '登录';
 
   @override
-  String landingConsent(String privacyPolicy) {
-    return '继续即表示你已阅读$privacyPolicy。';
+  String landingConsent(String terms, String privacyPolicy) {
+    return '继续即表示你接受$terms并已阅读$privacyPolicy。';
   }
 
   @override
   String get landingPrivacyPolicyLink => '隐私政策';
+
+  @override
+  String get landingTermsLink => '使用条款';
 
   @override
   String get signupFinish => '完成 — 开始打球 🎾';
@@ -1603,4 +1603,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pickCourtHint => '选择球场';
+
+  @override
+  String termsConsentLabel(String terms, String privacyPolicy) {
+    return '我已阅读并接受$terms和$privacyPolicy。';
+  }
+
+  @override
+  String get termsConsentTermsLink => '使用条款';
+
+  @override
+  String get termsConsentPrivacyLink => '隐私政策';
+
+  @override
+  String get termsGateTitle => '使用条款';
+
+  @override
+  String get termsGateBody => '请接受使用条款以继续。';
+
+  @override
+  String get termsGateContinue => '继续';
+
+  @override
+  String get termsOfUseLink => '阅读使用条款';
 }

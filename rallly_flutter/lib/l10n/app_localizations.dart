@@ -694,12 +694,6 @@ abstract class AppLocalizations {
   /// **'Şartlar ve Gizlilik'**
   String get termsPrivacy;
 
-  /// No description provided for @termsPrivacySoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Şartlar ve Gizlilik yakında'**
-  String get termsPrivacySoon;
-
   /// No description provided for @signOut.
   ///
   /// In tr, this message translates to:
@@ -1147,14 +1141,20 @@ abstract class AppLocalizations {
   /// No description provided for @landingConsent.
   ///
   /// In tr, this message translates to:
-  /// **'Devam ederek {privacyPolicy} okuduğunu kabul edersin.'**
-  String landingConsent(String privacyPolicy);
+  /// **'Devam ederek {terms} kabul edip {privacyPolicy} okuduğunu onaylarsın.'**
+  String landingConsent(String terms, String privacyPolicy);
 
   /// No description provided for @landingPrivacyPolicyLink.
   ///
   /// In tr, this message translates to:
   /// **'Gizlilik Politikası\'nı'**
   String get landingPrivacyPolicyLink;
+
+  /// No description provided for @landingTermsLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım Şartları\'nı'**
+  String get landingTermsLink;
 
   /// No description provided for @signupFinish.
   ///
@@ -3111,6 +3111,48 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kort seç'**
   String get pickCourtHint;
+
+  /// No description provided for @termsConsentLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{terms} ve {privacyPolicy} okudum, kabul ediyorum.'**
+  String termsConsentLabel(String terms, String privacyPolicy);
+
+  /// No description provided for @termsConsentTermsLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım Şartları\'nı'**
+  String get termsConsentTermsLink;
+
+  /// No description provided for @termsConsentPrivacyLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik Politikası\'nı'**
+  String get termsConsentPrivacyLink;
+
+  /// No description provided for @termsGateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım Şartları'**
+  String get termsGateTitle;
+
+  /// No description provided for @termsGateBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için Kullanım Şartları\'nı kabul etmen gerekiyor.'**
+  String get termsGateBody;
+
+  /// No description provided for @termsGateContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam'**
+  String get termsGateContinue;
+
+  /// No description provided for @termsOfUseLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım şartlarını oku'**
+  String get termsOfUseLink;
 }
 
 class _AppLocalizationsDelegate

@@ -309,9 +309,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get termsPrivacy => 'الشروط والخصوصية';
 
   @override
-  String get termsPrivacySoon => 'الشروط والخصوصية قريبًا';
-
-  @override
   String get signOut => 'تسجيل الخروج';
 
   @override
@@ -574,12 +571,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landingHaveAccount => 'تسجيل الدخول';
 
   @override
-  String landingConsent(String privacyPolicy) {
-    return 'بالمتابعة، تؤكد أنك قرأت $privacyPolicy.';
+  String landingConsent(String terms, String privacyPolicy) {
+    return 'بالمتابعة، أنت توافق على $terms وتؤكد أنك قرأت $privacyPolicy.';
   }
 
   @override
   String get landingPrivacyPolicyLink => 'سياسة الخصوصية';
+
+  @override
+  String get landingTermsLink => 'شروط الاستخدام';
 
   @override
   String get signupFinish => 'إنهاء — هيا نلعب 🎾';
@@ -1646,4 +1646,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickCourtHint => 'اختر ملعبًا';
+
+  @override
+  String termsConsentLabel(String terms, String privacyPolicy) {
+    return 'لقد قرأت $terms و$privacyPolicy وأوافق عليهما.';
+  }
+
+  @override
+  String get termsConsentTermsLink => 'شروط الاستخدام';
+
+  @override
+  String get termsConsentPrivacyLink => 'سياسة الخصوصية';
+
+  @override
+  String get termsGateTitle => 'شروط الاستخدام';
+
+  @override
+  String get termsGateBody => 'يُرجى قبول شروط الاستخدام للمتابعة.';
+
+  @override
+  String get termsGateContinue => 'متابعة';
+
+  @override
+  String get termsOfUseLink => 'اقرأ شروط الاستخدام';
 }

@@ -7,3 +7,9 @@ const appOrigin = 'https://kortagel.com';
 
 /// Invite link to one lobby — routed by `AppRoutes.lobby` in the app.
 String lobbyLink(String lobbyId) => '$appOrigin/l/$lobbyId';
+
+/// Terms of Use page (`web/terms/`), linked from signup, the gate and landing.
+const termsUrl = '$appOrigin/terms/';
+
+/// Privacy policy page (`web/privacy/`).
+const privacyUrl = '$appOrigin/privacy';

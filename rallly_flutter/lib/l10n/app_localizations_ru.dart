@@ -309,9 +309,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get termsPrivacy => 'Условия и конфиденциальность';
 
   @override
-  String get termsPrivacySoon => 'Условия и конфиденциальность скоро появятся';
-
-  @override
   String get signOut => 'Выйти';
 
   @override
@@ -569,12 +566,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get landingHaveAccount => 'Войти';
 
   @override
-  String landingConsent(String privacyPolicy) {
-    return 'Продолжая, вы подтверждаете, что ознакомились с $privacyPolicy.';
+  String landingConsent(String terms, String privacyPolicy) {
+    return 'Продолжая, вы принимаете $terms и подтверждаете, что ознакомились с $privacyPolicy.';
   }
 
   @override
   String get landingPrivacyPolicyLink => 'Политикой конфиденциальности';
+
+  @override
+  String get landingTermsLink => 'Условия использования';
 
   @override
   String get signupFinish => 'Готово — играем 🎾';
@@ -1651,4 +1651,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pickCourtHint => 'Выберите корт';
+
+  @override
+  String termsConsentLabel(String terms, String privacyPolicy) {
+    return 'Я прочитал(а) и принимаю $terms и $privacyPolicy.';
+  }
+
+  @override
+  String get termsConsentTermsLink => 'Условия использования';
+
+  @override
+  String get termsConsentPrivacyLink => 'Политику конфиденциальности';
+
+  @override
+  String get termsGateTitle => 'Условия использования';
+
+  @override
+  String get termsGateBody =>
+      'Чтобы продолжить, примите Условия использования.';
+
+  @override
+  String get termsGateContinue => 'Продолжить';
+
+  @override
+  String get termsOfUseLink => 'Прочитать условия использования';
 }

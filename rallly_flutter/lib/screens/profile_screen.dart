@@ -18,6 +18,8 @@ import 'my_results_screen.dart';
 import '../widgets/match_detail_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/language_sheet.dart';
+import '../widgets/terms_consent.dart';
+import '../config/app_links.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../data/locations.dart';
@@ -478,12 +480,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 icon: Icons.description_outlined,
                 label: l.termsPrivacy,
                 cp: cp,
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l.termsPrivacySoon),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                ),
+                onTap: () => _showLegalLinks(context, cp),
               ),
               _SettingsItem(
                 icon: Icons.logout,
@@ -530,6 +527,42 @@ class _ProfileScreenState extends State<ProfileScreen>
         behavior: SnackBarBehavior.floating,
       ));
     }
+  }
+
+  /// Profile → Terms & Privacy: links to both pages on the website.
+  void _showLegalLinks(BuildContext context, CourtPalette cp) {
+    final l = context.l10n;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        decoration: BoxDecoration(color: cp.bg, borderRadius: RR.sheetTop),
+        padding: EdgeInsets.fromLTRB(
+            8, 12, 8, MediaQuery.of(context).padding.bottom + 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40, height: 4,
+              decoration: BoxDecoration(
+                color: cp.muted2,
+                borderRadius: BorderRadius.circular(2)),
+            ),
+            const SizedBox(height: 12),
+            for (final (label, url) in [
+              (l.termsOfUseLink, termsUrl),
+              (l.privacyPolicyLink, privacyUrl),
+            ])
+              ListTile(
+                leading: Icon(Icons.description_outlined, color: cp.text2),
+                title: Text(label, style: TextStyle(color: cp.text)),
+                trailing: Icon(Icons.open_in_new, size: 18, color: cp.text2),
+                onTap: () => openLegalLink(sheetContext, url, launchExternal),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showThemePicker(BuildContext context, CourtPalette current) {

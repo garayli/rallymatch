@@ -40,7 +40,7 @@ class PrivacySettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.description_outlined),
             title: Text(l.privacyPolicyLink),
             trailing: const Icon(Icons.open_in_new, size: 18),
-            onTap: () => launchUrl(Uri.parse('$appOrigin/privacy'),
+            onTap: () => launchUrl(Uri.parse(privacyUrl),
                 mode: LaunchMode.externalApplication),
           ),
         ],

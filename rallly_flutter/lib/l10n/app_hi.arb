@@ -96,7 +96,6 @@
   "privacySecuritySub": "सेशन रिकॉर्डिंग, गोपनीयता नीति",
   "sectionAbout": "जानकारी",
   "termsPrivacy": "शर्तें और गोपनीयता",
-  "termsPrivacySoon": "शर्तें और गोपनीयता जल्द आ रही हैं",
   "signOut": "साइन आउट",
   "profileLoadingRetry": "प्रोफ़ाइल लोड हो रही है, फिर कोशिश करें",
   "profileUpdated": "प्रोफ़ाइल अपडेट हो गई",
@@ -171,8 +170,9 @@
   "landingStatRating": "रेटिंग",
   "landingGetStarted": "शुरू करें",
   "landingHaveAccount": "साइन इन",
-  "landingConsent": "आगे बढ़कर आप पुष्टि करते हैं कि आपने {privacyPolicy} पढ़ ली है।",
+  "landingConsent": "आगे बढ़कर आप हमारी {terms} स्वीकार करते हैं और पुष्टि करते हैं कि आपने {privacyPolicy} पढ़ ली है।",
   "landingPrivacyPolicyLink": "गोपनीयता नीति",
+  "landingTermsLink": "उपयोग की शर्तें",
   "signupFinish": "पूरा करें — चलो खेलें 🎾",
   "signupContinue": "आगे बढ़ें",
   "signupStep1Title": "अपने बारे में बताएँ",
@@ -498,5 +498,12 @@
   "courtTypeAny": "कोई भी",
   "courtOutdoorDisplay": "आउटडोर कोर्ट",
   "courtIndoorDisplay": "इनडोर कोर्ट",
-  "pickCourtHint": "कोर्ट चुनें"
+  "pickCourtHint": "कोर्ट चुनें",
+  "termsConsentLabel": "मैंने {terms} और {privacyPolicy} पढ़ ली है और मैं इन्हें स्वीकार करता/करती हूँ।",
+  "termsConsentTermsLink": "उपयोग की शर्तें",
+  "termsConsentPrivacyLink": "गोपनीयता नीति",
+  "termsGateTitle": "उपयोग की शर्तें",
+  "termsGateBody": "जारी रखने के लिए कृपया उपयोग की शर्तें स्वीकार करें।",
+  "termsGateContinue": "जारी रखें",
+  "termsOfUseLink": "उपयोग की शर्तें पढ़ें"
 }

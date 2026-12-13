@@ -309,9 +309,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get termsPrivacy => 'AGB & Datenschutz';
 
   @override
-  String get termsPrivacySoon => 'AGB & Datenschutz folgen bald';
-
-  @override
   String get signOut => 'Abmelden';
 
   @override
@@ -570,12 +567,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get landingHaveAccount => 'Anmelden';
 
   @override
-  String landingConsent(String privacyPolicy) {
-    return 'Wenn du fortfährst, bestätigst du, dass du die $privacyPolicy gelesen hast.';
+  String landingConsent(String terms, String privacyPolicy) {
+    return 'Wenn du fortfährst, akzeptierst du die $terms und bestätigst, dass du die $privacyPolicy gelesen hast.';
   }
 
   @override
   String get landingPrivacyPolicyLink => 'Datenschutzerklärung';
+
+  @override
+  String get landingTermsLink => 'Nutzungsbedingungen';
 
   @override
   String get signupFinish => 'Fertig – auf geht\'s 🎾';
@@ -1657,4 +1657,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pickCourtHint => 'Platz wählen';
+
+  @override
+  String termsConsentLabel(String terms, String privacyPolicy) {
+    return 'Ich habe die $terms und die $privacyPolicy gelesen und akzeptiere sie.';
+  }
+
+  @override
+  String get termsConsentTermsLink => 'Nutzungsbedingungen';
+
+  @override
+  String get termsConsentPrivacyLink => 'Datenschutzerklärung';
+
+  @override
+  String get termsGateTitle => 'Nutzungsbedingungen';
+
+  @override
+  String get termsGateBody =>
+      'Bitte akzeptiere die Nutzungsbedingungen, um fortzufahren.';
+
+  @override
+  String get termsGateContinue => 'Weiter';
+
+  @override
+  String get termsOfUseLink => 'Nutzungsbedingungen lesen';
 }

@@ -96,7 +96,6 @@
   "privacySecuritySub": "Запись сеанса, политика конфиденциальности",
   "sectionAbout": "О ПРИЛОЖЕНИИ",
   "termsPrivacy": "Условия и конфиденциальность",
-  "termsPrivacySoon": "Условия и конфиденциальность скоро появятся",
   "signOut": "Выйти",
   "profileLoadingRetry": "Профиль загружается, попробуйте ещё раз",
   "profileUpdated": "Профиль обновлён",
@@ -171,8 +170,9 @@
   "landingStatRating": "Рейтинг",
   "landingGetStarted": "Начать",
   "landingHaveAccount": "Войти",
-  "landingConsent": "Продолжая, вы подтверждаете, что ознакомились с {privacyPolicy}.",
+  "landingConsent": "Продолжая, вы принимаете {terms} и подтверждаете, что ознакомились с {privacyPolicy}.",
   "landingPrivacyPolicyLink": "Политикой конфиденциальности",
+  "landingTermsLink": "Условия использования",
   "signupFinish": "Готово — играем 🎾",
   "signupContinue": "Далее",
   "signupStep1Title": "Расскажите о себе",
@@ -498,5 +498,12 @@
   "courtTypeAny": "Неважно",
   "courtOutdoorDisplay": "Открытый корт",
   "courtIndoorDisplay": "Крытый корт",
-  "pickCourtHint": "Выберите корт"
+  "pickCourtHint": "Выберите корт",
+  "termsConsentLabel": "Я прочитал(а) и принимаю {terms} и {privacyPolicy}.",
+  "termsConsentTermsLink": "Условия использования",
+  "termsConsentPrivacyLink": "Политику конфиденциальности",
+  "termsGateTitle": "Условия использования",
+  "termsGateBody": "Чтобы продолжить, примите Условия использования.",
+  "termsGateContinue": "Продолжить",
+  "termsOfUseLink": "Прочитать условия использования"
 }

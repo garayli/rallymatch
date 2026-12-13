@@ -309,9 +309,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get termsPrivacy => '利用規約とプライバシー';
 
   @override
-  String get termsPrivacySoon => '利用規約とプライバシーは近日公開';
-
-  @override
   String get signOut => 'ログアウト';
 
   @override
@@ -560,12 +557,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get landingHaveAccount => 'ログイン';
 
   @override
-  String landingConsent(String privacyPolicy) {
-    return '続行すると、$privacyPolicyを読んだものとみなされます。';
+  String landingConsent(String terms, String privacyPolicy) {
+    return '続行すると、$termsに同意し、$privacyPolicyを読んだものとみなされます。';
   }
 
   @override
   String get landingPrivacyPolicyLink => 'プライバシーポリシー';
+
+  @override
+  String get landingTermsLink => '利用規約';
 
   @override
   String get signupFinish => '完了 — プレーしよう 🎾';
@@ -1607,4 +1607,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pickCourtHint => 'コートを選択';
+
+  @override
+  String termsConsentLabel(String terms, String privacyPolicy) {
+    return '$termsと$privacyPolicyを読み、同意します。';
+  }
+
+  @override
+  String get termsConsentTermsLink => '利用規約';
+
+  @override
+  String get termsConsentPrivacyLink => 'プライバシーポリシー';
+
+  @override
+  String get termsGateTitle => '利用規約';
+
+  @override
+  String get termsGateBody => '続行するには利用規約に同意してください。';
+
+  @override
+  String get termsGateContinue => '続行';
+
+  @override
+  String get termsOfUseLink => '利用規約を読む';
 }

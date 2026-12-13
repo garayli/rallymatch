@@ -187,6 +187,16 @@ abstract class DataService {
   /// auth signup, so a row alone doesn't count as a finished profile.
   Future<bool> hasCompletedProfile();
 
+  /// Whether the signed-in user accepted the Terms of Use
+  /// (`profiles.terms_accepted_at` set). Always true while
+  /// [kTermsAcceptedColumn] is false. Throws on a failed read so the caller
+  /// can decide (the profile gate fails open).
+  Future<bool> hasAcceptedTerms();
+
+  /// Records that the signed-in user accepted the Terms of Use now. Does
+  /// nothing while [kTermsAcceptedColumn] is false. Throws on failure.
+  Future<void> acceptTerms();
+
   /// Asks to join an open lobby. A lobby has no join table, so this is a
   /// match request to the lobby's creator (same RLS, notification and
   /// Kabul/Reddet flow as "Maç İste"). Throws [DataError.ownLobby] for the
@@ -239,6 +249,13 @@ abstract class DataService {
 /// 2026-12-13). Inserting an unknown column fails the whole insert, so only
 /// set this back to false if that column is ever dropped.
 const kMatchCourtTypeColumn = true;
+
+/// Whether `profiles.terms_accepted_at` exists in the live DB
+/// (docs/migrations/2026-12-13_terms_accepted_at.sql). While false the app
+/// neither reads nor writes it: signup still requires the Terms checkbox but
+/// doesn't store it, and existing users get no Terms step. Flip to true once
+/// the migration has run.
+const kTermsAcceptedColumn = false;
 
 /// The `court_type` part of a `matches` insert: empty when there is no type
 /// or the column doesn't exist yet.
@@ -1067,6 +1084,29 @@ class MockDataService implements DataService {
         .maybeSingle();
     return isProfileComplete(
         row == null ? null : Map<String, dynamic>.from(row));
+  }
+
+  @override
+  Future<bool> hasAcceptedTerms() async {
+    if (!kTermsAcceptedColumn) return true;
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null) throw const DataException(DataError.notSignedIn);
+    final row = await supabase
+        .from('profiles')
+        .select('terms_accepted_at')
+        .eq('id', uid)
+        .maybeSingle();
+    return row?['terms_accepted_at'] != null;
+  }
+
+  @override
+  Future<void> acceptTerms() async {
+    if (!kTermsAcceptedColumn) return;
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null) throw const DataException(DataError.notSignedIn);
+    await supabase.from('profiles').update({
+      'terms_accepted_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', uid);
   }
 
   /// Maps the lobby trigger's `RAISE EXCEPTION 'lobby_…'` to a [DataError].

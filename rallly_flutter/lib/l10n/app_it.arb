@@ -96,7 +96,6 @@
   "privacySecuritySub": "Registrazione sessione, informativa privacy",
   "sectionAbout": "INFO",
   "termsPrivacy": "Termini e privacy",
-  "termsPrivacySoon": "Termini e privacy in arrivo",
   "signOut": "Esci",
   "profileLoadingRetry": "Caricamento del profilo, riprova",
   "profileUpdated": "Profilo aggiornato",
@@ -171,8 +170,9 @@
   "landingStatRating": "Voto",
   "landingGetStarted": "Inizia",
   "landingHaveAccount": "Accedi",
-  "landingConsent": "Continuando, confermi di aver letto la nostra {privacyPolicy}.",
+  "landingConsent": "Continuando, accetti i nostri {terms} e confermi di aver letto la nostra {privacyPolicy}.",
   "landingPrivacyPolicyLink": "Informativa sulla privacy",
+  "landingTermsLink": "Termini di utilizzo",
   "signupFinish": "Fine — Si gioca 🎾",
   "signupContinue": "Continua",
   "signupStep1Title": "Parlaci di te",
@@ -498,5 +498,12 @@
   "courtTypeAny": "Indifferente",
   "courtOutdoorDisplay": "Campo all'aperto",
   "courtIndoorDisplay": "Campo coperto",
-  "pickCourtHint": "Scegli un campo"
+  "pickCourtHint": "Scegli un campo",
+  "termsConsentLabel": "Ho letto e accetto i {terms} e l'{privacyPolicy}.",
+  "termsConsentTermsLink": "Termini di utilizzo",
+  "termsConsentPrivacyLink": "Informativa sulla privacy",
+  "termsGateTitle": "Termini di utilizzo",
+  "termsGateBody": "Accetta i termini di utilizzo per continuare.",
+  "termsGateContinue": "Continua",
+  "termsOfUseLink": "Leggi i termini di utilizzo"
 }
