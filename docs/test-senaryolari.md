@@ -1,6 +1,6 @@
 # Korta gel! (RallyMatch) — Sürüm Öncesi Manuel Test Planı
 
-> Kaynaklar: birleştirilmiş PR'lar #1–#53, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -10), `tasks/todo.md`. Son güncelleme: 2026-12-13 (main: 1.0.0+10).
+> Kaynaklar: birleştirilmiş PR'lar #1–#58, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -11), `tasks/todo.md`. Son güncelleme: 2026-12-13 (main: 1.0.0+11).
 
 ## 1. Kısa giriş
 
@@ -61,7 +61,7 @@ iOS uygulaması yok ve web'de Firebase anahtarı **yok** (bkz. Bölüm 4); iOS k
 ### 2.3 OTP uzunluğu (en kritik sürüm öncesi ayar)
 Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Providers → Email → **Email OTP length** aynı olmalı.
 - Play'deki **1.0.0 (6) ve öncesi: 8 kutu.** **main kodu (PR #41 sonrası) ve 1.0.0 (7)+: 6 kutu** (`auth_screen.dart:221` `_codeLength = 6`). OTP ekranı metni de "E-posta adresinize 6 haneli kod gönderdik" der.
-- Sürüm durumu (2026-12-13): Play Alpha'da **1.0.0 (9)** yayında; **1.0.0 (10)** ("Maç Başlat" yeniden tasarımı, kort tipi) yüklendi; kortagel.com aynı commit'ten deploy edildi. Bir sonraki yükleme en az `+11` olmalı (REL-01).
+- Sürüm durumu (2026-12-13): Play Alpha'da **1.0.0 (10)** ("Maç Başlat" yeniden tasarımı, kort tipi) yüklendi; **1.0.0 (11)** (engelleme, şikâyet, Kullanım Şartları — MOD) 2026-12-13'te incelemeye gönderildi; kortagel.com aynı akşam deploy edildi. Production hâlâ kilitli; sıradaki adım Dashboard'da "Apply for production". Bir sonraki yükleme en az `+12` olmalı (REL-01).
 - 8 → 6 geçişi **tamamlandı** (2026-12-12): Supabase Email OTP length = 6, web (kortagel.com) aynı akşam yeniden deploy edildi. Managed publishing şu an **kapalı** (onaylanan sürüm hemen yayına çıkar). Gelecekte kod uzunluğu yine değişirse key_facts → Email'deki sırayı izle (Managed publishing'i önce aç).
 - Yerel debug build (6 kutu) sunucu 8'deyken giriş yapamaz — bu beklenen; testi sunucu ayarıyla eşleşen build ile yap.
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
@@ -987,16 +987,39 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
   Beklenen: Sheet butonları klavye/gezinme çubuğunun arkasında kalmaz; yatayda çökme yok.
   Kaynak: bugs.md "Bottom Sheet… Hidden by Nav Bar"
 
+### 3.23a Engelleme, şikâyet, Kullanım Şartları (MOD)
+
+Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) gerekir; ikisinin de profili tamamlanmış olmalı.
+
+- [ ] **MOD-01** · P0 · Kullanım Şartları onayı ⚠️
+  Adımlar: 1) Yeni hesapla kayıt ol, son adıma gel 2) Şartlar kutusunu işaretlemeden bitirmeyi dene 3) İşaretle, bitir 4) Eski bir hesapla (onayı olmayan) giriş yap.
+  Beklenen: 2) Bitir pasif. 3) Ana sayfa açılır; Supabase'de `profiles.terms_accepted_at` dolu. 4) Ana sayfadan önce bir kez Şartlar kartı çıkar; kutu işaretlenmeden "Devam" pasif; işaretleyip "Devam"a basınca ana sayfa açılır ve kart bir daha çıkmaz. Kart ve açılış ekranındaki "Kullanım Şartları" / "Gizlilik Politikası" linkleri kortagel.com/terms ve /privacy'yi açar.
+  Kaynak: PR #56; `app_router.dart` (`ProfileGate`), `terms_consent.dart`
+- [ ] **MOD-02** · P0 · Engelle ve etkisi ⚠️
+  Adımlar: 1) A, B'nin profilinde ⋮ → Engelle → onayla 2) A: Rakip Bul ve Mesajlar 3) B: Rakip Bul, Mesajlar; B, A'ya mesaj / maç isteği göndermeyi dene 4) A: Profil → Gizlilik ve Güvenlik → Engellenen kullanıcılar.
+  Beklenen: 1) "Engellendi: B" bildirimi; aralarındaki bekleyen istekler iptal. 2) B listede ve gelen kutusunda yok. 3) A görünmez; gönderim "Bu oyuncu müsait değil." hatası verir (kimin engellediği söylenmez). 4) B listede, "Engeli kaldır" çalışır ve B geri gelir.
+  Kaynak: PR #57/#58, ADR-019; `block_user.dart`, `docs/migrations/2026-12-13_blocks.sql`
+- [ ] **MOD-03** · P1 · Engelli sohbet
+  Adımlar: A ile B'nin açık sohbetinde A ⋮ → Engelle.
+  Beklenen: Mesaj geçmişi yerinde kalır; yazma alanının yerine "B engellendi" + "Engeli kaldır" çubuğu gelir.
+- [ ] **MOD-04** · P0 · Oyuncu ve mesaj şikâyeti ⚠️
+  Adımlar: 1) A, B'nin profilinde ⋮ → Şikâyet et → sebep seç, açıklama yaz, gönder 2) A, sohbette B'den gelen bir mesaja uzun bas → Mesajı şikâyet et 3) A kendi mesajına uzun bas.
+  Beklenen: 1) Sebep seçilmeden Gönder pasif; gönderince "Teşekkürler, inceleyeceğiz." ve "B ayrıca engellensin mi?" sorusu. 2) Sheet mesaj alıntısıyla açılır. 3) Şikâyet seçeneği yok. Supabase → Table editor → `reports`'ta iki satır (`status = open`; mesaj şikâyetinde `message_text` gerçek mesaj metni).
+  Kaynak: PR #58, ADR-020; `report_user.dart`, `docs/migrations/2026-12-13_reports.sql`
+- [ ] **MOD-05** · P1 · Lobi şikâyeti
+  Adımlar: B'nin lobisinin davet linkini A açar → Şikâyet et.
+  Beklenen: Gönderilir; `reports.lobby_id` dolu, `reported_id` = B. Kendi lobisinde düğme görünmez.
+
 ### 3.24 Sürüm öncesi kontrol listesi (REL)
 
 - [ ] **REL-01** · P0 · Sürüm numarası
-  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 10; main `1.0.0+10` — bir sonraki build en az `+11`.
+  Beklenen: `pubspec.yaml` `version` ve `+N` Play'deki son yüklemeden büyük (Play aynı versionCode'u reddeder). Not: Play'deki son yükleme 10; main `1.0.0+11` — bu build `+11`, sonraki en az `+12`.
   Kaynak: key_facts → Uploading
 - [ ] **REL-02** · P1 · Sürüm notları ve iddiaları
-  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04). 1.0.0-10 (PR #53) → "Maç Başlat" yeni düzeni, kort açılır listesi ve kort tipi (REQ-08).
-  Kaynak: PR #35, #39, #43, #48, #50, #53
+  Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04). 1.0.0-10 (PR #53) → "Maç Başlat" yeni düzeni, kort açılır listesi ve kort tipi (REQ-08). 1.0.0-11 (PR #56, #58) → engelleme (MOD-02/03), şikâyet (MOD-04/05), Kullanım Şartları onayı (MOD-01).
+  Kaynak: PR #35, #39, #43, #48, #50, #53, #56, #58
 - [ ] **REL-03** · P0 · Supabase migration'ları canlıda
-  Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`); DDL sonrası `NOTIFY pgrst, 'reload schema'`.
+  Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`), match_court_type, terms_accepted_at, blocks (+ blocks_verify: OK), reports (+ reports_verify: OK) — son dördü 2026-12-13'te uygulandı; DDL sonrası `NOTIFY pgrst, 'reload schema'`.
   Kaynak: CLAUDE.md (Supabase Column Checklist); PR #13, #14, #44
 - [ ] **REL-04** · P0 · OTP ayarı eşleşiyor
   Beklenen: Build'in kutu sayısı (`_codeLength`, şu an 6) = Supabase Email OTP length (6); web (kortagel.com) da aynı build'den deploy edilmiş — canlı sitede giriş ekranı "6 haneli kod" diyor.

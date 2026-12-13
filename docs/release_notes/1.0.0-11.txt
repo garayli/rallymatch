@@ -1,0 +1,10 @@
+<en-US>
+• Block a player from their profile or chat: you won't see each other or be able to message or send requests.
+• Report a player, a message (long-press it) or a lobby; we review every report.
+• New Terms of Use, accepted once before you continue.
+</en-US>
+<tr-TR>
+• Bir oyuncuyu profilinden veya sohbetten engelleyin: birbirinizi görmez, mesaj ve istek gönderemezsiniz.
+• Bir oyuncuyu, mesajı (uzun basın) veya lobiyi şikâyet edin; her şikâyeti inceliyoruz.
+• Yeni Kullanım Şartları: devam etmeden önce bir kez onaylanır.
+</tr-TR>

@@ -254,7 +254,7 @@ Google Play requires an in-app way to delete the account plus a public deletion 
 
 ## ADR-019: UGC moderation: blocks enforced in the DB, reports reviewed by hand
 **Date:** 2026-12-13
-**Status:** Proposed. Blocks: `docs/migrations/2026-12-13_blocks.sql` written, not applied yet (`kBlocksTable = false`). Reports: ADR-020 (`docs/migrations/2026-12-13_reports.sql` written, not applied yet, `kReportsTable = false`).
+**Status:** Accepted. Blocks: `docs/migrations/2026-12-13_blocks.sql` applied 2026-12-13, `blocks_verify.sql` OK, `kBlocksTable = true`. Reports: ADR-020 (`docs/migrations/2026-12-13_reports.sql` applied 2026-12-13, `reports_verify.sql` OK, `kReportsTable = true`). Shipped in 1.0.0 (11).
 
 ### Context
 Google Play's UGC policy requires apps with public profiles and 1:1 chat to let users block others, report users and content, and act on reports. A block that only hides things in the UI does nothing against an old build or a direct API call, and the blocked person must not be told they were blocked.
@@ -275,7 +275,7 @@ Google Play's UGC policy requires apps with public profiles and 1:1 chat to let 
 
 ## ADR-020: Reports: insert-only table, snapshot copied by the DB, reviewed by hand
 **Date:** 2026-12-13
-**Status:** Proposed. `docs/migrations/2026-12-13_reports.sql` written, not applied yet (`kReportsTable = false`). Self-check: `2026-12-13_reports_verify.sql`.
+**Status:** Accepted. `docs/migrations/2026-12-13_reports.sql` applied 2026-12-13; self-check `2026-12-13_reports_verify.sql` OK; `kReportsTable = true`. Shipped in 1.0.0 (11).
 
 ### Context
 Play's UGC policy requires reporting of users and content plus timely action. We have no moderation team or tooling, and the reported person must not learn who reported them.

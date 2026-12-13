@@ -138,7 +138,17 @@ Re-verify these don't regress (see `docs/project_notes/bugs.md`):
     - [ ] Review approved → share opt-in link (testers must use the same Gmail as on the list)
     - [ ] Verify support@kortagel.com actually receives mail (used in privacy/delete-account pages and as the Play feedback address)
     - [ ] Tester feedback round 1 → plan, fix, upload to the Alpha track
-    - [ ] Day 14+: Play Console → Dashboard → Apply for production
+    - [x] Day 14+: Play Console → Dashboard → Apply for production (applied 2026-12-14; testers: friends, family, colleagues on the "Internal" list; recruiting "neither easy nor difficult"; feedback via WhatsApp and in person; expected installs 0–10K)
+    - Closed-test feedback log (feedback → change):
+      - Typed text invisible in dark mode → fixed (PR #22)
+      - Start screen too wordy, long slogan, hard-to-read fonts, long button label, Terms not tappable → PR #47 (1.0.0 (8)); Terms link in (11)
+      - 8-digit code, mail in Junk → 6 digits (PR #41); DMARC is a DNS step (bugs.md 2026-12-06)
+      - "I already have an account" sign-in showed the wrong warning → auth error mapping (PR #31)
+      - Free-text location, unclear format → il/ilçe dropdown (cc9471c)
+      - Kurtköy shown at Beşiktaş on the map → PR #27
+      - First name alone keeps "Devam Et" disabled → surname rule explained on the step (PR #24); surname still required
+      - Developer's own name shown in the signup name hint → generic example (1d6b776)
+      - [ ] Weekday letters "not aesthetic" → no fix on record yet
   - [ ] Before Production: remove hardcoded demo data (profile stats, reputation, landing "2.400+"), fix the fake doubles submit; personal account → 12 testers × 14 days closed test first
   - [ ] **Terms of Service page** (`web/terms/`, TR + EN, contact `support@kortagel.com`; have it legally reviewed) → deploy hosting → add the URL to Play Console → Trader status → "Terms of Service link" (left blank on 2026-11-08; trader status was declared "Yes")
   - [ ] **Report + Block users** (profiles and chat; DB table + filtering) — Play UGC policy; the content-rating questionnaire was answered "No" to block/report on 2026-11-08, so re-run the questionnaire after shipping it
