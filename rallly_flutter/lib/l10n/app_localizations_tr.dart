@@ -309,9 +309,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get termsPrivacy => 'Şartlar ve Gizlilik';
 
   @override
-  String get termsPrivacySoon => 'Şartlar ve Gizlilik yakında';
-
-  @override
   String get signOut => 'Çıkış Yap';
 
   @override
@@ -566,12 +563,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get landingHaveAccount => 'Giriş yap';
 
   @override
-  String landingConsent(String privacyPolicy) {
-    return 'Devam ederek $privacyPolicy okuduğunu kabul edersin.';
+  String landingConsent(String terms, String privacyPolicy) {
+    return 'Devam ederek $terms kabul edip $privacyPolicy okuduğunu onaylarsın.';
   }
 
   @override
   String get landingPrivacyPolicyLink => 'Gizlilik Politikası\'nı';
+
+  @override
+  String get landingTermsLink => 'Kullanım Şartları\'nı';
 
   @override
   String get signupFinish => 'Bitir — Oynayalım 🎾';
@@ -1639,4 +1639,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pickCourtHint => 'Kort seç';
+
+  @override
+  String termsConsentLabel(String terms, String privacyPolicy) {
+    return '$terms ve $privacyPolicy okudum, kabul ediyorum.';
+  }
+
+  @override
+  String get termsConsentTermsLink => 'Kullanım Şartları\'nı';
+
+  @override
+  String get termsConsentPrivacyLink => 'Gizlilik Politikası\'nı';
+
+  @override
+  String get termsGateTitle => 'Kullanım Şartları';
+
+  @override
+  String get termsGateBody =>
+      'Devam etmek için Kullanım Şartları\'nı kabul etmen gerekiyor.';
+
+  @override
+  String get termsGateContinue => 'Devam';
+
+  @override
+  String get termsOfUseLink => 'Kullanım şartlarını oku';
 }

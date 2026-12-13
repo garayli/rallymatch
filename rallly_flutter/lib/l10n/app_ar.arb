@@ -96,7 +96,6 @@
   "privacySecuritySub": "تسجيل الجلسات وسياسة الخصوصية",
   "sectionAbout": "حول",
   "termsPrivacy": "الشروط والخصوصية",
-  "termsPrivacySoon": "الشروط والخصوصية قريبًا",
   "signOut": "تسجيل الخروج",
   "profileLoadingRetry": "جارٍ تحميل الملف، حاول مرة أخرى",
   "profileUpdated": "تم تحديث الملف",
@@ -171,8 +170,9 @@
   "landingStatRating": "التقييم",
   "landingGetStarted": "ابدأ",
   "landingHaveAccount": "تسجيل الدخول",
-  "landingConsent": "بالمتابعة، تؤكد أنك قرأت {privacyPolicy}.",
+  "landingConsent": "بالمتابعة، أنت توافق على {terms} وتؤكد أنك قرأت {privacyPolicy}.",
   "landingPrivacyPolicyLink": "سياسة الخصوصية",
+  "landingTermsLink": "شروط الاستخدام",
   "signupFinish": "إنهاء — هيا نلعب 🎾",
   "signupContinue": "متابعة",
   "signupStep1Title": "حدّثنا عن نفسك",
@@ -498,5 +498,12 @@
   "courtTypeAny": "لا يهم",
   "courtOutdoorDisplay": "ملعب مكشوف",
   "courtIndoorDisplay": "ملعب مغطى",
-  "pickCourtHint": "اختر ملعبًا"
+  "pickCourtHint": "اختر ملعبًا",
+  "termsConsentLabel": "لقد قرأت {terms} و{privacyPolicy} وأوافق عليهما.",
+  "termsConsentTermsLink": "شروط الاستخدام",
+  "termsConsentPrivacyLink": "سياسة الخصوصية",
+  "termsGateTitle": "شروط الاستخدام",
+  "termsGateBody": "يُرجى قبول شروط الاستخدام للمتابعة.",
+  "termsGateContinue": "متابعة",
+  "termsOfUseLink": "اقرأ شروط الاستخدام"
 }

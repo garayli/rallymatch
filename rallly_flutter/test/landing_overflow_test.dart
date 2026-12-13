@@ -144,7 +144,7 @@ void main() {
     }
   }
 
-  testWidgets('tapping the privacy link opens $appOrigin/privacy',
+  testWidgets('tapping the privacy link opens privacyUrl',
       (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1.0;
@@ -161,7 +161,26 @@ void main() {
 
     await tester.tapOnText(find.textRange.ofSubstring('Privacy Policy'));
     await tester.pump();
-    expect(opened, [Uri.parse('$appOrigin/privacy')]);
+    expect(opened, [Uri.parse(privacyUrl)]);
+  });
+
+  testWidgets('tapping the terms link opens termsUrl', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final opened = <Uri>[];
+    await tester.pumpWidget(_app(const Locale('en'), launcher: (u) async {
+      opened.add(u);
+      return true;
+    }));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tapOnText(find.textRange.ofSubstring('Terms of Use'));
+    await tester.pump();
+    expect(opened, [Uri.parse(termsUrl)]);
   });
 
   testWidgets('a failed launch shows a floating snackbar', (tester) async {

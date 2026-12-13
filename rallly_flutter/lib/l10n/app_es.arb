@@ -96,7 +96,6 @@
   "privacySecuritySub": "Grabación de sesión, política de privacidad",
   "sectionAbout": "ACERCA DE",
   "termsPrivacy": "Términos y privacidad",
-  "termsPrivacySoon": "Términos y privacidad llegarán pronto",
   "signOut": "Cerrar sesión",
   "profileLoadingRetry": "Cargando el perfil, inténtalo de nuevo",
   "profileUpdated": "Perfil actualizado",
@@ -171,8 +170,9 @@
   "landingStatRating": "Valoración",
   "landingGetStarted": "Empezar",
   "landingHaveAccount": "Iniciar sesión",
-  "landingConsent": "Al continuar, confirmas que has leído nuestra {privacyPolicy}.",
+  "landingConsent": "Al continuar, aceptas nuestros {terms} y confirmas que has leído nuestra {privacyPolicy}.",
   "landingPrivacyPolicyLink": "Política de privacidad",
+  "landingTermsLink": "Términos de uso",
   "signupFinish": "Terminar — ¡A jugar! 🎾",
   "signupContinue": "Continuar",
   "signupStep1Title": "Cuéntanos sobre ti",
@@ -498,5 +498,12 @@
   "courtTypeAny": "Indiferente",
   "courtOutdoorDisplay": "Pista exterior",
   "courtIndoorDisplay": "Pista cubierta",
-  "pickCourtHint": "Elige una pista"
+  "pickCourtHint": "Elige una pista",
+  "termsConsentLabel": "He leído y acepto los {terms} y la {privacyPolicy}.",
+  "termsConsentTermsLink": "Términos de uso",
+  "termsConsentPrivacyLink": "Política de privacidad",
+  "termsGateTitle": "Términos de uso",
+  "termsGateBody": "Acepta los términos de uso para continuar.",
+  "termsGateContinue": "Continuar",
+  "termsOfUseLink": "Leer los términos de uso"
 }

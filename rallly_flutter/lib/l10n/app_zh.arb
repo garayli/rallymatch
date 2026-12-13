@@ -96,7 +96,6 @@
   "privacySecuritySub": "屏幕录制、隐私政策",
   "sectionAbout": "关于",
   "termsPrivacy": "条款与隐私",
-  "termsPrivacySoon": "条款与隐私即将上线",
   "signOut": "退出登录",
   "profileLoadingRetry": "资料加载中，请稍后重试",
   "profileUpdated": "资料已更新",
@@ -171,8 +170,9 @@
   "landingStatRating": "评分",
   "landingGetStarted": "开始",
   "landingHaveAccount": "登录",
-  "landingConsent": "继续即表示你已阅读{privacyPolicy}。",
+  "landingConsent": "继续即表示你接受{terms}并已阅读{privacyPolicy}。",
   "landingPrivacyPolicyLink": "隐私政策",
+  "landingTermsLink": "使用条款",
   "signupFinish": "完成 — 开始打球 🎾",
   "signupContinue": "继续",
   "signupStep1Title": "介绍一下你自己",
@@ -498,5 +498,12 @@
   "courtTypeAny": "都可以",
   "courtOutdoorDisplay": "室外球场",
   "courtIndoorDisplay": "室内球场",
-  "pickCourtHint": "选择球场"
+  "pickCourtHint": "选择球场",
+  "termsConsentLabel": "我已阅读并接受{terms}和{privacyPolicy}。",
+  "termsConsentTermsLink": "使用条款",
+  "termsConsentPrivacyLink": "隐私政策",
+  "termsGateTitle": "使用条款",
+  "termsGateBody": "请接受使用条款以继续。",
+  "termsGateContinue": "继续",
+  "termsOfUseLink": "阅读使用条款"
 }

@@ -15,7 +15,11 @@ import '../models/models.dart';
 import '../services/analytics_service.dart';
 import '../services/clarity_service.dart';
 import '../services/data_service.dart';
+import '../services/push_service.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
+import '../widgets/shared_widgets.dart';
+import '../widgets/terms_consent.dart';
 
 // ── Auth refresh listenable ───────────────────────────────────────────────────
 
@@ -137,7 +141,7 @@ final appRouter = GoRouter(
         return AuthOtpScreen(
           email: email,
           isSignUp: isSignUp,
-          // /home decides: _ProfileGate sends users without a saved profile
+          // /home decides: ProfileGate sends users without a saved profile
           // to the wizard, so "Başla" on an existing account can't re-run it
           // (and overwrite the profile).
           onVerified: () => context.go(AppRoutes.home),
@@ -163,7 +167,7 @@ final appRouter = GoRouter(
         // Joining needs a saved profile (the gate runs the wizard first and
         // the pending link brings the player back); signed out it's a preview.
         return supabase.auth.currentSession != null
-            ? _ProfileGate(child: screen)
+            ? ProfileGate(child: screen)
             : screen;
       },
     ),
@@ -171,7 +175,7 @@ final appRouter = GoRouter(
     // ── Authenticated routes ─────────────────────────────────────────────────
     GoRoute(
       path: AppRoutes.home,
-      builder: (context, state) => const _ProfileGate(child: MainShell()),
+      builder: (context, state) => const ProfileGate(child: MainShell()),
     ),
 
     GoRoute(
@@ -199,52 +203,175 @@ final appRouter = GoRouter(
 
 // ── Profile gate ──────────────────────────────────────────────────────────────
 
+/// What [ProfileGate] shows: the app, the signup wizard, or the one-time Terms
+/// of Use step for an existing profile that never accepted them.
+enum GateState { ok, needsProfile, needsTerms }
+
 /// Sends a signed-in user whose profile was never saved (signup abandoned or
 /// its save failed) back to the signup wizard instead of into an app that has
-/// no profile to show. Works for every entry — fresh OTP login, "sign in" on
-/// an unfinished account, or a restored session on app start.
-class _ProfileGate extends StatefulWidget {
+/// no profile to show, and asks a finished profile that hasn't accepted the
+/// Terms of Use to accept them first (inline, no route). Works for every
+/// entry — fresh OTP login, "sign in" on an unfinished account, or a restored
+/// session on app start. The DataService calls are injectable for tests.
+class ProfileGate extends StatefulWidget {
   final Widget child;
-  const _ProfileGate({required this.child});
+  final Future<bool> Function()? hasCompletedProfile;
+  final Future<bool> Function()? hasAcceptedTerms;
+  final Future<void> Function()? acceptTerms;
+  final Future<void> Function()? signOut;
+  final UrlLauncher launcher;
+
+  const ProfileGate({
+    super.key,
+    required this.child,
+    @visibleForTesting this.hasCompletedProfile,
+    @visibleForTesting this.hasAcceptedTerms,
+    @visibleForTesting this.acceptTerms,
+    @visibleForTesting this.signOut,
+    @visibleForTesting this.launcher = launchExternal,
+  });
 
   @override
-  State<_ProfileGate> createState() => _ProfileGateState();
+  State<ProfileGate> createState() => _ProfileGateState();
 }
 
-class _ProfileGateState extends State<_ProfileGate> {
-  late final Future<bool> _complete = _check();
+class _ProfileGateState extends State<ProfileGate> {
+  GateState? _state;
+  bool _ticked = false;
+  bool _accepting = false;
 
-  Future<bool> _check() async {
+  @override
+  void initState() {
+    super.initState();
+    _check().then((s) {
+      if (mounted) setState(() => _state = s);
+    });
+  }
+
+  Future<GateState> _check() async {
     try {
-      return await dataService.hasCompletedProfile();
+      final complete =
+          await (widget.hasCompletedProfile ?? dataService.hasCompletedProfile)();
+      if (!complete) return GateState.needsProfile;
+      final accepted =
+          await (widget.hasAcceptedTerms ?? dataService.hasAcceptedTerms)();
+      return accepted ? GateState.ok : GateState.needsTerms;
     } catch (e) {
       // Offline or a transient error must not lock anyone out of the app.
       debugPrint('PROFILE CHECK ERROR: $e');
-      return true;
+      return GateState.ok;
+    }
+  }
+
+  Future<void> _accept() async {
+    setState(() => _accepting = true);
+    try {
+      await (widget.acceptTerms ?? dataService.acceptTerms)();
+    } catch (e) {
+      // Fail open like _check(): the step comes back on the next launch.
+      debugPrint('ACCEPT TERMS ERROR: $e');
+    }
+    if (mounted) setState(() => _state = GateState.ok);
+  }
+
+  Future<void> _signOut() async {
+    final hook = widget.signOut;
+    if (hook != null) return hook();
+    // Same as Profile → Sign out: drop the push token while the session is
+    // still there. The auth listener then redirects to the landing page.
+    try {
+      await pushService.unregister();
+    } catch (_) {}
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      // The local session is cleared even when the server call fails.
+      debugPrint('SIGN OUT ERROR: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<bool>(
-      future: _complete,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            backgroundColor: RallyColors.bg,
-            body: Center(
-                child: CircularProgressIndicator(color: RallyColors.accent)),
-          );
-        }
-        if (snap.data == false) {
-          // Can't navigate during build; hop to the next frame.
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) context.go(AppRoutes.signup);
-          });
-          return const Scaffold(backgroundColor: RallyColors.bg);
-        }
+    switch (_state) {
+      case null:
+        return const Scaffold(
+          backgroundColor: RallyColors.bg,
+          body: Center(
+              child: CircularProgressIndicator(color: RallyColors.accent)),
+        );
+      case GateState.needsProfile:
+        // Can't navigate during build; hop to the next frame.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) context.go(AppRoutes.signup);
+        });
+        return const Scaffold(backgroundColor: RallyColors.bg);
+      case GateState.needsTerms:
+        return _termsStep(context);
+      case GateState.ok:
         return widget.child;
-      },
+    }
+  }
+
+  Widget _termsStep(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      backgroundColor: RallyColors.bg,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+                decoration: BoxDecoration(
+                  color: RallyColors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: RallyColors.border2),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l.termsGateTitle,
+                      style: const TextStyle(
+                          fontFamily: 'InstrumentSerif',
+                          fontSize: 28,
+                          height: 1.1),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.termsGateBody,
+                      style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          color: RallyColors.textSecondary),
+                    ),
+                    const SizedBox(height: 12),
+                    TermsConsent(
+                      value: _ticked,
+                      onChanged: (v) => setState(() => _ticked = v),
+                      launcher: widget.launcher,
+                    ),
+                    const SizedBox(height: 12),
+                    RallyButton(
+                      label: l.termsGateContinue,
+                      onPressed: _ticked && !_accepting ? _accept : null,
+                      loading: _accepting,
+                    ),
+                    const SizedBox(height: 4),
+                    TextButton(
+                      onPressed: _accepting ? null : _signOut,
+                      child: Text(l.signOut),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

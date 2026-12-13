@@ -6,8 +6,10 @@ import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/location_picker.dart';
 import '../widgets/rally_primitives.dart';
+import '../widgets/terms_consent.dart';
 import '../main.dart' show supabase;
 import '../services/analytics_service.dart';
+import '../services/data_service.dart' show kTermsAcceptedColumn;
 import '../utils/initials.dart';
 import '../utils/name_input.dart';
 import '../l10n/l10n.dart';
@@ -38,6 +40,7 @@ class _SignupScreenState extends State<SignupScreen> {
   // Step 4 data
   final _selectedDays = <String>{};
   final _selectedTimes = <String>{};
+  bool _acceptedTerms = false;
 
   final _nameFocus = FocusNode();
   bool _showNameError = false;
@@ -81,7 +84,7 @@ class _SignupScreenState extends State<SignupScreen> {
       case 0: return _nameCtrl.text.trim().isNotEmpty && _locationCtrl.text.trim().isNotEmpty;
       case 1: return _selectedSports.isNotEmpty;
       case 2: return _skillLevel != null;
-      case 3: return _selectedDays.isNotEmpty;
+      case 3: return _selectedDays.isNotEmpty && _acceptedTerms;
       default: return false;
     }
   }
@@ -102,6 +105,8 @@ class _SignupScreenState extends State<SignupScreen> {
         if (_skillLevel != null) 'ntrp_rating': ntrpBySkillLevel[_skillLevel],
         'available_days': _selectedDays.toList(),
         'time_prefs': _selectedTimes.toList(),
+        if (kTermsAcceptedColumn)
+          'terms_accepted_at': DateTime.now().toUtc().toIso8601String(),
       });
       unawaited(analyticsService.logSignUp());
       if (mounted) widget.onComplete();
@@ -211,6 +216,16 @@ class _SignupScreenState extends State<SignupScreen> {
                 ],
               ),
             ),
+
+            // ── Terms (last step) ──────────────────────────────────────────────
+            if (_step == 3)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 24, 0),
+                child: TermsConsent(
+                  value: _acceptedTerms,
+                  onChanged: (v) => setState(() => _acceptedTerms = v),
+                ),
+              ),
 
             // ── CTA ────────────────────────────────────────────────────────────
             Padding(

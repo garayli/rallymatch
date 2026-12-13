@@ -96,7 +96,6 @@
   "privacySecuritySub": "Sitzungsaufzeichnung, Datenschutzerklärung",
   "sectionAbout": "INFO",
   "termsPrivacy": "AGB & Datenschutz",
-  "termsPrivacySoon": "AGB & Datenschutz folgen bald",
   "signOut": "Abmelden",
   "profileLoadingRetry": "Profil lädt, bitte erneut versuchen",
   "profileUpdated": "Profil aktualisiert",
@@ -171,8 +170,9 @@
   "landingStatRating": "Bewertung",
   "landingGetStarted": "Los geht's",
   "landingHaveAccount": "Anmelden",
-  "landingConsent": "Wenn du fortfährst, bestätigst du, dass du die {privacyPolicy} gelesen hast.",
+  "landingConsent": "Wenn du fortfährst, akzeptierst du die {terms} und bestätigst, dass du die {privacyPolicy} gelesen hast.",
   "landingPrivacyPolicyLink": "Datenschutzerklärung",
+  "landingTermsLink": "Nutzungsbedingungen",
   "signupFinish": "Fertig – auf geht's 🎾",
   "signupContinue": "Weiter",
   "signupStep1Title": "Erzähl uns von dir",
@@ -498,5 +498,12 @@
   "courtTypeAny": "Egal",
   "courtOutdoorDisplay": "Außenplatz",
   "courtIndoorDisplay": "Hallenplatz",
-  "pickCourtHint": "Platz wählen"
+  "pickCourtHint": "Platz wählen",
+  "termsConsentLabel": "Ich habe die {terms} und die {privacyPolicy} gelesen und akzeptiere sie.",
+  "termsConsentTermsLink": "Nutzungsbedingungen",
+  "termsConsentPrivacyLink": "Datenschutzerklärung",
+  "termsGateTitle": "Nutzungsbedingungen",
+  "termsGateBody": "Bitte akzeptiere die Nutzungsbedingungen, um fortzufahren.",
+  "termsGateContinue": "Weiter",
+  "termsOfUseLink": "Nutzungsbedingungen lesen"
 }
