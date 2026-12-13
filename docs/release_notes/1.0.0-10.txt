@@ -1,0 +1,8 @@
+<en-US>
+• New "Start a Match" layout: the player list closes once you pick someone, so date, time and court are right below.
+• Choose the court from a list and say whether you want an outdoor or an indoor court.
+</en-US>
+<tr-TR>
+• Yeni "Maç Başlat" düzeni: oyuncuyu seçince liste kapanıyor; tarih, saat ve kort hemen altta.
+• Kortu listeden seçin ve açık mı kapalı mı kort istediğinizi belirtin.
+</tr-TR>
