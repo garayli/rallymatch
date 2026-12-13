@@ -5,7 +5,6 @@ import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
-import 'reputation_screen.dart';
 import 'messages_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
@@ -122,31 +121,12 @@ class PlayerProfileScreen extends StatelessWidget {
               decoration: const BoxDecoration(
                 border: Border(bottom: BorderSide(color: RallyColors.border)),
               ),
-              child: Column(
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      _StatBox(value: '${player.wins}', label: l.profileWins, green: true),
-                      _StatBox(value: '${player.losses}', label: l.profileLosses),
-                      _StatBox(value: '${player.matchesPlayed}', label: l.profilePlayed),
-                      _StatBox(value: '${player.winRate.round()}%', label: l.profileWinPct),
-                    ],
-                  ),
-                  InkWell(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReputationScreen(player: player))),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      color: RallyColors.accentLight,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.star, size: 14, color: Color(0xFFFFD700)),
-                          const SizedBox(width: 5),
-                          Text(l.seeAllReviews, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: RallyColors.accent)),
-                        ],
-                      ),
-                    ),
-                  ),
+                  _StatBox(value: '${player.wins}', label: l.profileWins, green: true),
+                  _StatBox(value: '${player.losses}', label: l.profileLosses),
+                  _StatBox(value: '${player.matchesPlayed}', label: l.profilePlayed),
+                  _StatBox(value: '${player.winRate.round()}%', label: l.profileWinPct),
                 ],
               ),
             ),
