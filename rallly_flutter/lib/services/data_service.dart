@@ -283,9 +283,10 @@ const kTermsAcceptedColumn = true;
 
 /// Whether the `blocks` table and its guards exist in the live DB
 /// (docs/migrations/2026-12-13_blocks.sql). While false every Block entry
-/// point is hidden and no `blocks` query is sent. Flip to true once the
-/// migration has run (and update the tripwire in test/block_user_test.dart).
-const kBlocksTable = false;
+/// point is hidden and no `blocks` query is sent. Applied and verified
+/// (blocks_verify.sql: OK) 2026-12-13; only set back to false if the table
+/// is ever dropped (and update the tripwire in test/block_user_test.dart).
+const kBlocksTable = true;
 
 /// Maps the `guard_block` trigger's `RAISE EXCEPTION 'user_blocked'` to
 /// [DataError.blocked]; null for any other error.

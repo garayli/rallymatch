@@ -75,17 +75,10 @@ const _longName = 'Maximiliane Konstantinopoulou-Schwarzenberger';
 void main() {
   setUpAll(_loadFonts);
 
-  test('the blocks table stays off until the migration has run', () {
-    // Flip together with docs/migrations/2026-12-13_blocks.sql.
-    expect(kBlocksTable, isFalse);
-  });
-
-  test('with the flag off, DataService sends no blocks query', () async {
-    // Supabase isn't initialized in tests, so any query would throw.
-    await dataService.blockUser(_id);
-    await dataService.unblockUser(_id);
-    expect(await dataService.getBlockedUsers(), isEmpty);
-    expect(dataService.isBlockedByMe(_id), isFalse);
+  test('the blocks table is on (migration applied 2026-12-13)', () {
+    // docs/migrations/2026-12-13_blocks.sql ran and blocks_verify.sql passed
+    // on 2026-12-13. Only set back to false if the table is dropped.
+    expect(kBlocksTable, isTrue);
   });
 
   group('blocked error mapping', () {
@@ -221,8 +214,7 @@ void main() {
         (tester) async {
       await tester.pumpWidget(_app(Scaffold(
         appBar: AppBar(actions: [
-          // default enabled = kBlocksTable (false)
-          BlockMenuButton(player: _player()),
+          BlockMenuButton(player: _player(), enabled: false),
           BlockMenuButton(
               player: _player(id: 'guest:05551234567'), enabled: true),
           // 'me' is the signed-out currentUserId in tests
@@ -233,12 +225,12 @@ void main() {
       expect(find.byIcon(Icons.more_vert), findsNothing);
     });
 
-    testWidgets('player profile shows no menu while the flag is off',
+    testWidgets('player profile shows the block menu (flag on)',
         (tester) async {
       await tester.pumpWidget(_app(PlayerProfileScreen(player: _player())));
       await tester.pumpAndSettle();
       expect(find.byType(BlockMenuButton), findsOneWidget);
-      expect(find.byIcon(Icons.more_vert), findsNothing);
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
     });
 
     testWidgets('profile disables request and message once I blocked them',
@@ -270,14 +262,14 @@ void main() {
       expect(chatButton(), isNull);
     });
 
-    testWidgets('chat shows the normal input and no menu while the flag is off',
+    testWidgets('chat shows the normal input and the menu when not blocked',
         (tester) async {
       await tester.pumpWidget(_app(ConversationScreen(
         conversation:
             Conversation(id: _id, other: _player(), messages: const []),
       )));
       await tester.pump();
-      expect(find.byIcon(Icons.more_vert), findsNothing);
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
       expect(find.byType(BlockedChatBar), findsNothing);
       // Dispose the screen so its poll timer stops.
@@ -378,7 +370,8 @@ void main() {
 
     testWidgets('Privacy lists it only once blocks are on', (tester) async {
       final l = await AppLocalizations.delegate.load(const Locale('tr'));
-      await tester.pumpWidget(_app(const PrivacySettingsScreen()));
+      await tester
+          .pumpWidget(_app(const PrivacySettingsScreen(blocksEnabled: false)));
       await tester.pumpAndSettle();
       expect(find.text(l.blockedUsersTitle), findsNothing);
 
@@ -387,9 +380,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.blockedUsersTitle));
       await tester.pumpAndSettle();
-      // The sheet, via DataService (flag off → empty list, no query).
+      // The sheet opens (its load/empty/error states are covered above).
       expect(find.byType(BlockedUsersList), findsOneWidget);
-      expect(find.text(l.blockedUsersEmpty), findsOneWidget);
     });
   });
 
