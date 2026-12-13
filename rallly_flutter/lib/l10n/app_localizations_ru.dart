@@ -1675,4 +1675,97 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get termsOfUseLink => 'Прочитать условия использования';
+
+  @override
+  String get errorBlocked => 'Этот игрок недоступен.';
+
+  @override
+  String get blockUser => 'Заблокировать';
+
+  @override
+  String get unblockUser => 'Разблокировать';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return 'Заблокировать $name?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'Вы не сможете писать друг другу и отправлять запросы на матч, а также пропадёте из списков друг друга. Игрок не получит уведомления.';
+
+  @override
+  String blockedToast(String name) {
+    return '$name: заблокирован';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name: разблокирован';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return 'Вы заблокировали: $name';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Заблокированные пользователи';
+
+  @override
+  String get blockedUsersSub =>
+      'Заблокированные вами люди не могут писать вам и отправлять запросы';
+
+  @override
+  String get blockedUsersEmpty => 'Вы никого не заблокировали.';
+
+  @override
+  String get tryAgain => 'Повторить';
+
+  @override
+  String get reportUser => 'Пожаловаться';
+
+  @override
+  String get reportMessage => 'Пожаловаться на сообщение';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'Жалоба: $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'Мы рассматриваем жалобы в течение 24 часов. Пользователь не узнает, кто на него пожаловался.';
+
+  @override
+  String get reportReasonHarassment => 'Оскорбления или травля';
+
+  @override
+  String get reportReasonHate => 'Язык вражды';
+
+  @override
+  String get reportReasonSexual => 'Сексуальный контент';
+
+  @override
+  String get reportReasonSpam => 'Спам или мошенничество';
+
+  @override
+  String get reportReasonFakeProfile => 'Фейковый профиль';
+
+  @override
+  String get reportReasonOther => 'Другое';
+
+  @override
+  String get reportDetailsHint => 'Добавьте подробности (необязательно)';
+
+  @override
+  String get reportSend => 'Отправить жалобу';
+
+  @override
+  String get reportSentToast => 'Спасибо, мы рассмотрим жалобу.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return 'Также заблокировать $name?';
+  }
 }

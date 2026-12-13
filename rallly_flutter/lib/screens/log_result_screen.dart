@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../models/models.dart';
 import '../services/analytics_service.dart';
+import '../services/data_service.dart' show blockedErrorOf;
 import '../main.dart' show supabase;
 import '../utils/player_pager.dart';
 import '../utils/uuid.dart';
@@ -160,7 +161,8 @@ class _LogResultScreenState extends State<LogResultScreen> {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.logResultFailed(dataErrorMessage(context.l10n, e))),
+        content: Text(context.l10n.logResultFailed(
+            dataErrorMessage(context.l10n, blockedErrorOf(e) ?? e))),
         backgroundColor: RallyColors.accent2,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 8),

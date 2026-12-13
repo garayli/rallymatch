@@ -252,6 +252,47 @@ Google Play requires an in-app way to delete the account plus a public deletion 
 
 ---
 
+## ADR-019: UGC moderation: blocks enforced in the DB, reports reviewed by hand
+**Date:** 2026-12-13
+**Status:** Proposed. Blocks: `docs/migrations/2026-12-13_blocks.sql` written, not applied yet (`kBlocksTable = false`). Reports: ADR-020 (`docs/migrations/2026-12-13_reports.sql` written, not applied yet, `kReportsTable = false`).
+
+### Context
+Google Play's UGC policy requires apps with public profiles and 1:1 chat to let users block others, report users and content, and act on reports. A block that only hides things in the UI does nothing against an old build or a direct API call, and the blocked person must not be told they were blocked.
+
+### Decision
+- **Blocks live in the DB and are enforced there.** `blocks(blocker_id, blocked_id)` cascades with either profile (ADR-014). RLS: you see, add and delete only your own rows; no update.
+- **Writes are refused by a trigger, not by RLS.** `guard_block()` runs BEFORE INSERT and BEFORE UPDATE OF the participant columns on `messages` (sender_id, receiver_id) and `matches` (player1_id, player2_id, any status, so match requests, lobby joins and Log Result are all covered). It raises `user_blocked` if a block exists either way between `auth.uid()` and either participant. Checking both columns stops a direct API call from putting the blocker in the other slot, and the UPDATE OF part stops a guest match from being re-pointed at the blocker later. Status-only updates (accept, decline, cancel, lobby close) don't fire it. Rewriting the permissive insert policies instead would have meant re-stating every existing rule. A trigger adds one rule on its own and gives a distinct error the app maps to `DataError.blocked`. Null ids (guests, ADR-004/005) never match, and calls with no `auth.uid()` skip it. `docs/migrations/2026-12-13_blocks_verify.sql` is a self-checking DO block (always rolls back) that proves each rule.
+- **Notifications use a RESTRICTIVE insert policy**, not a trigger. It is ANDed with the existing policies and only applies to client inserts. SECURITY DEFINER functions (`lobby_on_close`, `delete_my_account`) and the service role (n8n) bypass RLS and keep working.
+- **`my_block_ids()` takes no arguments.** It returns everyone I blocked plus everyone who blocked me, for `auth.uid()` only, as bare ids. A `(a, b)` helper would let anyone ask whether X blocked Y. `list_players` and `my_conversations` leave those ids out. The client only reads its own block rows (`isBlockedByMe`), so the UI can show "You blocked X · Unblock" to the blocker. The blocked side only gets a neutral "This player isn't available."
+- **Reports (PR 3)** go into a `reports` table that clients can insert into but not read. Someone checks them by hand in the Supabase dashboard (daily, act within 24h). No automated moderation.
+
+### Consequences
+- **Positive:** a block holds for every client and build. One trigger function covers three write paths. Lobby/account-deletion triggers and n8n are unaffected.
+- **Negative / deliberately not filtered:** profiles stay publicly readable (a blocked user can still open the blocker's profile by id, but can't message them or send requests). Notifications received before the block stay. Lobby rosters are unchanged. Lobbies created by a blocked user still show up (deferred). The blocked side can work out that they were blocked by calling `my_block_ids()` directly or noticing that the blocker disappeared from their lists. That is inherent to hiding both directions.
+- **How to apply:** a new table where one user writes to another (e.g. reviews targeting a player) should get the same `guard_block` trigger. Any new list of other players should leave out `my_block_ids()`.
+
+---
+
+## ADR-020: Reports: insert-only table, snapshot copied by the DB, reviewed by hand
+**Date:** 2026-12-13
+**Status:** Proposed. `docs/migrations/2026-12-13_reports.sql` written, not applied yet (`kReportsTable = false`). Self-check: `2026-12-13_reports_verify.sql`.
+
+### Context
+Play's UGC policy requires reporting of users and content plus timely action. We have no moderation team or tooling, and the reported person must not learn who reported them.
+
+### Decision
+- **`reports` is insert-only for clients.** One RLS policy (INSERT: `reporter_id = auth.uid()`, `reported_id` set and not me, `message_id` null or a message I received from `reported_id`). No SELECT/UPDATE/DELETE policy or grant, so the app inserts without `.select()`. INSERT is granted per column, so clients can't set `id`, `status` or `created_at`. Anon gets nothing.
+- **The message snapshot comes from the DB.** A BEFORE INSERT trigger (`reports_snapshot_message`, security invoker) overwrites `message_text` with the real message text (NULL without `message_id`), so a report can't invent what someone said, and the evidence survives the message being deleted.
+- **Ids are ON DELETE SET NULL**, not cascade: account deletion (ADR-014) never fails on a report, and the moderator keeps the row.
+- **Reasons are a fixed list** (`harassment, hate, sexual, spam, fake_profile, other`, `kReportReasons`), details ≤ 500 chars. Entry points: the profile/chat ⋮ menu, long-press a received message, the lobby invite screen (lobby notes are the creator's text). After a report the app offers "Also block?" when blocks are on.
+- **Review is manual**: daily in the Supabase dashboard, act within 24h, set `status` (process in `key_facts.md` → Moderation). Email alerts via DB webhook → n8n are optional and not part of this.
+
+### Consequences
+- **Positive:** nothing to build or host for moderation; reports can't be read, edited or forged by clients.
+- **Negative:** a reporter gets no status updates. No rate limit (one user can file many reports; spot them by `reporter_id`). Snapshots of deleted accounts' messages stay in `reports`; the privacy policy has to say reports are kept for moderation. Lobbies are reportable only from the invite screen (the Match-tab card shows no notes).
+
+---
+
 <!-- Add new ADRs above this line -->
 ---
 

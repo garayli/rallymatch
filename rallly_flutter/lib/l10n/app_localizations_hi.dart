@@ -1665,4 +1665,97 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get termsOfUseLink => 'उपयोग की शर्तें पढ़ें';
+
+  @override
+  String get errorBlocked => 'यह खिलाड़ी उपलब्ध नहीं है।';
+
+  @override
+  String get blockUser => 'ब्लॉक करें';
+
+  @override
+  String get unblockUser => 'अनब्लॉक करें';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return '$name को ब्लॉक करें?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'आप एक-दूसरे को संदेश या मैच अनुरोध नहीं भेज पाएँगे, और एक-दूसरे की सूचियों से गायब हो जाएँगे। सामने वाले को इसकी सूचना नहीं दी जाएगी।';
+
+  @override
+  String blockedToast(String name) {
+    return '$name को ब्लॉक किया गया';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name को अनब्लॉक किया गया';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return 'आपने $name को ब्लॉक किया है';
+  }
+
+  @override
+  String get blockedUsersTitle => 'ब्लॉक किए गए उपयोगकर्ता';
+
+  @override
+  String get blockedUsersSub =>
+      'जिन्हें आपने ब्लॉक किया है वे आपको संदेश या अनुरोध नहीं भेज सकते';
+
+  @override
+  String get blockedUsersEmpty => 'आपने किसी को ब्लॉक नहीं किया है।';
+
+  @override
+  String get tryAgain => 'फिर कोशिश करें';
+
+  @override
+  String get reportUser => 'रिपोर्ट करें';
+
+  @override
+  String get reportMessage => 'संदेश की रिपोर्ट करें';
+
+  @override
+  String reportSheetTitle(String name) {
+    return '$name की रिपोर्ट करें';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'हम 24 घंटे के भीतर रिपोर्ट की समीक्षा करते हैं। उन्हें नहीं बताया जाएगा कि रिपोर्ट किसने की।';
+
+  @override
+  String get reportReasonHarassment => 'उत्पीड़न या धमकाना';
+
+  @override
+  String get reportReasonHate => 'नफ़रत भरी बातें';
+
+  @override
+  String get reportReasonSexual => 'यौन सामग्री';
+
+  @override
+  String get reportReasonSpam => 'स्पैम या धोखाधड़ी';
+
+  @override
+  String get reportReasonFakeProfile => 'नकली प्रोफ़ाइल';
+
+  @override
+  String get reportReasonOther => 'कुछ और';
+
+  @override
+  String get reportDetailsHint => 'विवरण जोड़ें (वैकल्पिक)';
+
+  @override
+  String get reportSend => 'रिपोर्ट भेजें';
+
+  @override
+  String get reportSentToast => 'धन्यवाद, हम इसकी समीक्षा करेंगे।';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return '$name को भी ब्लॉक करें?';
+  }
 }

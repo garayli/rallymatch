@@ -1678,4 +1678,97 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get termsOfUseLink => 'Leggi i termini di utilizzo';
+
+  @override
+  String get errorBlocked => 'Questo giocatore non è disponibile.';
+
+  @override
+  String get blockUser => 'Blocca';
+
+  @override
+  String get unblockUser => 'Sblocca';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return 'Bloccare $name?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'Non potrete più scambiarvi messaggi né richieste di partita e sparirete dalle liste l\'uno dell\'altro. L\'altra persona non riceve alcun avviso.';
+
+  @override
+  String blockedToast(String name) {
+    return '$name bloccato';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name sbloccato';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return 'Hai bloccato $name';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Utenti bloccati';
+
+  @override
+  String get blockedUsersSub =>
+      'Le persone che blocchi non possono scriverti né inviarti richieste';
+
+  @override
+  String get blockedUsersEmpty => 'Non hai bloccato nessuno.';
+
+  @override
+  String get tryAgain => 'Riprova';
+
+  @override
+  String get reportUser => 'Segnala';
+
+  @override
+  String get reportMessage => 'Segnala messaggio';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'Segnala $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'Esaminiamo le segnalazioni entro 24 ore. La persona non saprà chi l\'ha segnalata.';
+
+  @override
+  String get reportReasonHarassment => 'Molestie o bullismo';
+
+  @override
+  String get reportReasonHate => 'Incitamento all\'odio';
+
+  @override
+  String get reportReasonSexual => 'Contenuti sessuali';
+
+  @override
+  String get reportReasonSpam => 'Spam o truffa';
+
+  @override
+  String get reportReasonFakeProfile => 'Profilo falso';
+
+  @override
+  String get reportReasonOther => 'Altro';
+
+  @override
+  String get reportDetailsHint => 'Aggiungi dettagli (facoltativo)';
+
+  @override
+  String get reportSend => 'Invia segnalazione';
+
+  @override
+  String get reportSentToast => 'Grazie, la esamineremo.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return 'Bloccare anche $name?';
+  }
 }

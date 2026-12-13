@@ -1663,4 +1663,97 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get termsOfUseLink => 'Kullanım şartlarını oku';
+
+  @override
+  String get errorBlocked => 'Bu oyuncu müsait değil.';
+
+  @override
+  String get blockUser => 'Engelle';
+
+  @override
+  String get unblockUser => 'Engeli kaldır';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return '$name engellensin mi?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'Birbirinize mesaj ve maç isteği gönderemeyeceksiniz, birbirinizin listelerinde de görünmeyeceksiniz. Karşı tarafa bildirim gitmez.';
+
+  @override
+  String blockedToast(String name) {
+    return 'Engellendi: $name';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return 'Engel kaldırıldı: $name';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return '$name engellendi';
+  }
+
+  @override
+  String get blockedUsersTitle => 'Engellenen kullanıcılar';
+
+  @override
+  String get blockedUsersSub =>
+      'Engellediğin kişiler sana mesaj ya da istek gönderemez';
+
+  @override
+  String get blockedUsersEmpty => 'Kimseyi engellemedin.';
+
+  @override
+  String get tryAgain => 'Tekrar dene';
+
+  @override
+  String get reportUser => 'Şikâyet et';
+
+  @override
+  String get reportMessage => 'Mesajı şikâyet et';
+
+  @override
+  String reportSheetTitle(String name) {
+    return 'Şikâyet et: $name';
+  }
+
+  @override
+  String get reportSheetSub =>
+      'Şikâyetleri 24 saat içinde inceliyoruz. Kimin şikâyet ettiği karşı tarafa söylenmez.';
+
+  @override
+  String get reportReasonHarassment => 'Taciz veya zorbalık';
+
+  @override
+  String get reportReasonHate => 'Nefret söylemi';
+
+  @override
+  String get reportReasonSexual => 'Cinsel içerik';
+
+  @override
+  String get reportReasonSpam => 'Spam veya dolandırıcılık';
+
+  @override
+  String get reportReasonFakeProfile => 'Sahte profil';
+
+  @override
+  String get reportReasonOther => 'Diğer';
+
+  @override
+  String get reportDetailsHint => 'Ayrıntı ekle (isteğe bağlı)';
+
+  @override
+  String get reportSend => 'Şikâyeti gönder';
+
+  @override
+  String get reportSentToast => 'Teşekkürler, inceleyeceğiz.';
+
+  @override
+  String reportAlsoBlockTitle(String name) {
+    return '$name ayrıca engellensin mi?';
+  }
 }

@@ -7,6 +7,8 @@ import '../theme/app_theme.dart';
 import '../theme/design_tokens.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
+import '../widgets/block_user.dart';
+import '../widgets/report_user.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 import '../main.dart' show CourtThemeProvider;
@@ -14,6 +16,7 @@ import 'player_profile_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/data_error_message.dart';
 import '../data/tr_locations.dart' show foldTr;
+import '../utils/uuid.dart';
 
 // ─── Inbox screen ─────────────────────────────────────────────────────────────
 enum _InboxFilter {
@@ -414,7 +417,14 @@ class _InboxTile extends StatelessWidget {
 class ConversationScreen extends StatefulWidget {
   final Conversation conversation;
 
-  const ConversationScreen({super.key, required this.conversation});
+  /// Report entries (menu, long-press a received message); tests turn it on.
+  final bool reportsEnabled;
+
+  const ConversationScreen({
+    super.key,
+    required this.conversation,
+    this.reportsEnabled = kReportsTable,
+  });
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
@@ -544,6 +554,36 @@ class _ConversationScreenState extends State<ConversationScreen> {
     }
   }
 
+  /// Long-press on a received message: "Report message".
+  Future<void> _showMessageActions(ChatMessage msg) async {
+    final cp = CourtThemeProvider.of(context);
+    final report = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: cp.bg,
+      shape: RoundedRectangleBorder(borderRadius: RR.sheetTop),
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+            top: Spacing.sm,
+            bottom: MediaQuery.of(sheetContext).padding.bottom + Spacing.sm),
+        child: ListTile(
+          leading: const Icon(Icons.flag_outlined, color: RallyColors.accent2),
+          title: Text(context.l10n.reportMessage,
+              style: const TextStyle(color: RallyColors.accent2)),
+          onTap: () => Navigator.pop(sheetContext, true),
+        ),
+      ),
+    );
+    if (report != true || !mounted) return;
+    await showReportSheet(
+      context,
+      widget.conversation.other,
+      messageId: msg.id,
+      messageText: msg.text,
+    );
+    // "Also block" may have changed the input bar.
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final cp = CourtThemeProvider.of(context);
@@ -617,6 +657,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
             icon: Icon(Icons.sports_tennis, color: cp.accent),
             onPressed: () =>
                 showMatchRequestSheet(context, widget.conversation.other),
+          ),
+          BlockMenuButton(
+            player: widget.conversation.other,
+            iconColor: cp.text,
+            reportsEnabled: widget.reportsEnabled,
           ),
         ],
         bottom: PreferredSize(
@@ -705,79 +750,97 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     ),
                   ),
                 );
-                // Tap a failed bubble to retry it.
-                return failed
-                    ? GestureDetector(onTap: () => _deliver(msg), child: bubble)
-                    : bubble;
+                // Tap a failed bubble to retry it; long-press a received one
+                // (already on the server) to report it.
+                if (failed) {
+                  return GestureDetector(
+                      onTap: () => _deliver(msg), child: bubble);
+                }
+                if (!isMe &&
+                    !pending &&
+                    isUuid(msg.id) &&
+                    canReportPlayer(widget.conversation.other,
+                        enabled: widget.reportsEnabled)) {
+                  return GestureDetector(
+                      onLongPress: () => _showMessageActions(msg),
+                      child: bubble);
+                }
+                return bubble;
               },
             ),
           ),
 
-          // Input bar
-          Container(
-            padding: EdgeInsets.fromLTRB(
-              Spacing.lg, 10, Spacing.lg,
-              MediaQuery.of(context).padding.bottom + 10,
-            ),
-            decoration: BoxDecoration(
-              color: cp.surface,
-              border: Border(top: BorderSide(color: cp.border)),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    style: RallyType.body.copyWith(color: cp.text),
-                    decoration: InputDecoration(
-                      hintText:
-                        context.l10n.messageHint(widget.conversation.other.name.split(' ').first),
-                      hintStyle: RallyType.body.copyWith(color: cp.muted),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RallyRadius.pill),
-                        borderSide: BorderSide(color: cp.border2),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RallyRadius.pill),
-                        borderSide: BorderSide(color: cp.border2),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RallyRadius.pill),
-                        borderSide: BorderSide(color: cp.accent),
-                      ),
-                      fillColor: cp.surface,
-                      filled: true,
-                    ),
-                    onSubmitted: (_) => _send(),
-                    textInputAction: TextInputAction.send,
-                  ),
-                ),
-                const SizedBox(width: Spacing.sm),
-                GestureDetector(
-                  onTap: _send,
-                  child: Container(
-                    width: 44, height: 44,
-                    decoration: BoxDecoration(
-                      color: cp.accent,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: cp.accent.withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+          // Input bar, or "You blocked X · Unblock" once I blocked them
+          if (kBlocksTable && dataService.isBlockedByMe(_otherId))
+            BlockedChatBar(
+              name: widget.conversation.other.name,
+              onUnblock: () => dataService.unblockUser(_otherId),
+            )
+          else
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                Spacing.lg, 10, Spacing.lg,
+                MediaQuery.of(context).padding.bottom + 10,
+              ),
+              decoration: BoxDecoration(
+                color: cp.surface,
+                border: Border(top: BorderSide(color: cp.border)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      style: RallyType.body.copyWith(color: cp.text),
+                      decoration: InputDecoration(
+                        hintText:
+                          context.l10n.messageHint(widget.conversation.other.name.split(' ').first),
+                        hintStyle: RallyType.body.copyWith(color: cp.muted),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(RallyRadius.pill),
+                          borderSide: BorderSide(color: cp.border2),
                         ),
-                      ],
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(RallyRadius.pill),
+                          borderSide: BorderSide(color: cp.border2),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(RallyRadius.pill),
+                          borderSide: BorderSide(color: cp.accent),
+                        ),
+                        fillColor: cp.surface,
+                        filled: true,
+                      ),
+                      onSubmitted: (_) => _send(),
+                      textInputAction: TextInputAction.send,
                     ),
-                    child: const Icon(
-                      Icons.send_rounded,
-                      color: Colors.white, size: 18),
                   ),
-                ),
-              ],
+                  const SizedBox(width: Spacing.sm),
+                  GestureDetector(
+                    onTap: _send,
+                    child: Container(
+                      width: 44, height: 44,
+                      decoration: BoxDecoration(
+                        color: cp.accent,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: cp.accent.withValues(alpha: 0.35),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white, size: 18),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -3,6 +3,7 @@ import '../utils/text_direction.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/match_request_sheet.dart';
+import '../widgets/block_user.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 import 'messages_screen.dart';
@@ -13,7 +14,10 @@ import '../data/locations.dart';
 class PlayerProfileScreen extends StatelessWidget {
   final Player player;
 
-  const PlayerProfileScreen({super.key, required this.player});
+  /// Whether I blocked a player; defaults to [DataService.isBlockedByMe].
+  final bool Function(String userId)? isBlocked;
+
+  const PlayerProfileScreen({super.key, required this.player, this.isBlocked});
 
   @override
   Widget build(BuildContext context) {
@@ -40,22 +44,32 @@ class PlayerProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Back button
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.arrow_back_ios_new,
-                            size: 14, color: RallyColors.textSecondary),
-                        const SizedBox(width: 4),
-                        Text(l.back,
-                            style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: RallyColors.textSecondary)),
-                      ],
-                    ),
+                  // Back button + block menu (hidden while blocks are off)
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.arrow_back_ios_new,
+                                size: 14, color: RallyColors.textSecondary),
+                            const SizedBox(width: 4),
+                            Text(l.back,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: RallyColors.textSecondary)),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      BlockMenuButton(
+                        player: player,
+                        iconColor: RallyColors.textSecondary,
+                        isBlocked: isBlocked,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 24),
                   Row(
@@ -168,68 +182,77 @@ class PlayerProfileScreen extends StatelessWidget {
             ),
           ),
 
-          // ── CTA ────────────────────────────────────────────────────────────
+          // ── CTA (request + message off once I blocked them) ───────────────
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 100),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: RallyButton(
-                      label: l.requestMatch,
-                      icon: Icons.sports_tennis,
-                      onPressed: () => showMatchRequestSheet(context, player),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 52,
-                    height: 52,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        final existing = dataService.getConversations()
-                            .where((c) => c.other.id == player.id)
-                            .firstOrNull;
-                        final convo = existing ??
-                            Conversation(
-                              id: 'new_${player.id}',
-                              other: player,
-                              messages: const [],
-                            );
-                        Navigator.push(context, MaterialPageRoute(
-                            builder: (_) => ConversationScreen(conversation: convo)));
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        shape: const CircleBorder(),
-                        side: const BorderSide(
-                            color: RallyColors.border2, width: 1.5),
-                      ),
-                      child: const Icon(Icons.chat_bubble_outline, size: 20),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 52,
-                    height: 52,
-                    child: OutlinedButton(
-                      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l.playerSavedSoon),
-                          behavior: SnackBarBehavior.floating,
+            child: ValueListenableBuilder<int>(
+              valueListenable: dataService.cacheVersion,
+              builder: (context, _, __) {
+                final blocked =
+                    (isBlocked ?? dataService.isBlockedByMe)(player.id);
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 100),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: RallyButton(
+                          label: l.requestMatch,
+                          icon: Icons.sports_tennis,
+                          onPressed: blocked
+                              ? null
+                              : () => showMatchRequestSheet(context, player),
                         ),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        shape: const CircleBorder(),
-                        side: const BorderSide(
-                            color: RallyColors.border2, width: 1.5),
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: OutlinedButton(
+                          onPressed: blocked ? null : () {
+                            final existing = dataService.getConversations()
+                                .where((c) => c.other.id == player.id)
+                                .firstOrNull;
+                            final convo = existing ??
+                                Conversation(
+                                  id: 'new_${player.id}',
+                                  other: player,
+                                  messages: const [],
+                                );
+                            Navigator.push(context, MaterialPageRoute(
+                                builder: (_) => ConversationScreen(conversation: convo)));
+                          },
+                          style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            shape: const CircleBorder(),
+                            side: const BorderSide(
+                                color: RallyColors.border2, width: 1.5),
+                          ),
+                          child: const Icon(Icons.chat_bubble_outline, size: 20),
+                        ),
                       ),
-                      child: const Icon(Icons.bookmark_border, size: 20),
-                    ),
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: OutlinedButton(
+                          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(l.playerSavedSoon),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            shape: const CircleBorder(),
+                            side: const BorderSide(
+                                color: RallyColors.border2, width: 1.5),
+                          ),
+                          child: const Icon(Icons.bookmark_border, size: 20),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
