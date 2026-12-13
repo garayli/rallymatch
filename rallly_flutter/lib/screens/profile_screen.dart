@@ -11,8 +11,6 @@ import '../services/push_service.dart';
 import '../main.dart'
     show supabase, CourtThemeProvider, courtThemeNotifier;
 import 'edit_profile_screen.dart';
-import 'reputation_screen.dart';
-import 'achievements_screen.dart';
 import 'notifications_preferences_screen.dart';
 import 'privacy_settings_screen.dart';
 import 'log_result_screen.dart';
@@ -399,22 +397,6 @@ class _ProfileScreenState extends State<ProfileScreen>
           SliverList(
             delegate: SliverChildListDelegate([
               _SettingsSection(title: l.sectionMyGame, cp: cp),
-              _SettingsItem(
-                icon: Icons.star_outline,
-                label: l.reputation,
-                sub: l.reputationSub,
-                cp: cp,
-                onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const ReputationScreen())),
-              ),
-              _SettingsItem(
-                icon: Icons.emoji_events_outlined,
-                label: l.achievements,
-                sub: l.achievementsSub,
-                cp: cp,
-                onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const AchievementsScreen())),
-              ),
               _SettingsItem(
                 icon: Icons.bar_chart,
                 label: l.myResults,

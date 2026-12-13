@@ -92,13 +92,6 @@ class _NotificationPreferencesScreenState extends State<NotificationPreferencesS
             onChanged: (v) => setState(() => _prefs['messages'] = v),
           ).animate().fadeIn(delay: 160.ms),
           _PrefTile(
-            icon: '⭐',
-            title: l.prefNewReviews,
-            subtitle: l.prefNewReviewsSub,
-            value: _prefs['new_reviews']!,
-            onChanged: (v) => setState(() => _prefs['new_reviews'] = v),
-          ).animate().fadeIn(delay: 180.ms),
-          _PrefTile(
             icon: '🏆',
             title: l.prefResultConfirmed,
             subtitle: l.prefResultConfirmedSub,
