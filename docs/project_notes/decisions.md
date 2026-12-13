@@ -252,6 +252,27 @@ Google Play requires an in-app way to delete the account plus a public deletion 
 
 ---
 
+## ADR-019: UGC moderation: blocks enforced in the DB, reports reviewed by hand
+**Date:** 2026-12-13
+**Status:** Proposed. Blocks: `docs/migrations/2026-12-13_blocks.sql` written, not applied yet (`kBlocksTable = false`). Reports: PR 3, not built yet.
+
+### Context
+Google Play's UGC policy requires apps with public profiles and 1:1 chat to let users block others, report users and content, and act on reports. A block that only hides things in the UI does nothing against an old build or a direct API call, and the blocked person must not be told they were blocked.
+
+### Decision
+- **Blocks live in the DB and are enforced there.** `blocks(blocker_id, blocked_id)` cascades with either profile (ADR-014). RLS: you see, add and delete only your own rows; no update.
+- **Writes are refused by a trigger, not by RLS.** `guard_block()` runs BEFORE INSERT and BEFORE UPDATE OF the participant columns on `messages` (sender_id, receiver_id) and `matches` (player1_id, player2_id, any status, so match requests, lobby joins and Log Result are all covered). It raises `user_blocked` if a block exists either way between `auth.uid()` and either participant. Checking both columns stops a direct API call from putting the blocker in the other slot, and the UPDATE OF part stops a guest match from being re-pointed at the blocker later. Status-only updates (accept, decline, cancel, lobby close) don't fire it. Rewriting the permissive insert policies instead would have meant re-stating every existing rule. A trigger adds one rule on its own and gives a distinct error the app maps to `DataError.blocked`. Null ids (guests, ADR-004/005) never match, and calls with no `auth.uid()` skip it. `docs/migrations/2026-12-13_blocks_verify.sql` is a self-checking DO block (always rolls back) that proves each rule.
+- **Notifications use a RESTRICTIVE insert policy**, not a trigger. It is ANDed with the existing policies and only applies to client inserts. SECURITY DEFINER functions (`lobby_on_close`, `delete_my_account`) and the service role (n8n) bypass RLS and keep working.
+- **`my_block_ids()` takes no arguments.** It returns everyone I blocked plus everyone who blocked me, for `auth.uid()` only, as bare ids. A `(a, b)` helper would let anyone ask whether X blocked Y. `list_players` and `my_conversations` leave those ids out. The client only reads its own block rows (`isBlockedByMe`), so the UI can show "You blocked X · Unblock" to the blocker. The blocked side only gets a neutral "This player isn't available."
+- **Reports (PR 3)** go into a `reports` table that clients can insert into but not read. Someone checks them by hand in the Supabase dashboard (daily, act within 24h). No automated moderation.
+
+### Consequences
+- **Positive:** a block holds for every client and build. One trigger function covers three write paths. Lobby/account-deletion triggers and n8n are unaffected.
+- **Negative / deliberately not filtered:** profiles stay publicly readable (a blocked user can still open the blocker's profile by id, but can't message them or send requests). Notifications received before the block stay. Lobby rosters are unchanged. Lobbies created by a blocked user still show up (deferred). The blocked side can work out that they were blocked by calling `my_block_ids()` directly or noticing that the blocker disappeared from their lists. That is inherent to hiding both directions.
+- **How to apply:** a new table where one user writes to another (e.g. reviews targeting a player) should get the same `guard_block` trigger. Any new list of other players should leave out `my_block_ids()`.
+
+---
+
 <!-- Add new ADRs above this line -->
 ---
 

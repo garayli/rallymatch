@@ -505,5 +505,17 @@
   "termsGateTitle": "使用条款",
   "termsGateBody": "请接受使用条款以继续。",
   "termsGateContinue": "继续",
-  "termsOfUseLink": "阅读使用条款"
+  "termsOfUseLink": "阅读使用条款",
+  "errorBlocked": "该球友暂不可用。",
+  "blockUser": "屏蔽",
+  "unblockUser": "取消屏蔽",
+  "blockConfirmTitle": "屏蔽 {name}？",
+  "blockConfirmBody": "你们将无法互发消息或约球请求，也不会再出现在对方的列表中。对方不会收到通知。",
+  "blockedToast": "已屏蔽 {name}",
+  "unblockedToast": "已取消屏蔽 {name}",
+  "blockedChatBar": "你已屏蔽 {name}",
+  "blockedUsersTitle": "已屏蔽的用户",
+  "blockedUsersSub": "被你屏蔽的人无法给你发消息或请求",
+  "blockedUsersEmpty": "你还没有屏蔽任何人。",
+  "tryAgain": "重试"
 }

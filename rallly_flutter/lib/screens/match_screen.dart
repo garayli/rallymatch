@@ -127,7 +127,10 @@ class _MatchScreenState extends State<MatchScreen> {
         .where((s) => s.isUpcoming)
         .take(5)
         .toList();
-    final players = _pager.players;
+    // Hides a player I just blocked; the next fetch leaves them out anyway.
+    final players = _pager.players
+        .where((p) => !dataService.isBlockedByMe(p.id))
+        .toList();
 
     return Scaffold(
       backgroundColor: cp.bg,

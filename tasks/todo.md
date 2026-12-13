@@ -482,13 +482,13 @@ Play UGC policy (support.google.com/googleplay/android-developer/answer/9876937)
 - [ ] Deploy hosting together with PR 3 (page mentions report/block); user adds the Terms URL in Play Console
 
 ### PR 2 — Block
-- [ ] Migration `blocks(blocker_id, blocked_id, created_at, pk(blocker_id, blocked_id))`, both FKs → `profiles(id) on delete cascade`, index on `blocked_id`. RLS: select/delete own; insert `blocker_id = auth.uid() and blocked_id <> auth.uid()`; no update.
+- [ ] (SQL written in `docs/migrations/2026-12-13_blocks.sql`, **user runs it**, then flip `kBlocksTable` + tripwire in `test/block_user_test.dart`) Migration `blocks(blocker_id, blocked_id, created_at, pk(blocker_id, blocked_id))`, both FKs → `profiles(id) on delete cascade`, index on `blocked_id`. RLS: select/delete own; insert `blocker_id = auth.uid() and blocked_id <> auth.uid()`; no update.
 - [ ] `my_block_ids() returns setof uuid` (both directions for `auth.uid()`), `stable security definer set search_path = public`, revoke from public/anon, grant to authenticated. **No two-argument helper** (would reveal who blocked whom).
-- [ ] Writes: `BEFORE INSERT` trigger `guard_block()` (security definer, search_path) on `messages` (receiver_id) and `matches` (player2_id, any status — covers match request, lobby join and Log Result) raising `'blocked'`; null ids (guests) skip.
+- [ ] Writes: trigger `guard_block()` (security definer, search_path), `BEFORE INSERT OR UPDATE OF` the participant columns, on `messages` (sender_id + receiver_id) and `matches` (player1_id + player2_id, any status — covers match request, lobby join and Log Result, and re-pointing a guest match) raising `'user_blocked'`; status-only updates don't fire it; null ids (guests) never match. Self-check: `docs/migrations/2026-12-13_blocks_verify.sql`.
 - [ ] Notifications: `AS RESTRICTIVE` INSERT policy (no block either way between `auth.uid()` and `user_id`). Not a trigger, so `lobby_on_close` and service-role inserts keep working.
 - [ ] Reads: `list_players` and `my_conversations` exclude `my_block_ids()`. Profiles stay public; old notifications and lobby rosters unchanged.
-- [ ] DataService: `blockUser` (insert, then best-effort cancel pending matches between the pair, clear the thread cache, refresh conversations/players, `cacheVersion++`), `unblockUser`, `getBlockedUsers`; `'blocked'` → `DataError.blocked`
-- [ ] UI: "Block" in player profile header menu and chat app-bar menu (confirm dialog). Blocker's open chat shows "You blocked X · Unblock" instead of the input; blocked side only sees the generic send error. "Blocked users" list (Profile → Privacy, bottom sheet) with Unblock.
+- [x] DataService: `blockUser` (insert, then best-effort cancel pending matches between the pair, clear the thread cache, refresh conversations/players, `cacheVersion++`), `unblockUser`, `getBlockedUsers`; `'blocked'` → `DataError.blocked`
+- [x] UI: "Block" in player profile header menu and chat app-bar menu (confirm dialog). Blocker's open chat shows "You blocked X · Unblock" instead of the input; blocked side only sees the generic send error. "Blocked users" list (Profile → Privacy, bottom sheet) with Unblock.
 - Deferred: hiding lobbies created by blocked users; filtering already-received notifications.
 
 ### PR 3 — Report

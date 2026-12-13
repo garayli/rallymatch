@@ -1665,4 +1665,50 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get termsOfUseLink => 'उपयोग की शर्तें पढ़ें';
+
+  @override
+  String get errorBlocked => 'यह खिलाड़ी उपलब्ध नहीं है।';
+
+  @override
+  String get blockUser => 'ब्लॉक करें';
+
+  @override
+  String get unblockUser => 'अनब्लॉक करें';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return '$name को ब्लॉक करें?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'आप एक-दूसरे को संदेश या मैच अनुरोध नहीं भेज पाएँगे, और एक-दूसरे की सूचियों से गायब हो जाएँगे। सामने वाले को इसकी सूचना नहीं दी जाएगी।';
+
+  @override
+  String blockedToast(String name) {
+    return '$name को ब्लॉक किया गया';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$name को अनब्लॉक किया गया';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return 'आपने $name को ब्लॉक किया है';
+  }
+
+  @override
+  String get blockedUsersTitle => 'ब्लॉक किए गए उपयोगकर्ता';
+
+  @override
+  String get blockedUsersSub =>
+      'जिन्हें आपने ब्लॉक किया है वे आपको संदेश या अनुरोध नहीं भेज सकते';
+
+  @override
+  String get blockedUsersEmpty => 'आपने किसी को ब्लॉक नहीं किया है।';
+
+  @override
+  String get tryAgain => 'फिर कोशिश करें';
 }

@@ -3153,6 +3153,78 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kullanım şartlarını oku'**
   String get termsOfUseLink;
+
+  /// No description provided for @errorBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu oyuncu müsait değil.'**
+  String get errorBlocked;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelle'**
+  String get blockUser;
+
+  /// No description provided for @unblockUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli kaldır'**
+  String get unblockUser;
+
+  /// No description provided for @blockConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} engellensin mi?'**
+  String blockConfirmTitle(String name);
+
+  /// No description provided for @blockConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birbirinize mesaj ve maç isteği gönderemeyeceksiniz, birbirinizin listelerinde de görünmeyeceksiniz. Karşı tarafa bildirim gitmez.'**
+  String get blockConfirmBody;
+
+  /// No description provided for @blockedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellendi: {name}'**
+  String blockedToast(String name);
+
+  /// No description provided for @unblockedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engel kaldırıldı: {name}'**
+  String unblockedToast(String name);
+
+  /// No description provided for @blockedChatBar.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} engellendi'**
+  String blockedChatBar(String name);
+
+  /// No description provided for @blockedUsersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellenen kullanıcılar'**
+  String get blockedUsersTitle;
+
+  /// No description provided for @blockedUsersSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engellediğin kişiler sana mesaj ya da istek gönderemez'**
+  String get blockedUsersSub;
+
+  /// No description provided for @blockedUsersEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimseyi engellemedin.'**
+  String get blockedUsersEmpty;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get tryAgain;
 }
 
 class _AppLocalizationsDelegate

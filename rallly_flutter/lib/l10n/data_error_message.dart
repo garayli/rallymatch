@@ -14,6 +14,7 @@ String dataErrorMessage(AppLocalizations l, Object error) {
       DataError.lobbyFull => l.errorLobbyFull,
       DataError.lobbyClosed => l.errorLobbyClosed,
       DataError.deleteAccountFailed => l.errorDeleteAccount,
+      DataError.blocked => l.errorBlocked,
     };
   }
   return l.errorUnknown;

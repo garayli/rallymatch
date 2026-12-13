@@ -1630,4 +1630,49 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get termsOfUseLink => '利用規約を読む';
+
+  @override
+  String get errorBlocked => 'このプレーヤーは利用できません。';
+
+  @override
+  String get blockUser => 'ブロック';
+
+  @override
+  String get unblockUser => 'ブロックを解除';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return '$nameさんをブロックしますか？';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'お互いにメッセージや試合リクエストを送れなくなり、お互いのリストにも表示されなくなります。相手には通知されません。';
+
+  @override
+  String blockedToast(String name) {
+    return '$nameさんをブロックしました';
+  }
+
+  @override
+  String unblockedToast(String name) {
+    return '$nameさんのブロックを解除しました';
+  }
+
+  @override
+  String blockedChatBar(String name) {
+    return '$nameさんをブロックしています';
+  }
+
+  @override
+  String get blockedUsersTitle => 'ブロック中のユーザー';
+
+  @override
+  String get blockedUsersSub => 'ブロックした相手はあなたにメッセージやリクエストを送れません';
+
+  @override
+  String get blockedUsersEmpty => 'ブロックしているユーザーはいません。';
+
+  @override
+  String get tryAgain => '再試行';
 }

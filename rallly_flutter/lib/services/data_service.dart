@@ -24,6 +24,10 @@ enum DataError {
   lobbyFull,
   lobbyClosed,
   deleteAccountFailed,
+
+  /// A block exists between the two players (either direction). Shown with
+  /// a neutral text, so the blocked side never learns they were blocked.
+  blocked,
 }
 
 class DataException implements Exception {
@@ -242,6 +246,26 @@ abstract class DataService {
     required String format,
     CourtType? courtType,
   });
+
+  /// Blocks [userId]: neither side can message or send requests to the
+  /// other, and they drop out of each other's player list and inbox (all
+  /// enforced server-side, ADR-019). Pending requests between the two are
+  /// cancelled on a best-effort basis. Does nothing while [kBlocksTable] is
+  /// false. Throws on failure.
+  Future<void> blockUser(String userId);
+
+  /// Removes my block on [userId]. Does nothing while [kBlocksTable] is
+  /// false. Throws on failure.
+  Future<void> unblockUser(String userId);
+
+  /// Players I blocked, newest block first. Empty while [kBlocksTable] is
+  /// false. Throws on a failed read.
+  Future<List<Player>> getBlockedUsers();
+
+  /// Whether I blocked [userId] (my own block rows only, cached by
+  /// [warmCache] / [refreshLive]). Whether *they* blocked me is never known
+  /// to the client.
+  bool isBlockedByMe(String userId);
 }
 
 /// Whether `matches.court_type` exists in the live DB
@@ -256,6 +280,24 @@ const kMatchCourtTypeColumn = true;
 /// doesn't store it, and existing users get no Terms step. Flip to true once
 /// the migration has run.
 const kTermsAcceptedColumn = false;
+
+/// Whether the `blocks` table and its guards exist in the live DB
+/// (docs/migrations/2026-12-13_blocks.sql). While false every Block entry
+/// point is hidden and no `blocks` query is sent. Flip to true once the
+/// migration has run (and update the tripwire in test/block_user_test.dart).
+const kBlocksTable = false;
+
+/// Maps the `guard_block` trigger's `RAISE EXCEPTION 'user_blocked'` to
+/// [DataError.blocked]; null for any other error.
+DataException? blockedErrorOf(Object error) {
+  if (error is! PostgrestException) return null;
+  const marker = 'user_blocked';
+  final details = error.details;
+  return error.message.contains(marker) ||
+          (details is String && details.contains(marker))
+      ? const DataException(DataError.blocked)
+      : null;
+}
 
 /// The `court_type` part of a `matches` insert: empty when there is no type
 /// or the column doesn't exist yet.
@@ -352,6 +394,7 @@ class MockDataService implements DataService {
         // The constructor's fetch can run before login (uid == null) and
         // cache an empty list — reload once we know who's signed in.
         _refreshNotifications(),
+        _refreshBlocks(),
       ]);
     } catch (e) {
       debugPrint('CACHE WARM ERROR: $e');
@@ -374,6 +417,7 @@ class MockDataService implements DataService {
         _refreshUpcomingSessions(_myNtrp),
         _refreshLobbies(),
         _refreshNotifications(),
+        _refreshBlocks(),
       ]);
       // Only rebuild the IndexedStack tabs when a poll actually saw a change.
       if (_liveSignature() != before) _cacheVersion.value++;
@@ -392,6 +436,7 @@ class MockDataService implements DataService {
         for (final n in _cachedNotifs) '${n.id}:${n.isRead}',
         for (final b in _cachedLobbies)
           '${b.id}:${b.status}:${b.pendingCount}:${b.acceptedCount}',
+        ...(_blockedByMe.toList()..sort()),
       ].join('|');
 
   @override
@@ -418,11 +463,15 @@ class MockDataService implements DataService {
     if (!isUuid(receiverId)) {
       throw const DataException(DataError.recipientNotRegistered);
     }
-    await supabase.from('messages').insert({
-      'sender_id': uid,
-      'receiver_id': receiverId,
-      'text': text,
-    });
+    try {
+      await supabase.from('messages').insert({
+        'sender_id': uid,
+        'receiver_id': receiverId,
+        'text': text,
+      });
+    } on PostgrestException catch (e) {
+      throw blockedErrorOf(e) ?? e;
+    }
     unawaited(analyticsService.logMessageSent());
     // The insert succeeded — a failed re-read must not surface as "unsent"
     // (the user would retry and duplicate it); the next poll catches up.
@@ -1172,7 +1221,7 @@ class MockDataService implements DataService {
         'status': 'pending',
       }).select('id').single();
     } on PostgrestException catch (e) {
-      throw _lobbyError(e) ?? e;
+      throw blockedErrorOf(e) ?? _lobbyError(e) ?? e;
     }
     unawaited(analyticsService.logLobbyJoined(sport: sport, source: source));
     await _notifyMatchRequest(
@@ -1271,15 +1320,20 @@ class MockDataService implements DataService {
   }) async {
     final uid = supabase.auth.currentUser?.id;
     if (uid == null) throw const DataException(DataError.notSignedIn);
-    final inserted = await supabase.from('matches').insert({
-      'player1_id': uid,
-      if (isUuid(opponentId)) 'player2_id': opponentId,
-      'date_time': proposedDate.toUtc().toIso8601String(),
-      'court': court,
-      ...courtTypeInsertFields(courtType),
-      'format': format,
-      'status': 'pending',
-    }).select('id').single();
+    final Map<String, dynamic> inserted;
+    try {
+      inserted = await supabase.from('matches').insert({
+        'player1_id': uid,
+        if (isUuid(opponentId)) 'player2_id': opponentId,
+        'date_time': proposedDate.toUtc().toIso8601String(),
+        'court': court,
+        ...courtTypeInsertFields(courtType),
+        'format': format,
+        'status': 'pending',
+      }).select('id').single();
+    } on PostgrestException catch (e) {
+      throw blockedErrorOf(e) ?? e;
+    }
     unawaited(analyticsService.logMatchRequested(
       format: format,
       opponentType: isUuid(opponentId) ? 'registered' : 'guest',
@@ -1296,6 +1350,134 @@ class MockDataService implements DataService {
 
     await _refreshUpcomingSessions(await _fetchMyNtrp(uid));
     _cacheVersion.value++;
+  }
+
+  // ─── Blocks (ADR-019) ───────────────────────────────────────────────────────
+  /// Ids I blocked. Only my own rows: RLS hides who blocked me.
+  Set<String> _blocks = {};
+
+  /// Whose blocks [_blocks] holds — after an account switch a failed first
+  /// refresh must not show the previous user's blocks.
+  String? _blocksOwner;
+
+  Set<String> get _blockedByMe {
+    final uid = currentUserId;
+    if (_blocksOwner != uid) {
+      _blocks = {};
+      _blocksOwner = uid;
+    }
+    return _blocks;
+  }
+
+  set _blockedByMe(Set<String> ids) {
+    _blocksOwner = currentUserId;
+    _blocks = ids;
+  }
+
+  Future<void> _refreshBlocks() async {
+    if (!kBlocksTable) return;
+    try {
+      final uid = supabase.auth.currentUser?.id;
+      if (uid == null) {
+        _blockedByMe = {};
+        return;
+      }
+      final rows = await supabase
+          .from('blocks')
+          .select('blocked_id')
+          .eq('blocker_id', uid);
+      if (currentUserId != uid) return; // another user signed in meanwhile
+      _blockedByMe = {
+        for (final r in rows) r['blocked_id'] as String,
+      };
+    } catch (e) {
+      // Keep the last good set: a flaky poll must not bring the input back.
+      debugPrint('BLOCKS REFRESH ERROR: $e');
+    }
+  }
+
+  @override
+  bool isBlockedByMe(String userId) => _blockedByMe.contains(userId);
+
+  @override
+  Future<void> blockUser(String userId) async {
+    if (!kBlocksTable) return;
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null) throw const DataException(DataError.notSignedIn);
+    if (!isUuid(userId) || userId == uid) {
+      throw const DataException(DataError.recipientNotRegistered);
+    }
+    try {
+      await supabase
+          .from('blocks')
+          .insert({'blocker_id': uid, 'blocked_id': userId});
+    } on PostgrestException catch (e) {
+      if (e.code != '23505') rethrow; // unique violation: already blocked
+    }
+    _blockedByMe = {..._blockedByMe, userId};
+    // Requests between the two would otherwise stay answerable. The block
+    // already holds, so a refused update must not fail it.
+    try {
+      await supabase
+          .from('matches')
+          .update({'status': 'cancelled'})
+          .eq('status', 'pending')
+          .or('and(player1_id.eq.$uid,player2_id.eq.$userId),'
+              'and(player1_id.eq.$userId,player2_id.eq.$uid)');
+    } catch (e) {
+      debugPrint('BLOCK CANCEL PENDING ERROR: $e');
+    }
+    try {
+      await Future.wait([
+        _refreshConversations(_myNtrp),
+        _refreshUpcomingSessions(_myNtrp),
+      ]);
+    } catch (e) {
+      debugPrint('BLOCK REFRESH ERROR: $e');
+    }
+    _cacheVersion.value++;
+  }
+
+  @override
+  Future<void> unblockUser(String userId) async {
+    if (!kBlocksTable) return;
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null) throw const DataException(DataError.notSignedIn);
+    await supabase
+        .from('blocks')
+        .delete()
+        .eq('blocker_id', uid)
+        .eq('blocked_id', userId);
+    _blockedByMe = {..._blockedByMe}..remove(userId);
+    try {
+      await _refreshConversations(_myNtrp);
+    } catch (e) {
+      debugPrint('UNBLOCK REFRESH ERROR: $e');
+    }
+    _cacheVersion.value++;
+  }
+
+  @override
+  Future<List<Player>> getBlockedUsers() async {
+    if (!kBlocksTable) return [];
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null) return [];
+    final rows = await supabase
+        .from('blocks')
+        .select('blocked_id')
+        .eq('blocker_id', uid)
+        .order('created_at', ascending: false);
+    final ids = [for (final r in rows) r['blocked_id'] as String];
+    if (currentUserId != uid) return []; // another user signed in meanwhile
+    _blockedByMe = ids.toSet();
+    if (ids.isEmpty) return [];
+    final profileRows =
+        await supabase.from('profiles').select().inFilter('id', ids);
+    final byId = {
+      for (final r in profileRows)
+        r['id'] as String: _playerFromRow(Map<String, dynamic>.from(r), _myNtrp),
+    };
+    return [for (final id in ids) if (byId[id] case final p?) p];
   }
 
   /// Tells the requester (player1) that their request was accepted/declined.

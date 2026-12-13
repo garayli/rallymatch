@@ -505,5 +505,17 @@
   "termsGateTitle": "شروط الاستخدام",
   "termsGateBody": "يُرجى قبول شروط الاستخدام للمتابعة.",
   "termsGateContinue": "متابعة",
-  "termsOfUseLink": "اقرأ شروط الاستخدام"
+  "termsOfUseLink": "اقرأ شروط الاستخدام",
+  "errorBlocked": "هذا اللاعب غير متاح.",
+  "blockUser": "حظر",
+  "unblockUser": "إلغاء الحظر",
+  "blockConfirmTitle": "حظر {name}؟",
+  "blockConfirmBody": "لن تتمكنا من تبادل الرسائل أو طلبات المباريات، وسيختفي كلٌّ منكما من قوائم الآخر. لن يتلقى الطرف الآخر أي إشعار.",
+  "blockedToast": "تم حظر {name}",
+  "unblockedToast": "تم إلغاء حظر {name}",
+  "blockedChatBar": "لقد حظرت {name}",
+  "blockedUsersTitle": "المستخدمون المحظورون",
+  "blockedUsersSub": "لا يمكن لمن حظرتهم مراسلتك أو إرسال طلبات إليك",
+  "blockedUsersEmpty": "لم تحظر أحدًا.",
+  "tryAgain": "حاول مرة أخرى"
 }
