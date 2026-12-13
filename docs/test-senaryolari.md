@@ -61,7 +61,7 @@ iOS uygulaması yok ve web'de Firebase anahtarı **yok** (bkz. Bölüm 4); iOS k
 ### 2.3 OTP uzunluğu (en kritik sürüm öncesi ayar)
 Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Providers → Email → **Email OTP length** aynı olmalı.
 - Play'deki **1.0.0 (6) ve öncesi: 8 kutu.** **main kodu (PR #41 sonrası) ve 1.0.0 (7)+: 6 kutu** (`auth_screen.dart:221` `_codeLength = 6`). OTP ekranı metni de "E-posta adresinize 6 haneli kod gönderdik" der.
-- Sürüm durumu (2026-12-13): Play Alpha'da **1.0.0 (10)** ("Maç Başlat" yeniden tasarımı, kort tipi) yüklendi; **1.0.0 (11)** (engelleme, şikâyet, Kullanım Şartları — MOD) 2026-12-13'te incelemeye gönderildi; kortagel.com aynı akşam deploy edildi. Bir sonraki yükleme en az `+11` olmalı (REL-01).
+- Sürüm durumu (2026-12-13): Play Alpha'da **1.0.0 (10)** ("Maç Başlat" yeniden tasarımı, kort tipi) yüklendi; **1.0.0 (11)** (engelleme, şikâyet, Kullanım Şartları — MOD) 2026-12-13'te incelemeye gönderildi; kortagel.com aynı akşam deploy edildi. Production hâlâ kilitli; sıradaki adım Dashboard'da "Apply for production". Bir sonraki yükleme en az `+12` olmalı (REL-01).
 - 8 → 6 geçişi **tamamlandı** (2026-12-12): Supabase Email OTP length = 6, web (kortagel.com) aynı akşam yeniden deploy edildi. Managed publishing şu an **kapalı** (onaylanan sürüm hemen yayına çıkar). Gelecekte kod uzunluğu yine değişirse key_facts → Email'deki sırayı izle (Managed publishing'i önce aç).
 - Yerel debug build (6 kutu) sunucu 8'deyken giriş yapamaz — bu beklenen; testi sunucu ayarıyla eşleşen build ile yap.
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
