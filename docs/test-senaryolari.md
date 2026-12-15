@@ -1159,12 +1159,18 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
 | Sürüm | 1.0.0 (11), Play Alpha (telefon) + main'den release APK (emülatör, aynı uygulama kodu) |
 | Kapsam | Duman testi (kısmi) + MOD |
 | Cihaz(lar) | A = Samsung SM-S938B, Play'den kurulu · B = Android emülatörü (API 37) |
+| Test eden | Uygulama sahibi + Claude (DB ve log kontrolü) |
+| Web adresi / tarayıcı | — (web senaryoları denenmedi; kortagel.com yalnız `curl` ile: açılıyor, "6 haneli kod") |
 | OTP | Supabase 6 / uygulama 6 / canlı web "6 haneli kod" |
+| n8n sonuç-onay workflow'u çalışıyor mu | — (FLOW-03 denenmedi) |
+| Kullanılan test hesapları | A (telefon), B (emülatör); SESS-02'de emülatöre A ile girildi |
 | Genel sonuç | Koşullu geçti: engelleyici hata bulundu ve düzeltildi (aşağıda), kalan duman maddeleri denenmedi |
 
-**Geçti:** ANDR-01 (Play build'de 403 düzeltmeden sonra yok), ANDR-02, REL-01, REL-04, REL-08 (düzeltildi), REL-10 (analyze temiz, 554 test), FLOW-01 (istek → kabul, iki yönde push), MSG-01, MSG-04 (rozet 2 → 0, DB'de okunmamış 0), NOT-02, LOB-01, LOB-03 (katıl → istek → kabul, push; lobi kapatıldı), MOD-02/03 (engelliyken mesaj geçmedi; engel kaldırıldı), MOD-04 (profil şikâyeti, `details` kaydedildi), MOD-05 (iki mesaj şikâyeti, `message_id` + `message_text` kaydedildi), SESS-02 (çıkışta eski oyuncunun push kaydı silindi, yeni hesap kendi verisini gördü).
+**Geçti:** ANDR-01 (Play build'de 403 düzeltmeden sonra yok), ANDR-02, REL-01, REL-04, REL-08 (düzeltildi), REL-07 (webhook'lar → `push` → FCM, `sent: 1`), REL-10 (analyze temiz, 554 test, `flutter build web --release` + deploy başarılı), AUTH-03 (yalnız AND: emülatörde 6 kutu, kodla giriş oldu), FLOW-01 (istek → kabul, iki yönde push), MSG-01, MSG-04 (rozet 2 → 0, DB'de okunmamış 0), NOT-02, LOB-01, LOB-03 (katıl → istek → kabul, push; lobi kapatıldı), MOD-02/03 (engelliyken mesaj geçmedi; engel kaldırıldı), MOD-04 (profil şikâyeti, `details` kaydedildi), MOD-05 (iki mesaj şikâyeti, `message_id` + `message_text` kaydedildi), SESS-02 (çıkışta eski oyuncunun push kaydı silindi, yeni hesap kendi verisini gördü).
 
-**Denenmedi:** AUTH-01/02/09, SIGNUP-04/06, PROF-02, FIND-01/08, FLOW-03, LINK-02, UI-01, WEB-01/02.
+**Denenmedi:** AUTH-03'ün web kısmı, AUTH-01/02/09, SIGNUP-04/06, PROF-02, FIND-01/08, FLOW-03, LINK-02, UI-01, WEB-01/02.
+
+**Bölüm özeti:** kısmi duman testi olduğu için doldurulmadı; sayılar yukarıdaki listede.
 
 **Bulunan hatalar**
 
