@@ -129,7 +129,7 @@ Re-verify these don't regress (see `docs/project_notes/bugs.md`):
 - [ ] **Play upload checklist (do in this order, don't skip):**
   - [x] App created in Play Console as `com.kortagel.app` (2026-11-08; `com.rallymatch.app` was already taken). Code switched to the new ID; `com.kortagel.app` registered in Firebase (confirmed 2026-11-22)
   - [x] Upload the rebuilt AAB to **Internal testing**
-  - [x] (SHA-1 `6D:37:A8:…:63:F7` confirmed on the Android key 2026-11-22) Copy Play's **App signing key certificate** SHA-1 (Play Console → App integrity) → add to the Android API key (`gcloud` command in `key_facts.md`) — else Firebase 403 on Play-installed builds
+  - [x] (2026-11-22 `6D:37…` was the wrong cert; real Play SHA-1 `E3:54…DA:03` added 2026-12-15) Copy Play's **App signing key certificate** SHA-1 (Play Console → App integrity) → add to the Android API key (`gcloud` command in `key_facts.md`) — else Firebase 403 on Play-installed builds
   - [x] (added + deployed 2026-11-22, live file shows 3 fingerprints) Add Play's SHA-256 to `web/.well-known/assetlinks.json`, then `flutter build web --release && firebase deploy --only hosting`
   - [x] (2026-11-22, user) **Release smoke test on a real phone, installed from the Play testing track** (not sideloaded): sign-in OTP, profile, match request, messages, push notification, Firebase events arriving
   - [ ] Data safety form (data-deletion URL `https://kortagel.com/delete-account/`), privacy policy URL, content rating, target audience, store listings (TR + EN)

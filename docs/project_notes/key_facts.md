@@ -78,7 +78,7 @@ SHA-1 fingerprints the Android key allows, and where each comes from (`keytool` 
 |-------------|----------------------|
 | Debug (this PC) | `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android` |
 | Upload | `keytool -list -v -keystore rallly_flutter/android/upload-keystore.jks -alias upload` (password is in `rallly_flutter/android/key.properties`). **Regenerated on the MacBook 2026-10-11** (the Windows keystore was lost); the new SHA-1 was added to the Android key the same day. Backed up in Google Drive. |
-| **Play app signing** | Play's SHA-1 is `6D:37:A8:…:63:F7` (Play Console → Protected with Play → Play Store protection → Play app signing → *App signing key certificate*). ✅ confirmed on the Android key 2026-11-22 |
+| **Play app signing** | Play's real app-signing SHA-1 is `E3:54:EC:…:4F:DA:03` (SHA-256 `CE:66:83:…:90:45`), read with `apksigner verify --print-certs` from the base.apk of a Play-installed copy (`adb shell pm path com.kortagel.app` → `adb pull`). ✅ on the Android key since 2026-12-15. The `6D:37:A8:…:63:F7` recorded on 2026-11-22 is **not** Play's signing cert (origin unknown, kept on the key for now): until 2026-12-15 every Play install got 403 from Firebase Installations, so no FCM token, no push and no analytics — see bugs.md 2026-12-15. Always check against a Play-installed APK, not the console text |
 
 A different PC has a different debug keystore, so its debug builds are blocked until that machine's SHA-1 is added too. The MacBook's (M1 Pro) debug SHA-1 was added on 2026-10-03 via Cloud Console. On macOS, `keytool` is at `/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool`.
 
@@ -162,7 +162,7 @@ Test a new signup without a new inbox: a Gmail `+` alias (`name+test1@gmail.com`
 |-------------|--------------------|
 | Debug (dev MacBook) | ✅ `71:9F:2E:…:40:B7` |
 | Upload key | ✅ added 2026-10-31, deployed 2026-11-22. Keystore lives at `android/app/upload-keystore.jks`; `key.properties` must say `storeFile=app/upload-keystore.jks` (resolved from `android/`) |
-| Play app signing | ✅ `09:AA:8B:…:63:AA` added and deployed 2026-11-22. Found under Play Console → Protected with Play → Play Store protection → Play app signing → *App signing key certificate* |
+| Play app signing | ✅ `CE:66:83:…:90:45` added and deployed 2026-12-15 (phone: `kortagel.com: verified`). The `09:AA:8B:…:63:AA` added 2026-11-22 is not Play's signing cert (same mix-up as the SHA-1 above), so until then app links opened in the browser on Play installs |
 
 After changing `assetlinks.json`: `flutter build web --release && firebase deploy --only hosting`, check `https://kortagel.com/.well-known/assetlinks.json` returns the JSON, then on a device `adb shell pm verify-app-links --re-verify com.kortagel.app` and `adb shell pm get-app-links com.kortagel.app` → `kortagel.com: verified`. Until then Android opens the links in the browser (the web app), not the app.
 
