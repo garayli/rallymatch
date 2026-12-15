@@ -82,23 +82,24 @@ SHA-1 fingerprints the Android key allows, and where each comes from (`keytool` 
 
 A different PC has a different debug keystore, so its debug builds are blocked until that machine's SHA-1 is added too. The MacBook's (M1 Pro) debug SHA-1 was added on 2026-10-03 via Cloud Console. On macOS, `keytool` is at `/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool`.
 
-#### ✅ Done 2026-11-22: Play's app-signing SHA-1 added (steps kept for a re-sign)
+#### ✅ Re-done 2026-12-15: Play's real app-signing SHA-1 added (2026-11-22 attempt used the wrong cert; steps kept for a re-sign)
 
 Repeat only if Play's app-signing key changes (e.g. a key upgrade/re-sign). Google Play re-signs every build it distributes (internal-testing track included) with its own certificate, so if that key changes, Play-installed builds carry a SHA-1 the Android key does not allow. Firebase calls from those builds fail with `403 Requests from this Android client application … are blocked`, while sideloaded builds signed with the debug/upload key keep working — so it stays invisible until testers install from Play.
 
-1. Play Console → your app → Test and release → App integrity → Play app signing → copy the SHA-1 of the **App signing key certificate** (menu names shift between Console versions).
-2. Add it to the Android key. Pass all three fingerprints (the update sets the whole list; lowercase hex, no colons):
+1. Get the SHA-1 Play really signs with from a **Play-installed** copy, not from console text (the 2026-11-22 value copied from the console was wrong): `adb shell pm path com.kortagel.app` → `adb pull <base.apk>` → `apksigner verify --print-certs base.apk` (SHA-1 for the key, SHA-256 for `assetlinks.json`). Play Console → App integrity → Play app signing → *App signing key certificate* should show the same value.
+2. Add it to the Android key. Pass every fingerprint currently on the key (the update sets the whole list; lowercase hex, no colons). Today that is four: debug, upload, Play (`E3:54…`) and the stale `6D:37…`, which can be dropped once confirmed unused:
 
    ```bash
    KEY_ID=$(gcloud services api-keys list --project=rallymatch --filter="displayName:Android" --format="value(uid)")
    gcloud services api-keys update "$KEY_ID" --project=rallymatch \
      --allowed-application=sha1_fingerprint=<DEBUG_SHA1>,package_name=com.kortagel.app \
      --allowed-application=sha1_fingerprint=<UPLOAD_SHA1>,package_name=com.kortagel.app \
-     --allowed-application=sha1_fingerprint=<PLAY_SHA1>,package_name=com.kortagel.app
+     --allowed-application=sha1_fingerprint=<PLAY_SHA1>,package_name=com.kortagel.app \
+     --allowed-application=sha1_fingerprint=<STALE_6D37_SHA1>,package_name=com.kortagel.app
    ```
 
    Or in the Console: Credentials → Android key → Application restrictions → Add an item.
-3. Install from the Play track and confirm Firebase events arrive, then update the table above.
+3. Install from the Play track, restart the app and confirm: no `403` from `Firebase-Installations` in `adb logcat`, and a fresh `push_tokens` row for that account. Then update the table above.
 
 ## Account deletion
 
