@@ -67,7 +67,7 @@ Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Provide
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
 
 ### 2.4 Resend / e-posta limiti
-- Resend ücretsiz: **günde 100, ayda 3.000 e-posta**. Test gününde gereksiz kod isteme; limit dolarsa kod gelmez, uygulama yalnız genel hata gösterir (teşhis: Resend → Emails, Supabase → Logs → Auth).
+- Resend 2026-12-15'ten beri **Pro: günlük limit yok, ayda 50.000 e-posta** (öncesinde ücretsiz: günde 100). Yine de gereksiz kod isteme; kod gelmezse uygulama yalnız genel hata gösterir (teşhis: Resend → Emails, Supabase → Logs → Auth).
 - Supabase'te "Rate limit for sending emails" yüksek tutulmalı (~100/saat).
 - Gmail ve **Outlook/Hotmail** ile en az bir kez dene; kod Gereksiz/Junk'a düşebilir (DMARC 2026-12-06'da eklendi).
 
@@ -1043,7 +1043,7 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
   Beklenen: `flutter analyze` temiz, `flutter test` hepsi geçer; `flutter build web --release` başarılı.
   Kaynak: PR #28; bugs.md "flutter build web fails…"
 - [ ] **REL-11** · P2 · Supabase/Resend planı
-  Beklenen: Free plan sınırları (5 GB egress, 500 MB DB, otomatik yedek yok, 1 hafta hareketsizlikte duraklatma) ve Resend 100/gün beklenen kullanıcıya yetiyor; gerekiyorsa Pro planlandı.
+  Beklenen: Free plan sınırları (5 GB egress, 500 MB DB, otomatik yedek yok, 1 hafta hareketsizlikte duraklatma) yetiyor; gerekiyorsa Supabase Pro planlandı. Resend 2026-12-15'te Pro'ya geçti (günlük limit yok, ayda 50.000).
   Kaynak: key_facts → Supabase
 - [ ] **REL-12** · P1 · Web deploy
   Beklenen: `flutter build web --release && firebase deploy --only hosting` yapıldı; WEB-01…03 geçti; Supabase Site URL / Redirect URL'leri tanımlı.
@@ -1064,7 +1064,7 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
 
 **Giriş / e-posta**
 - OTP 8→6 geçişi: Play'de 1.0.0 (6) ve öncesi 8 kutu, main ve 1.0.0 (7)+ 6 kutu. Flip'ten sonra eski build'ler giriş yapamaz; yerel 6 kutulu build sunucu 8'deyken giriş yapamaz. Sunucu 2026-12-12'den beri 6; açık kalmış bir sekme ya da kurulu PWA önbellekteki 8 kutulu sürümü yeniden yüklenene kadar gösterebilir.
-- Kodlar Gereksiz/Junk'a düşebilir (DMARC 2026-12-06'da eklendi; itibar oluşuyor). Resend ücretsiz limit 100/gün.
+- Kodlar Gereksiz/Junk'a düşebilir (DMARC 2026-12-06'da eklendi; itibar oluşuyor). Resend 2026-12-15'ten beri Pro: günlük limit yok, ayda 50.000.
 - Web'de **Firebase anahtarı yok** (tarayıcı anahtarı 2026-09-21'de silindi; web'de analytics yok); iOS anahtarı da silindi, iOS uygulaması yok. Push ve Clarity yalnız Android.
 
 **Maç sonucu**
@@ -1148,3 +1148,37 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
 | | | | | |
 
 **Karar:** ☐ Yayınla  ☐ Düzeltip yeniden test et  ☐ Beklet — Not:
+
+---
+
+## Sonuç: 2026-12-15 (production öncesi duman testi, kısmi)
+
+| Alan | Değer |
+|---|---|
+| Tarih | 2026-12-15 |
+| Sürüm | 1.0.0 (11), Play Alpha (telefon) + main'den release APK (emülatör, aynı uygulama kodu) |
+| Kapsam | Duman testi (kısmi) + MOD |
+| Cihaz(lar) | A = Samsung SM-S938B, Play'den kurulu · B = Android emülatörü (API 37) |
+| Test eden | Uygulama sahibi + Claude (DB ve log kontrolü) |
+| Web adresi / tarayıcı | — (web senaryoları denenmedi; kortagel.com yalnız `curl` ile: açılıyor, "6 haneli kod") |
+| OTP | Supabase 6 / uygulama 6 / canlı web "6 haneli kod" |
+| n8n sonuç-onay workflow'u çalışıyor mu | — (FLOW-03 denenmedi) |
+| Kullanılan test hesapları | A (telefon), B (emülatör); SESS-02'de emülatöre A ile girildi |
+| Genel sonuç | Koşullu geçti: engelleyici hata bulundu ve düzeltildi (aşağıda), kalan duman maddeleri denenmedi |
+
+**Geçti:** ANDR-01 (Play build'de 403 düzeltmeden sonra yok), ANDR-02, REL-01, REL-04, REL-08 (düzeltildi), REL-07 (webhook'lar → `push` → FCM, `sent: 1`), REL-10 (analyze temiz, 554 test, `flutter build web --release` + deploy başarılı), AUTH-03 (yalnız AND: emülatörde 6 kutu, kodla giriş oldu), FLOW-01 (istek → kabul, iki yönde push), MSG-01, MSG-04 (rozet 2 → 0, DB'de okunmamış 0), NOT-02, LOB-01, LOB-03 (katıl → istek → kabul, push; lobi kapatıldı), MOD-02/03 (engelliyken mesaj geçmedi; engel kaldırıldı), MOD-04 (profil şikâyeti, `details` kaydedildi), MOD-05 (iki mesaj şikâyeti, `message_id` + `message_text` kaydedildi), SESS-02 (çıkışta eski oyuncunun push kaydı silindi, yeni hesap kendi verisini gördü).
+
+**Denenmedi:** AUTH-03'ün web kısmı, AUTH-01/02/09, SIGNUP-04/06, PROF-02, FIND-01/08, FLOW-03, LINK-02, UI-01, WEB-01/02.
+
+**Bölüm özeti:** kısmi duman testi olduğu için doldurulmadı; sayılar yukarıdaki listede.
+
+**Bulunan hatalar**
+
+| ID | Cihaz | Ne oldu | Önem | Hata no / PR |
+|---|---|---|---|---|
+| ANDR-01 / REL-07 / REL-08 | A | Play'den kurulan hiçbir telefonda push yoktu: Firebase Installations 403, FCM token yok, `push_tokens`'ta yalnız 3 eski satır. Firebase anahtarında ve assetlinks'te Play'in gerçek imza sertifikası yoktu. Anahtara SHA-1, assetlinks'e SHA-256 eklendi (yeni build gerekmedi); push uçtan uca doğrulandı. | Engelleyici (düzeltildi) | bugs.md 2026-12-15, PR #60 |
+| — | A | Kabul edilen istek bildiriminde başlık "Maç Kabul Edildi" olur ama metin "…maç yapmak istiyor" kalır (tasarım gereği yalnız başlık/tip değişiyor). | Düşük | — |
+
+**Test verisi (REL-13):** `reports`'ta 3 test şikâyeti (2026-12-15 21:29–21:33, `status = open`) ve iki hesap arasında test maçları/mesajları var; temizlenecek.
+
+**Karar:** ☐ Yayınla  ☑ Kalan duman maddeleri denendikten sonra yayınla  ☐ Beklet

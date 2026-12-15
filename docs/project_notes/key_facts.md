@@ -13,7 +13,7 @@ Project configuration, credentials, and constants.
 
 **Usage snapshot, 2026-12-12** (billing cycle 24 Nov – 24 Dec 2026, Settings → Billing → Usage): 3 MAU, 0.008 GB egress, 27.4 MB database (mostly fixed Postgres overhead), 0 storage / Realtime / Edge Function use.
 
-**Scaling to ~1000 users:** egress is the first Free limit that would be hit. Today's rate (~4-5 MB per user per month) extrapolates to ~4-5 GB/month, and it grows faster than the user count because `warmCache` downloads every profile and `refreshLive` re-reads each user's whole message/match history every 10 s. Fix that first (paginated player list, incremental polling). Upgrade to Pro ($25/month, 250 GB egress, daily backups) mainly for backups once there are real users. The Resend free email quota (100/day, see Email below) breaks before any Supabase limit does.
+**Scaling to ~1000 users:** egress is the first Free limit that would be hit. Today's rate (~4-5 MB per user per month) extrapolates to ~4-5 GB/month, and it grows faster than the user count because `warmCache` downloads every profile and `refreshLive` re-reads each user's whole message/match history every 10 s. Fix that first (paginated player list, incremental polling). Upgrade to Pro ($25/month, 250 GB egress, daily backups) mainly for backups once there are real users. Resend was the first limit to break (free plan: 100 emails/day); moved to **Pro** on 2026-12-15 (see Email below), so egress is now the first limit.
 
 **Data API `max_rows` = 1000** (Settings → Data API). Any unbounded select is silently cut at 1000 rows. **Paging RPCs (applied 2026-12-12, `docs/migrations/2026-12-12_scalable_lists_applied.sql`):** `list_players(...)` (one page of finished profiles + `match_score` + `total_count`, sorts `match`/`ntrp`/`wins`, Turkish-folded search via `fold_tr`), `my_conversations(p_limit)` (inbox: last message + unread per counterpart). Both SECURITY INVOKER, `anon` revoked. The app pages players by 20 and chat threads by 50; notifications list capped at 50 with a separate unread count. Still unbounded: `matches` (ascending), only a problem past 1000 matches per user.
 
@@ -78,27 +78,28 @@ SHA-1 fingerprints the Android key allows, and where each comes from (`keytool` 
 |-------------|----------------------|
 | Debug (this PC) | `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android` |
 | Upload | `keytool -list -v -keystore rallly_flutter/android/upload-keystore.jks -alias upload` (password is in `rallly_flutter/android/key.properties`). **Regenerated on the MacBook 2026-10-11** (the Windows keystore was lost); the new SHA-1 was added to the Android key the same day. Backed up in Google Drive. |
-| **Play app signing** | Play's SHA-1 is `6D:37:A8:…:63:F7` (Play Console → Protected with Play → Play Store protection → Play app signing → *App signing key certificate*). ✅ confirmed on the Android key 2026-11-22 |
+| **Play app signing** | Play's real app-signing SHA-1 is `E3:54:EC:…:4F:DA:03` (SHA-256 `CE:66:83:…:90:45`), read with `apksigner verify --print-certs` from the base.apk of a Play-installed copy (`adb shell pm path com.kortagel.app` → `adb pull`). ✅ on the Android key since 2026-12-15. The `6D:37:A8:…:63:F7` recorded on 2026-11-22 is **not** Play's signing cert (origin unknown, kept on the key for now): until 2026-12-15 every Play install got 403 from Firebase Installations, so no FCM token, no push and no analytics — see bugs.md 2026-12-15. Always check against a Play-installed APK, not the console text |
 
 A different PC has a different debug keystore, so its debug builds are blocked until that machine's SHA-1 is added too. The MacBook's (M1 Pro) debug SHA-1 was added on 2026-10-03 via Cloud Console. On macOS, `keytool` is at `/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool`.
 
-#### ✅ Done 2026-11-22: Play's app-signing SHA-1 added (steps kept for a re-sign)
+#### ✅ Re-done 2026-12-15: Play's real app-signing SHA-1 added (2026-11-22 attempt used the wrong cert; steps kept for a re-sign)
 
 Repeat only if Play's app-signing key changes (e.g. a key upgrade/re-sign). Google Play re-signs every build it distributes (internal-testing track included) with its own certificate, so if that key changes, Play-installed builds carry a SHA-1 the Android key does not allow. Firebase calls from those builds fail with `403 Requests from this Android client application … are blocked`, while sideloaded builds signed with the debug/upload key keep working — so it stays invisible until testers install from Play.
 
-1. Play Console → your app → Test and release → App integrity → Play app signing → copy the SHA-1 of the **App signing key certificate** (menu names shift between Console versions).
-2. Add it to the Android key. Pass all three fingerprints (the update sets the whole list; lowercase hex, no colons):
+1. Get the SHA-1 Play really signs with from a **Play-installed** copy, not from console text (the 2026-11-22 value copied from the console was wrong): `adb shell pm path com.kortagel.app` → `adb pull <base.apk>` → `apksigner verify --print-certs base.apk` (SHA-1 for the key, SHA-256 for `assetlinks.json`). Play Console → App integrity → Play app signing → *App signing key certificate* should show the same value.
+2. Add it to the Android key. Pass every fingerprint currently on the key (the update sets the whole list; lowercase hex, no colons). Today that is four: debug, upload, Play (`E3:54…`) and the stale `6D:37…`, which can be dropped once confirmed unused:
 
    ```bash
    KEY_ID=$(gcloud services api-keys list --project=rallymatch --filter="displayName:Android" --format="value(uid)")
    gcloud services api-keys update "$KEY_ID" --project=rallymatch \
      --allowed-application=sha1_fingerprint=<DEBUG_SHA1>,package_name=com.kortagel.app \
      --allowed-application=sha1_fingerprint=<UPLOAD_SHA1>,package_name=com.kortagel.app \
-     --allowed-application=sha1_fingerprint=<PLAY_SHA1>,package_name=com.kortagel.app
+     --allowed-application=sha1_fingerprint=<PLAY_SHA1>,package_name=com.kortagel.app \
+     --allowed-application=sha1_fingerprint=<STALE_6D37_SHA1>,package_name=com.kortagel.app
    ```
 
    Or in the Console: Credentials → Android key → Application restrictions → Add an item.
-3. Install from the Play track and confirm Firebase events arrive, then update the table above.
+3. Install from the Play track, restart the app and confirm: no `403` from `Firebase-Installations` in `adb logcat`, and a fresh `push_tokens` row for that account. Then update the table above.
 
 ## Account deletion
 
@@ -134,7 +135,7 @@ Login/signup codes are sent by Supabase Auth through Resend. Set up 2026-10-31.
 
 | Item | Value |
 |------|-------|
-| Resend domain | `kortagel.com`, region **eu-west-1** (Ireland). Free plan: 1 domain, 100 emails/day, 3,000/month |
+| Resend domain | `kortagel.com`, region **eu-west-1** (Ireland). **Pro since 2026-12-15** ($20/month, renews on the 15th): 50,000 emails/month, no daily limit, extra $0.90/1,000. Was Free (100/day, 3,000/month) until then |
 | DNS (Cloudflare) | Resend's records: TXT `resend._domainkey` (DKIM), CNAMEs `send` and `rsend` (sending, **DNS only** — a proxied CNAME breaks verification), TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:support@kortagel.com` (added 2026-12-06 — it had been missing since setup, see bugs.md → "Login code lands in Junk"). Reports go to support@ → the owner's Gmail; after ~2 clean weeks move to `p=quarantine`. Receiving: Cloudflare Email Routing is on (MX `route1-3.mx.cloudflare.net`); rule `support@kortagel.com` → the owner's Gmail (active), catch-all disabled. `support@` is the contact address on the privacy policy and `/delete-account/` page. `noreply@` has no inbox |
 | Supabase → Authentication → Emails → SMTP | Custom SMTP **on**: host `smtp.resend.com`, port `465`, user `resend`, password = a Resend API key with Sending access to kortagel.com (stored only in Supabase), sender `noreply@kortagel.com`, name `Korta gel!` |
 | Rate limit | Authentication → Rate Limits → "Rate limit for sending emails": keep it well above the default (e.g. ~100/hour) or a launch day hits it |
@@ -162,7 +163,7 @@ Test a new signup without a new inbox: a Gmail `+` alias (`name+test1@gmail.com`
 |-------------|--------------------|
 | Debug (dev MacBook) | ✅ `71:9F:2E:…:40:B7` |
 | Upload key | ✅ added 2026-10-31, deployed 2026-11-22. Keystore lives at `android/app/upload-keystore.jks`; `key.properties` must say `storeFile=app/upload-keystore.jks` (resolved from `android/`) |
-| Play app signing | ✅ `09:AA:8B:…:63:AA` added and deployed 2026-11-22. Found under Play Console → Protected with Play → Play Store protection → Play app signing → *App signing key certificate* |
+| Play app signing | ✅ `CE:66:83:…:90:45` added and deployed 2026-12-15 (phone: `kortagel.com: verified`). The `09:AA:8B:…:63:AA` added 2026-11-22 is not Play's signing cert (same mix-up as the SHA-1 above), so until then app links opened in the browser on Play installs |
 
 After changing `assetlinks.json`: `flutter build web --release && firebase deploy --only hosting`, check `https://kortagel.com/.well-known/assetlinks.json` returns the JSON, then on a device `adb shell pm verify-app-links --re-verify com.kortagel.app` and `adb shell pm get-app-links com.kortagel.app` → `kortagel.com: verified`. Until then Android opens the links in the browser (the web app), not the app.
 
@@ -232,6 +233,7 @@ Param values are canonical (Turkish data values, ADR-011), never localized label
   - **1.0.0 (9)**: PR #50 fixes (inbox Turkish search, past-time block on "Maç Başlat"/lobby and at send in the match request sheet, Log Result starts without an opponent, result notification rewritten after confirm/dispute); release notes en-US + tr-TR in `docs/release_notes/1.0.0-9.txt`; built from main `ab998f5` + version bump, sent for review on the Alpha track 2026-12-12; web (kortagel.com) deployed from the same commit the same evening. Approved and published 2026-12-13.
   - **1.0.0 (10)**: "Maç Başlat" redesign (PR #53: collapsing player picker, court dropdown, court type Açık/Kapalı/Fark etmez stored in `matches.court_type`); release notes en-US + tr-TR in `docs/release_notes/1.0.0-10.txt`; built from main `bf762dd` + version bump, sent for review on the Alpha track 2026-12-13; web deployed from the same commit.
   - **1.0.0 (11)**: Play UGC requirements (PR #56 Terms of Use acceptance, PR #58 block + report, ADR-019/020; migrations terms_accepted_at, blocks, reports applied 2026-12-13 and verified); privacy policy gained block/report lines (13 Dec 2026); release notes en-US + tr-TR in `docs/release_notes/1.0.0-11.txt`; built from main `be93cd9` + version bump, sent for review on the Alpha track 2026-12-13 (100%, managed publishing off) together with a new content-rating questionnaire (Social; block + report = Yes, chat moderation = No; Germany USK 16+ → 12+, others unchanged); web (kortagel.com, privacy + terms pages) deployed from the release branch the same evening. Production access applied for 2026-12-14 00:00 (Dashboard → Apply for production; Google says usually ≤7 days, answer by email to the account owner). Answers summarised in `tasks/todo.md` → closed-test feedback log.
+  - **Production 1.0.0 (11)**: production access granted 2026-12-15. Same bundle as Alpha (11), promoted from the library; sent for review 2026-12-15 with **managed publishing on** (approved release waits for a manual Publish); **approved and published the same day (2026-12-15)** — first public release. Countries: all 178 listed + "rest of world". Full rollout (Play allows no staged rollout on a first production release; use staged rollout from the next update). Release notes en-US + tr-TR in `docs/release_notes/1.0.0-11-production.txt`. Before sending: Play signing fingerprints fixed (bugs.md 2026-12-15, PR #60) and a partial smoke test recorded in `docs/test-senaryolari.md`.
   - The privacy policy with the Clarity text was deployed before the first of these.
 - Uploading: every new upload needs a higher `+N` in `pubspec.yaml`; Play rejects a bundle whose code is already used, and a draft that still includes the previous bundle fails with a "shadowed by higher version code" error until the old one is removed from it. The Play upload field can't be driven from the in-app browser (the page blocks fetching local files), so the `.aab` is dragged in by hand.
 - Play developer profile (privacy): account declared **non-trader** on 2026-11-25 (as a trader, EU DSA rules show the legal name, address and phone publicly). Public developer email is `support@kortagel.com`. Keep personal names and numbers out of public fields (the developer name, the profile phone, the privacy policy, which names the data controller only as "L. Garaylı"). If the app ever earns money (paid features, ads, in-app purchases), the account has to be switched back to trader.

@@ -584,3 +584,10 @@ Not fixable from the repo — DNS, Resend and mailbox steps (also in the PR that
 ### Prevention
 After any DNS change on kortagel.com, re-run the DMARC/DKIM lookups (`curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=_dmarc.kortagel.com&type=TXT'`); `dig +short` from the dev MacBook sandbox returns nothing even for records that exist, so don't trust an empty `dig`. key_facts must reflect what DNS actually returns, not what was intended.
 
+
+## 2026-12-15 — No push on any Play-installed phone (wrong Play SHA-1 on the Firebase key)
+
+**Symptom:** messages and match requests never raised a notification. `push` edge function answered `{"skipped":"no devices"}`; `push_tokens` held only 3 rows (emulator/debug builds) for ~21 testers.
+**Cause:** the Android API key (and `assetlinks.json`) carried a fingerprint recorded as "Play app signing" (`6D:37…` / `09:AA…`) that isn't the certificate Play actually signs with. Play installs got `403 PERMISSION_DENIED` from `firebaseinstallations.googleapis.com`, so `getToken()` failed silently (`PUSH REGISTER ERROR` is only a debugPrint). Sideloaded/upload-key builds worked, which hid it.
+**Fix:** read the real cert from a Play-installed APK (`adb pull` of base.apk → `apksigner verify --print-certs`): SHA-1 `E3:54…DA:03` added to the key, SHA-256 `CE:66…90:45` added to assetlinks + hosting deploy. Phone registered its token on next start; `pm get-app-links` → verified. No new build needed.
+**Prevention:** after any signing change, check the 403-free log and a `push_tokens` row from a phone that installed from Play (REL-08 / ANDR-01 on the Play build, not a sideloaded one).
