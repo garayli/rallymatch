@@ -67,7 +67,7 @@ Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Provide
 - Test sırasında hangi aşamada olduğunu sonuç tablosuna yaz.
 
 ### 2.4 Resend / e-posta limiti
-- Resend ücretsiz: **günde 100, ayda 3.000 e-posta**. Test gününde gereksiz kod isteme; limit dolarsa kod gelmez, uygulama yalnız genel hata gösterir (teşhis: Resend → Emails, Supabase → Logs → Auth).
+- Resend 2026-12-15'ten beri **Pro: günlük limit yok, ayda 50.000 e-posta** (öncesinde ücretsiz: günde 100). Yine de gereksiz kod isteme; kod gelmezse uygulama yalnız genel hata gösterir (teşhis: Resend → Emails, Supabase → Logs → Auth).
 - Supabase'te "Rate limit for sending emails" yüksek tutulmalı (~100/saat).
 - Gmail ve **Outlook/Hotmail** ile en az bir kez dene; kod Gereksiz/Junk'a düşebilir (DMARC 2026-12-06'da eklendi).
 
@@ -1043,7 +1043,7 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
   Beklenen: `flutter analyze` temiz, `flutter test` hepsi geçer; `flutter build web --release` başarılı.
   Kaynak: PR #28; bugs.md "flutter build web fails…"
 - [ ] **REL-11** · P2 · Supabase/Resend planı
-  Beklenen: Free plan sınırları (5 GB egress, 500 MB DB, otomatik yedek yok, 1 hafta hareketsizlikte duraklatma) ve Resend 100/gün beklenen kullanıcıya yetiyor; gerekiyorsa Pro planlandı.
+  Beklenen: Free plan sınırları (5 GB egress, 500 MB DB, otomatik yedek yok, 1 hafta hareketsizlikte duraklatma) yetiyor; gerekiyorsa Supabase Pro planlandı. Resend 2026-12-15'te Pro'ya geçti (günlük limit yok, ayda 50.000).
   Kaynak: key_facts → Supabase
 - [ ] **REL-12** · P1 · Web deploy
   Beklenen: `flutter build web --release && firebase deploy --only hosting` yapıldı; WEB-01…03 geçti; Supabase Site URL / Redirect URL'leri tanımlı.
