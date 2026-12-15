@@ -1,0 +1,14 @@
+<en-US>
+Welcome to Korta gel! Find tennis players at your level near you.
+• Browse players by level and location, send a match request or join an open lobby.
+• Chat with players and get notified about requests, messages and results.
+• Log match results and keep your history.
+• Available in 12 languages.
+</en-US>
+<tr-TR>
+Korta gel!'e hoş geldiniz! Yakınınızda, seviyenize uygun tenis oyuncuları bulun.
+• Oyuncuları seviye ve konuma göre keşfedin, maç isteği gönderin ya da açık bir lobiye katılın.
+• Oyuncularla mesajlaşın; istek, mesaj ve sonuç bildirimleri alın.
+• Maç sonuçlarını kaydedin, geçmişinizi tutun.
+• 12 dilde kullanılabilir.
+</tr-TR>
