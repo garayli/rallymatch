@@ -1064,7 +1064,7 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
 
 **Giriş / e-posta**
 - OTP 8→6 geçişi: Play'de 1.0.0 (6) ve öncesi 8 kutu, main ve 1.0.0 (7)+ 6 kutu. Flip'ten sonra eski build'ler giriş yapamaz; yerel 6 kutulu build sunucu 8'deyken giriş yapamaz. Sunucu 2026-12-12'den beri 6; açık kalmış bir sekme ya da kurulu PWA önbellekteki 8 kutulu sürümü yeniden yüklenene kadar gösterebilir.
-- Kodlar Gereksiz/Junk'a düşebilir (DMARC 2026-12-06'da eklendi; itibar oluşuyor). Resend ücretsiz limit 100/gün.
+- Kodlar Gereksiz/Junk'a düşebilir (DMARC 2026-12-06'da eklendi; itibar oluşuyor). Resend 2026-12-15'ten beri Pro: günlük limit yok, ayda 50.000.
 - Web'de **Firebase anahtarı yok** (tarayıcı anahtarı 2026-09-21'de silindi; web'de analytics yok); iOS anahtarı da silindi, iOS uygulaması yok. Push ve Clarity yalnız Android.
 
 **Maç sonucu**
