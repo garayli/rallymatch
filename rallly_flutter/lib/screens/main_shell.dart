@@ -17,6 +17,8 @@ import 'messages_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'create_game_screen.dart';
+import 'open_lobby_screen.dart';
+import 'open_matches_screen.dart';
 import '../l10n/l10n.dart';
 
 class MainShell extends StatefulWidget {
@@ -36,12 +38,18 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   // v2 key so users see the new onboarding tour once
   static const _prefsKey = 'onboarding_seen_v2';
-  List<bool> _seen = List.filled(4, true);
+
+  /// Prefs id of each tab's tour, in nav order. Ids were tab indices before
+  /// Açık Maçlar came in as tab 1, so the old tabs keep theirs and the new
+  /// one got '4': existing users only see the new tab's tour.
+  static const _seenIds = ['0', '4', '1', '2', '3'];
+  List<bool> _seen = List.filled(_seenIds.length, true);
   bool _prefsLoaded = false;
   bool _cacheLoaded = false;
 
   static const _screens = [
     MatchScreen(),
+    OpenMatchesScreen(),
     MessagesScreen(),
     NotificationsScreen(),
     ProfileScreen(),
@@ -119,7 +127,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final seenIndices = prefs.getStringList(_prefsKey) ?? [];
     if (!mounted) return;
     setState(() {
-      _seen = List.generate(4, (i) => seenIndices.contains('$i'));
+      _seen = [for (final id in _seenIds) seenIndices.contains(id)];
       _prefsLoaded = true;
     });
     _maybeAskClarityConsent();
@@ -129,8 +137,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     setState(() => _seen[tabIndex] = true);
     final prefs = await SharedPreferences.getInstance();
     final seenIndices = prefs.getStringList(_prefsKey) ?? [];
-    if (!seenIndices.contains('$tabIndex')) {
-      seenIndices.add('$tabIndex');
+    final id = _seenIds[tabIndex];
+    if (!seenIndices.contains(id)) {
+      seenIndices.add(id);
       await prefs.setStringList(_prefsKey, seenIndices);
     }
     if (tabIndex == 0) _maybeAskClarityConsent();
@@ -167,12 +176,15 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         ],
       ),
 
-      // FAB — visible only on Discover (tab 0)
-      floatingActionButton: _currentIndex == 0
+      // FAB on Rakip Bul (every kind of game) and Açık Maçlar (an open one).
+      floatingActionButton: _currentIndex <= 1
           ? FloatingActionButton.extended(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const CreateGameScreen()),
+                MaterialPageRoute(
+                    builder: (_) => _currentIndex == 0
+                        ? const CreateGameScreen()
+                        : const OpenLobbyScreen()),
               ),
               backgroundColor: cp.accent,
               foregroundColor: Colors.white,
@@ -218,6 +230,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                         cp: cp,
                         onTap: () => setState(() => _currentIndex = 0),
                       ),
+                      _NavItem(
+                        icon: Icons.groups_outlined,
+                        activeIcon: Icons.groups,
+                        label: context.l10n.navOpenMatches,
+                        active: _currentIndex == 1,
+                        cp: cp,
+                        onTap: () => setState(() => _currentIndex = 1),
+                      ),
                       // No render object in between, so _NavItem's Expanded
                       // still sizes against the Row.
                       ValueListenableBuilder<int>(
@@ -226,28 +246,28 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                           icon: Icons.chat_bubble_outline,
                           activeIcon: Icons.chat_bubble,
                           label: context.l10n.navMessages,
-                          active: _currentIndex == 1,
+                          active: _currentIndex == 2,
                           badge: unreadMessages,
                           cp: cp,
-                          onTap: () => setState(() => _currentIndex = 1),
+                          onTap: () => setState(() => _currentIndex = 2),
                         ),
                       ),
                       _NavItem(
                         icon: Icons.notifications_outlined,
                         activeIcon: Icons.notifications,
                         label: context.l10n.navNotifications,
-                        active: _currentIndex == 2,
+                        active: _currentIndex == 3,
                         badge: unreadCount,
                         cp: cp,
-                        onTap: () => setState(() => _currentIndex = 2),
+                        onTap: () => setState(() => _currentIndex = 3),
                       ),
                       _NavItem(
                         icon: Icons.person_outline,
                         activeIcon: Icons.person,
                         label: context.l10n.navProfile,
-                        active: _currentIndex == 3,
+                        active: _currentIndex == 4,
                         cp: cp,
-                        onTap: () => setState(() => _currentIndex = 3),
+                        onTap: () => setState(() => _currentIndex = 4),
                       ),
                     ],
                   ),
@@ -304,6 +324,9 @@ class _NavItem extends StatelessWidget {
             const SizedBox(height: Spacing.xs),
             Text(
               label,
+              // Five tabs at 360dp: long translations ellipsize, never wrap.
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w600,

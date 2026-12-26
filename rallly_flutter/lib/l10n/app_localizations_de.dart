@@ -102,7 +102,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get courtThemeGrass => 'Rasen';
 
   @override
-  String get navFindOpponent => 'Gegner finden';
+  String get navFindOpponent => 'Gegner';
+
+  @override
+  String get navOpenMatches => 'Matches';
+
+  @override
+  String get openMatchesTitle => 'Offene Matches';
+
+  @override
+  String get openMatchesMine => 'MEINE OFFENEN MATCHES';
+
+  @override
+  String get openMatchesOthers => 'WEITERE OFFENE MATCHES';
+
+  @override
+  String get openMatchesSport => 'Sport';
+
+  @override
+  String get openMatchesDate => 'Datum';
+
+  @override
+  String get openMatchesNext7Days => 'Nächste 7 Tage';
+
+  @override
+  String get openMatchesSortSoonest => 'Nächster Termin zuerst';
+
+  @override
+  String get openMatchesSortMostSpots => 'Meiste freie Plätze';
+
+  @override
+  String get openMatchesNoFilterMatch =>
+      'Keine offenen Matches passen zu diesen Filtern.';
+
+  @override
+  String get openMatchesNoOthers =>
+      'Gerade haben keine anderen Spieler offene Matches.';
 
   @override
   String get navMessages => 'Chats';
@@ -376,10 +411,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get map => 'Karte';
 
   @override
-  String get openLobbiesHeader => 'OFFENE LOBBYS';
-
-  @override
-  String get createLobby => 'Lobby erstellen';
+  String get openLobbiesEmpty =>
+      'Gerade keine offenen Matches. Starte eins und lass andere mitspielen.';
 
   @override
   String get nearbyPlayersEyebrow => 'SPIELER IN DER NÄHE';
@@ -461,7 +494,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return 'Beitrittsanfrage an die $sport-Lobby gesendet!';
+    return 'Beitrittsanfrage für das $sport-Match gesendet!';
   }
 
   @override
@@ -932,15 +965,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lobbyCreated =>
-      'Offene Lobby erstellt! Spieler können jetzt beitreten.';
+      'Offenes Match erstellt! Spieler können jetzt beitreten.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'Lobby konnte nicht erstellt werden: $reason';
+    return 'Match konnte nicht erstellt werden: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'Offene Lobby';
+  String get openLobbyTitle => 'Offenes Match';
 
   @override
   String get openLobbyHeadline => 'Offenen Termin erstellen';
@@ -975,13 +1008,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'z. B. „Eigene Bälle mitbringen, entspanntes Spiel, Anfänger willkommen“';
 
   @override
-  String get openLobbyPublic => 'Öffentliche Lobby';
+  String get openLobbyPublic => 'Öffentliches Match';
 
   @override
   String get openLobbyPublicSub => 'Jeder kann anfragen mitzuspielen';
 
   @override
-  String get openLobbyCreateButton => 'Lobby erstellen 🎾';
+  String get openLobbyCreateButton => 'Match eröffnen 🎾';
 
   @override
   String get onboardingGotIt => 'Verstanden!';
@@ -996,6 +1029,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'Filtern, entdecken, ab auf den Platz.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'Sieh Matches, die noch Spieler suchen, und frag mit einem Tippen an.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'Eröffne dein eigenes Match und lass andere anfragen.';
 
   @override
   String get onboardingMessages1 =>
@@ -1376,27 +1417,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get defeat => 'Niederlage';
 
   @override
-  String get errorOwnLobby => 'Das ist deine eigene Lobby';
+  String get errorOwnLobby => 'Das ist dein eigenes Match';
 
   @override
   String get errorAlreadyRequested =>
-      'Du hast bereits angefragt, dieser Lobby beizutreten';
+      'Du hast bereits angefragt, diesem Match beizutreten';
 
   @override
-  String get lobbyYours => 'Deine Lobby';
+  String get lobbyYours => 'Dein Match';
 
   @override
   String get lobbyRequested => 'Anfrage gesendet';
 
   @override
   String get errorLobbyQueueFull =>
-      'Diese Lobby hat das Limit an wartenden Anfragen erreicht. Versuch es erneut, sobald der Organisator einige beantwortet hat.';
+      'Dieses Match hat das Limit an wartenden Anfragen erreicht. Versuch es erneut, sobald der Organisator einige beantwortet hat.';
 
   @override
-  String get errorLobbyFull => 'Diese Lobby ist voll besetzt.';
+  String get errorLobbyFull => 'Dieses Match ist voll besetzt.';
 
   @override
-  String get errorLobbyClosed => 'Diese Lobby nimmt keine Anfragen mehr an.';
+  String get errorLobbyClosed => 'Dieses Match nimmt keine Anfragen mehr an.';
 
   @override
   String get openLobbyFormat => 'Matchart';
@@ -1420,7 +1461,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'Lobby verwalten';
+  String get lobbyManageTitle => 'Match verwalten';
 
   @override
   String get lobbyPendingSection => 'Wartende Anfragen';
@@ -1448,24 +1489,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name wird aus der Lobby entfernt, das Match wird abgesagt und die Person wird benachrichtigt.';
+    return '$name wird entfernt, die Teilnahme wird abgesagt und die Person wird benachrichtigt.';
   }
 
   @override
-  String get lobbyClose => 'Lobby schließen';
+  String get lobbyClose => 'Match schließen';
 
   @override
-  String get lobbyCloseTitle => 'Diese Lobby schließen?';
+  String get lobbyCloseTitle => 'Dieses Match schließen?';
 
   @override
   String get lobbyCloseBody =>
       'Keine neuen Anfragen, wartende Anfragen werden abgelehnt. Bereits angenommene Matches bleiben bestehen.';
 
   @override
-  String get lobbyClosedDone => 'Lobby geschlossen.';
+  String get lobbyClosedDone => 'Match geschlossen.';
 
   @override
-  String get lobbyRemovedDone => 'Spieler aus der Lobby entfernt.';
+  String get lobbyRemovedDone => 'Spieler aus dem Match entfernt.';
 
   @override
   String get lobbyAcceptedDone => 'Anfrage angenommen.';
@@ -1498,7 +1539,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return 'Lust auf $sport? 🎾 $when · $court\nKomm in die Korta gel!-Lobby: $link';
+    return 'Lust auf $sport? 🎾 $when · $court\nKomm zum Korta gel!-Match: $link';
   }
 
   @override
@@ -1506,7 +1547,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Einladungslink kopiert – füg ihn in WhatsApp ein.';
 
   @override
-  String get lobbyLinkTitle => 'Lobby-Einladung';
+  String get lobbyLinkTitle => 'Match-Einladung';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1514,18 +1555,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'Diese Lobby ist nicht mehr offen';
+  String get lobbyLinkUnavailable => 'Dieses Match ist nicht mehr offen';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'Sie wurde vielleicht geschlossen oder entfernt. Schau dir die anderen offenen Lobbys an.';
+      'Es wurde vielleicht geschlossen oder entfernt. Schau dir die anderen offenen Matches an.';
 
   @override
-  String get lobbyLinkBrowse => 'Offene Lobbys ansehen';
+  String get lobbyLinkBrowse => 'Offene Matches ansehen';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'Lobby konnte nicht geladen werden. Prüf deine Verbindung und versuche es erneut.';
+      'Match konnte nicht geladen werden. Prüf deine Verbindung und versuche es erneut.';
 
   @override
   String get lobbyLinkRetry => 'Erneut versuchen';
@@ -1597,7 +1638,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Dein Profil, deine Matches, Nachrichten und Mitteilungen werden dauerhaft gelöscht. Deine offenen Matches und alle von dir erstellten Lobbys werden abgesagt, und die anderen Spieler werden informiert. Das kann nicht rückgängig gemacht werden.';
+      'Dein Profil, deine Matches, Nachrichten und Mitteilungen werden dauerhaft gelöscht. Deine ausstehenden und offenen Matches werden abgesagt, und die anderen Spieler werden informiert. Das kann nicht rückgängig gemacht werden.';
 
   @override
   String get deleteAccountWord => 'LÖSCHEN';

@@ -105,6 +105,41 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navFindOpponent => 'Adversários';
 
   @override
+  String get navOpenMatches => 'Partidas';
+
+  @override
+  String get openMatchesTitle => 'Partidas abertas';
+
+  @override
+  String get openMatchesMine => 'MINHAS PARTIDAS ABERTAS';
+
+  @override
+  String get openMatchesOthers => 'OUTRAS PARTIDAS ABERTAS';
+
+  @override
+  String get openMatchesSport => 'Esporte';
+
+  @override
+  String get openMatchesDate => 'Data';
+
+  @override
+  String get openMatchesNext7Days => 'Próximos 7 dias';
+
+  @override
+  String get openMatchesSortSoonest => 'Mais próximas';
+
+  @override
+  String get openMatchesSortMostSpots => 'Mais vagas livres';
+
+  @override
+  String get openMatchesNoFilterMatch =>
+      'Nenhuma partida aberta corresponde a esses filtros.';
+
+  @override
+  String get openMatchesNoOthers =>
+      'No momento, nenhum outro jogador tem partidas abertas.';
+
+  @override
   String get navMessages => 'Mensagens';
 
   @override
@@ -377,10 +412,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get map => 'Mapa';
 
   @override
-  String get openLobbiesHeader => 'SALAS ABERTAS';
-
-  @override
-  String get createLobby => 'Criar sala';
+  String get openLobbiesEmpty =>
+      'Nenhuma partida aberta agora. Crie uma e deixe outros jogadores entrarem.';
 
   @override
   String get nearbyPlayersEyebrow => 'JOGADORES PERTO';
@@ -462,7 +495,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return 'Pedido enviado para a sala de $sport!';
+    return 'Pedido enviado para a partida de $sport!';
   }
 
   @override
@@ -929,15 +962,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lobbyCreated =>
-      'Sala aberta criada! Os jogadores já podem entrar.';
+      'Partida aberta criada! Os jogadores já podem entrar.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'Não foi possível criar a sala: $reason';
+    return 'Não foi possível criar a partida: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'Sala aberta';
+  String get openLobbyTitle => 'Partida aberta';
 
   @override
   String get openLobbyHeadline => 'Crie um horário aberto';
@@ -972,13 +1005,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'ex.: \"Traga suas bolas, jogo tranquilo, iniciantes são bem-vindos\"';
 
   @override
-  String get openLobbyPublic => 'Sala pública';
+  String get openLobbyPublic => 'Partida pública';
 
   @override
   String get openLobbyPublicSub => 'Qualquer pessoa pode pedir para entrar';
 
   @override
-  String get openLobbyCreateButton => 'Criar sala 🎾';
+  String get openLobbyCreateButton => 'Abrir partida 🎾';
 
   @override
   String get onboardingGotIt => 'Entendi!';
@@ -992,6 +1025,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'Filtre, explore e vá para a quadra.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'Veja partidas que procuram jogadores e peça para entrar com um toque.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'Abra sua própria partida e deixe outros jogadores pedirem para entrar.';
 
   @override
   String get onboardingMessages1 =>
@@ -1373,26 +1414,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get defeat => 'Derrota';
 
   @override
-  String get errorOwnLobby => 'Esta é a sua própria sala';
+  String get errorOwnLobby => 'Esta é a sua própria partida';
 
   @override
-  String get errorAlreadyRequested => 'Você já pediu para entrar nesta sala';
+  String get errorAlreadyRequested => 'Você já pediu para entrar nesta partida';
 
   @override
-  String get lobbyYours => 'Sua sala';
+  String get lobbyYours => 'Sua partida';
 
   @override
   String get lobbyRequested => 'Pedido enviado';
 
   @override
   String get errorLobbyQueueFull =>
-      'Esta sala atingiu o limite de pedidos em espera. Tente de novo quando o organizador responder alguns.';
+      'Esta partida atingiu o limite de pedidos em espera. Tente de novo quando o organizador responder alguns.';
 
   @override
-  String get errorLobbyFull => 'A lista desta sala está completa.';
+  String get errorLobbyFull => 'A lista desta partida está completa.';
 
   @override
-  String get errorLobbyClosed => 'Esta sala não aceita mais pedidos.';
+  String get errorLobbyClosed => 'Esta partida não aceita mais pedidos.';
 
   @override
   String get openLobbyFormat => 'Tipo de partida';
@@ -1416,7 +1457,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'Gerenciar sala';
+  String get lobbyManageTitle => 'Gerenciar partida';
 
   @override
   String get lobbyPendingSection => 'Pedidos em espera';
@@ -1444,24 +1485,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name será removido da sala, a partida será cancelada e a pessoa será avisada.';
+    return '$name será removido da partida, a participação será cancelada e a pessoa será avisada.';
   }
 
   @override
-  String get lobbyClose => 'Fechar sala';
+  String get lobbyClose => 'Fechar partida';
 
   @override
-  String get lobbyCloseTitle => 'Fechar esta sala?';
+  String get lobbyCloseTitle => 'Fechar esta partida?';
 
   @override
   String get lobbyCloseBody =>
       'Sem novos pedidos, e os pedidos em espera serão recusados. As partidas já aceitas continuam.';
 
   @override
-  String get lobbyClosedDone => 'Sala fechada.';
+  String get lobbyClosedDone => 'Partida fechada.';
 
   @override
-  String get lobbyRemovedDone => 'Jogador removido da sala.';
+  String get lobbyRemovedDone => 'Jogador removido da partida.';
 
   @override
   String get lobbyAcceptedDone => 'Pedido aceito.';
@@ -1494,14 +1535,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return 'Bora de $sport? 🎾 $when · $court\nEntre na sala do Korta gel!: $link';
+    return 'Bora de $sport? 🎾 $when · $court\nEntre na partida do Korta gel!: $link';
   }
 
   @override
   String get lobbyLinkCopied => 'Link copiado — cole no WhatsApp.';
 
   @override
-  String get lobbyLinkTitle => 'Convite para sala';
+  String get lobbyLinkTitle => 'Convite para partida';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1509,18 +1550,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'Esta sala não está mais aberta';
+  String get lobbyLinkUnavailable => 'Esta partida não está mais aberta';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'Ela pode ter sido fechada ou removida. Dê uma olhada nas outras salas abertas.';
+      'Ela pode ter sido fechada ou removida. Dê uma olhada nas outras partidas abertas.';
 
   @override
-  String get lobbyLinkBrowse => 'Ver salas abertas';
+  String get lobbyLinkBrowse => 'Ver partidas abertas';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'Não foi possível carregar a sala. Verifique sua conexão e tente novamente.';
+      'Não foi possível carregar a partida. Verifique sua conexão e tente novamente.';
 
   @override
   String get lobbyLinkRetry => 'Tentar de novo';
@@ -1593,7 +1634,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Seu perfil, partidas, mensagens e notificações serão excluídos permanentemente. Suas partidas pendentes e as salas que você abriu serão canceladas e os outros jogadores serão avisados. Isso não pode ser desfeito.';
+      'Seu perfil, partidas, mensagens e notificações serão excluídos permanentemente. Suas partidas pendentes e as partidas abertas que você criou serão canceladas e os outros jogadores serão avisados. Isso não pode ser desfeito.';
 
   @override
   String get deleteAccountWord => 'EXCLUIR';

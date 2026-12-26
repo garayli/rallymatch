@@ -310,6 +310,72 @@ abstract class AppLocalizations {
   /// **'Rakip Bul'**
   String get navFindOpponent;
 
+  /// No description provided for @navOpenMatches.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık Maçlar'**
+  String get navOpenMatches;
+
+  /// No description provided for @openMatchesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık Maçlar'**
+  String get openMatchesTitle;
+
+  /// No description provided for @openMatchesMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'AÇTIĞIM MAÇLAR'**
+  String get openMatchesMine;
+
+  /// No description provided for @openMatchesOthers.
+  ///
+  /// In tr, this message translates to:
+  /// **'DİĞER AÇIK MAÇLAR'**
+  String get openMatchesOthers;
+
+  /// No description provided for @openMatchesSport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Spor'**
+  String get openMatchesSport;
+
+  /// No description provided for @openMatchesDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih'**
+  String get openMatchesDate;
+
+  /// No description provided for @openMatchesNext7Days.
+  ///
+  /// In tr, this message translates to:
+  /// **'7 gün içinde'**
+  String get openMatchesNext7Days;
+
+  /// No description provided for @openMatchesSortSoonest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yakın tarih'**
+  String get openMatchesSortSoonest;
+
+  /// No description provided for @openMatchesSortMostSpots.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok boş yer'**
+  String get openMatchesSortMostSpots;
+
+  /// No description provided for @openMatchesNoFilterMatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtrelere uyan açık maç yok.'**
+  String get openMatchesNoFilterMatch;
+
+  /// No description provided for @openMatchesNoOthers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an başka oyuncuların açık maçı yok.'**
+  String get openMatchesNoOthers;
+
   /// No description provided for @navMessages.
   ///
   /// In tr, this message translates to:
@@ -820,17 +886,11 @@ abstract class AppLocalizations {
   /// **'Harita'**
   String get map;
 
-  /// No description provided for @openLobbiesHeader.
+  /// No description provided for @openLobbiesEmpty.
   ///
   /// In tr, this message translates to:
-  /// **'AÇIK LOBİLER'**
-  String get openLobbiesHeader;
-
-  /// No description provided for @createLobby.
-  ///
-  /// In tr, this message translates to:
-  /// **'Lobi Oluştur'**
-  String get createLobby;
+  /// **'Şu an açık maç yok. İlkini sen aç, oyuncular katılsın.'**
+  String get openLobbiesEmpty;
 
   /// No description provided for @nearbyPlayersEyebrow.
   ///
@@ -955,7 +1015,7 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyJoinSent.
   ///
   /// In tr, this message translates to:
-  /// **'{sport} lobisine katılma isteği gönderildi!'**
+  /// **'{sport} maçına katılma isteği gönderildi!'**
   String lobbyJoinSent(String sport);
 
   /// No description provided for @authErrorRateLimit.
@@ -1831,19 +1891,19 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyCreated.
   ///
   /// In tr, this message translates to:
-  /// **'Açık lobi oluşturuldu! Oyuncular artık katılabilir.'**
+  /// **'Açık maç oluşturuldu! Oyuncular artık katılabilir.'**
   String get lobbyCreated;
 
   /// No description provided for @lobbyCreateFailed.
   ///
   /// In tr, this message translates to:
-  /// **'Lobi oluşturulamadı: {reason}'**
+  /// **'Maç oluşturulamadı: {reason}'**
   String lobbyCreateFailed(String reason);
 
   /// No description provided for @openLobbyTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Açık Lobi'**
+  /// **'Açık Maç'**
   String get openLobbyTitle;
 
   /// No description provided for @openLobbyHeadline.
@@ -1909,7 +1969,7 @@ abstract class AppLocalizations {
   /// No description provided for @openLobbyPublic.
   ///
   /// In tr, this message translates to:
-  /// **'Herkese açık lobi'**
+  /// **'Herkese açık maç'**
   String get openLobbyPublic;
 
   /// No description provided for @openLobbyPublicSub.
@@ -1921,7 +1981,7 @@ abstract class AppLocalizations {
   /// No description provided for @openLobbyCreateButton.
   ///
   /// In tr, this message translates to:
-  /// **'Lobi Oluştur 🎾'**
+  /// **'Maçı Aç 🎾'**
   String get openLobbyCreateButton;
 
   /// No description provided for @onboardingGotIt.
@@ -1947,6 +2007,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Filtrele, keşfet, sahaya çık.'**
   String get onboardingFind3;
+
+  /// No description provided for @onboardingOpenMatches1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu arayan maçları gör, tek dokunuşla katılma isteği gönder.'**
+  String get onboardingOpenMatches1;
+
+  /// No description provided for @onboardingOpenMatches2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi maçını aç; oyuncular katılmak için istek göndersin.'**
+  String get onboardingOpenMatches2;
 
   /// No description provided for @onboardingMessages1.
   ///
@@ -2617,19 +2689,19 @@ abstract class AppLocalizations {
   /// No description provided for @errorOwnLobby.
   ///
   /// In tr, this message translates to:
-  /// **'Bu senin kendi lobin'**
+  /// **'Bu senin kendi maçın'**
   String get errorOwnLobby;
 
   /// No description provided for @errorAlreadyRequested.
   ///
   /// In tr, this message translates to:
-  /// **'Bu lobiye zaten katılma isteği gönderdin'**
+  /// **'Bu maça zaten katılma isteği gönderdin'**
   String get errorAlreadyRequested;
 
   /// No description provided for @lobbyYours.
   ///
   /// In tr, this message translates to:
-  /// **'Senin lobin'**
+  /// **'Senin maçın'**
   String get lobbyYours;
 
   /// No description provided for @lobbyRequested.
@@ -2641,19 +2713,19 @@ abstract class AppLocalizations {
   /// No description provided for @errorLobbyQueueFull.
   ///
   /// In tr, this message translates to:
-  /// **'Bu lobide bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene.'**
+  /// **'Bu maçta bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene.'**
   String get errorLobbyQueueFull;
 
   /// No description provided for @errorLobbyFull.
   ///
   /// In tr, this message translates to:
-  /// **'Bu lobinin kadrosu dolu.'**
+  /// **'Bu maçın kadrosu dolu.'**
   String get errorLobbyFull;
 
   /// No description provided for @errorLobbyClosed.
   ///
   /// In tr, this message translates to:
-  /// **'Bu lobi artık istek almıyor.'**
+  /// **'Bu maç artık istek almıyor.'**
   String get errorLobbyClosed;
 
   /// No description provided for @openLobbyFormat.
@@ -2695,7 +2767,7 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyManageTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Lobi yönetimi'**
+  /// **'Maç yönetimi'**
   String get lobbyManageTitle;
 
   /// No description provided for @lobbyPendingSection.
@@ -2749,19 +2821,19 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyRemoveBody.
   ///
   /// In tr, this message translates to:
-  /// **'{name} lobiden çıkarılacak, maçı iptal olacak ve bilgilendirilecek.'**
+  /// **'{name} çıkarılacak, isteği iptal edilecek ve bilgilendirilecek.'**
   String lobbyRemoveBody(String name);
 
   /// No description provided for @lobbyClose.
   ///
   /// In tr, this message translates to:
-  /// **'Lobiyi kapat'**
+  /// **'Maçı kapat'**
   String get lobbyClose;
 
   /// No description provided for @lobbyCloseTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Lobi kapatılsın mı?'**
+  /// **'Maç kapatılsın mı?'**
   String get lobbyCloseTitle;
 
   /// No description provided for @lobbyCloseBody.
@@ -2773,13 +2845,13 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyClosedDone.
   ///
   /// In tr, this message translates to:
-  /// **'Lobi kapatıldı.'**
+  /// **'Maç kapatıldı.'**
   String get lobbyClosedDone;
 
   /// No description provided for @lobbyRemovedDone.
   ///
   /// In tr, this message translates to:
-  /// **'Oyuncu lobiden çıkarıldı.'**
+  /// **'Oyuncu maçtan çıkarıldı.'**
   String get lobbyRemovedDone;
 
   /// No description provided for @lobbyAcceptedDone.
@@ -2827,7 +2899,7 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyShareText.
   ///
   /// In tr, this message translates to:
-  /// **'{sport} oynamaya var mısın? 🎾 {when} · {court}\nKorta gel! lobisine katıl: {link}'**
+  /// **'{sport} oynamaya var mısın? 🎾 {when} · {court}\nKorta gel! maçına katıl: {link}'**
   String lobbyShareText(String sport, String when, String court, String link);
 
   /// No description provided for @lobbyLinkCopied.
@@ -2839,7 +2911,7 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyLinkTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Lobi daveti'**
+  /// **'Maç daveti'**
   String get lobbyLinkTitle;
 
   /// No description provided for @lobbyLinkOrganiser.
@@ -2851,25 +2923,25 @@ abstract class AppLocalizations {
   /// No description provided for @lobbyLinkUnavailable.
   ///
   /// In tr, this message translates to:
-  /// **'Bu lobi artık açık değil'**
+  /// **'Bu maç artık açık değil'**
   String get lobbyLinkUnavailable;
 
   /// No description provided for @lobbyLinkUnavailableHint.
   ///
   /// In tr, this message translates to:
-  /// **'Kapanmış, dolmuş ya da silinmiş olabilir. Diğer açık lobilere göz at.'**
+  /// **'Kapanmış, dolmuş ya da silinmiş olabilir. Diğer açık maçlara göz at.'**
   String get lobbyLinkUnavailableHint;
 
   /// No description provided for @lobbyLinkBrowse.
   ///
   /// In tr, this message translates to:
-  /// **'Açık lobilere göz at'**
+  /// **'Açık maçlara göz at'**
   String get lobbyLinkBrowse;
 
   /// No description provided for @lobbyLinkLoadFailed.
   ///
   /// In tr, this message translates to:
-  /// **'Lobi yüklenemedi. Bağlantını kontrol edip tekrar dene.'**
+  /// **'Maç yüklenemedi. Bağlantını kontrol edip tekrar dene.'**
   String get lobbyLinkLoadFailed;
 
   /// No description provided for @lobbyLinkRetry.
@@ -3001,7 +3073,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In tr, this message translates to:
-  /// **'Profilin, maçların, mesajların ve bildirimlerin kalıcı olarak silinir. Bekleyen maçların ve açtığın lobiler iptal edilir, diğer oyunculara haber verilir. Bu işlem geri alınamaz.'**
+  /// **'Profilin, maçların, mesajların ve bildirimlerin kalıcı olarak silinir. Bekleyen maçların ve açtığın açık maçlar iptal edilir, diğer oyunculara haber verilir. Bu işlem geri alınamaz.'**
   String get deleteAccountBody;
 
   /// No description provided for @deleteAccountWord.

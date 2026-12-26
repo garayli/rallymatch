@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../router/app_router.dart';
 import '../services/analytics_service.dart';
 import '../services/data_service.dart';
+import '../services/push_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.dart';
 import '../utils/lobby_state.dart';
@@ -19,7 +20,7 @@ import '../widgets/report_user.dart';
 /// Where an invite link (kortagel.com/l/<id>) lands. Signed out it is a public
 /// preview with "Kaydol ve katıl" — the link is kept through auth and the
 /// signup wizard, so the new player comes back here to join. Signed in it
-/// offers the same action as the lobby card on the Match tab.
+/// offers the same action as the lobby card on the Açık Maçlar tab.
 class LobbyLinkScreen extends StatefulWidget {
   final String lobbyId;
   const LobbyLinkScreen({super.key, required this.lobbyId});
@@ -79,6 +80,12 @@ class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
 
   void _leave() => context.go(_signedIn ? AppRoutes.home : AppRoutes.landing);
 
+  /// "Açık maçlara göz at" (signed in only): home, on the Açık Maçlar tab.
+  void _browse() {
+    pushService.openTab.value = openMatchesTab;
+    context.go(AppRoutes.home);
+  }
+
   void _startAuth({required bool signUp}) {
     rememberLobbyLink('${AppRoutes.lobby}/${widget.lobbyId}');
     context.go(AppRoutes.authEmail, extra: {'isSignUp': signUp});
@@ -126,7 +133,7 @@ class _LobbyLinkScreenState extends State<LobbyLinkScreen> {
               title: l.lobbyLinkUnavailable,
               body: l.lobbyLinkUnavailableHint,
               action: _signedIn ? l.lobbyLinkBrowse : l.landingGetStarted,
-              onAction: _signedIn ? _leave : () => _startAuth(signUp: true),
+              onAction: _signedIn ? _browse : () => _startAuth(signUp: true),
             );
           }
           return ListView(

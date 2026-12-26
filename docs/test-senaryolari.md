@@ -1,6 +1,6 @@
 # Korta gel! (RallyMatch) — Sürüm Öncesi Manuel Test Planı
 
-> Kaynaklar: birleştirilmiş PR'lar #1–#58, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -11), `tasks/todo.md`. Son güncelleme: 2026-12-13 (main: 1.0.0+11).
+> Kaynaklar: birleştirilmiş PR'lar #1–#58, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -11), `tasks/todo.md`. Son güncelleme: 2026-12-26 (main: 1.0.0+11; "lobi" → "açık maç" sözcüğü ve yeni Açık Maçlar sekmesi henüz sürümde değil, uncommitted).
 
 ## 1. Kısa giriş
 
@@ -41,11 +41,11 @@ Arayüz etiketleri Türkçe arayüzdeki gerçek metinlerdir (`lib/l10n/app_tr.ar
 ## 2. Ön koşullar
 
 ### 2.1 Test hesapları
-- **En az 2 hesap** (A ve B); lobi / kadro / oturum izolasyonu testleri için **3–4 hesap** (A organizatör, B, C, D). Hepsi **tamamlanmış profilli** olmalı (ad + soyad + konum).
+- **En az 2 hesap** (A ve B); açık maç / kadro / oturum izolasyonu testleri için **3–4 hesap** (A organizatör, B, C, D). Hepsi **tamamlanmış profilli** olmalı (ad + soyad + konum).
 - Gmail `+` alias yöntemi: `<adın>+t1@gmail.com`, `<adın>+t2@gmail.com` … Supabase'de ayrı kullanıcıdır, kodlar aynı gelen kutusuna düşer. Silme testi için **ayrı, atılabilir** bir alias (`+sil1`) kullan.
-- **Gerçek kullanıcılara mesaj, maç isteği, lobi katılımı, sonuç gönderme.** Oyuncu listesi canlı veritabanından gelir; yalnız kendi test hesaplarına işlem yap. Sonuç Kaydet'te rakip artık boş gelir ("RAKİP SEÇ"); yine de kendi test hesabını seçtiğinden emin ol.
+- **Gerçek kullanıcılara mesaj, maç isteği, açık maça katılım, sonuç gönderme.** Oyuncu listesi canlı veritabanından gelir; yalnız kendi test hesaplarına işlem yap. Sonuç Kaydet'te rakip artık boş gelir ("RAKİP SEÇ"); yine de kendi test hesabını seçtiğinden emin ol.
 - Test hesaplarına gerçek kişi adı verme (repo ve ekran görüntüleri public olabilir). Ekran görüntüsü paylaşırken gerçek kullanıcı kartlarını kırp.
-- Test bittikten sonra sahte lobileri kapat; atılabilir hesabı sil.
+- Test bittikten sonra sahte açık maçları kapat; atılabilir hesabı sil.
 
 ### 2.2 Cihazlar
 | Kısaltma | Cihaz | Not |
@@ -82,14 +82,15 @@ Uygulamadaki kutu sayısı ile Supabase → Authentication → Sign In / Provide
 
 ### 2.7 Uygulamanın kuralları — koddan doğrulandı (2026-12-12)
 Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürse not et.
-- **Seviye ve NTRP:** Seçilebilen 4 seviye ve başlangıç NTRP'si: Başlangıç 2.0, Orta Seviye 3.5, İleri Seviye 4.5, Uzman 5.5 (`config/profile_options.dart:14-37`). Gösterilen etiket NTRP'den türetilir ve **3 eşiklidir**: ≥4.5 "İleri Seviye", ≥3.0 "Orta Seviye", altı "Başlangıç" — Uzman (5.5) her yerde "İleri Seviye" görünür (`models/models.dart:52-56`). Seviye filtresinde ve lobi seviyesinde "Uzman" yok. NTRP yalnız Düzenle'de seviye **değişince** sıfırlanır (`data_service.dart:994-1005`); maç sonucu NTRP'yi değiştirmez.
+- **Seviye ve NTRP:** Seçilebilen 4 seviye ve başlangıç NTRP'si: Başlangıç 2.0, Orta Seviye 3.5, İleri Seviye 4.5, Uzman 5.5 (`config/profile_options.dart:14-37`). Gösterilen etiket NTRP'den türetilir ve **3 eşiklidir**: ≥4.5 "İleri Seviye", ≥3.0 "Orta Seviye", altı "Başlangıç" — Uzman (5.5) her yerde "İleri Seviye" görünür (`models/models.dart:52-56`). Seviye filtresinde ve açık maç seviyesinde "Uzman" yok. NTRP yalnız Düzenle'de seviye **değişince** sıfırlanır (`data_service.dart:994-1005`); maç sonucu NTRP'yi değiştirmez.
 - **Eşleşme %:** 100 − |NTRP farkı|×40, 0–100 arası (sunucu `list_players`).
 - **Rakip Bul listesi:** sunucu tarafında sayfalı (20'şer), kendin, adı boş/"New Player" ve konumu boş profiller hariç; arama ad + konumda Türkçe katlamalı (İ/I/ı, ş, ç, ğ, ö, ü) ve ülke adlarıyla **her dildeki** adla çalışır (`data/locations.dart:121-128`). Sıralama "Mesafe" = NTRP yakınlığı, "NTRP" = yüksekten düşüğe, "Galibiyet" = `win_rate`; eşitlikte sabit (id) sıra.
 - **Filtre sheet'i:** yalnız seviye uygulanır; **"Mesafe" (1/3/5/10 km) hiçbir şey yapmaz** — sunucuya gönderilmez ve sheet her açılışta 5 km'ye döner (`match_screen.dart:945, 957, 1082`).
 - **Maç isteği:** istek sheet'i geçmiş saati reddeder ("Geçmiş bir saat seçilemez"). Aynı oyuncuya ikinci istek yalnız aynı oturumda Rakip Bul kartından engellenir; sunucu tarafında çift istek engeli yok.
 - **Sonuç kaydı:** set kutuları yalnız rakam, en çok 2 hane; SET 1 ve SET 2 dolu, rakip seçili (veya misafir telefonu ≥10 hane) ve kazanan belli olmalı (`log_result_screen.dart:110-121, 441`). Kazanan setlerden **otomatik** bulunur; setler eşitse "Ben kazandım 🏆 / Rakip kazandı" butonları çıkar. Tenis skor kuralı (6-4, tie-break vb.) **denetlenmez**. Kazanan +12, kaybeden −8 "puan" yalnız gösterimdir; rakip tarafı işareti ters görür (A +12 ise B −12).
 - **Sonuç onayı / itirazı:** uygulama rakibe **bildirim yazmaz** — yalnız `matches` satırı ekler (`result_status = pending_confirmation`; misafir rakipte doğrudan `confirmed`) (`log_result_screen.dart:145-162`). "Onayla / İtiraz Et" butonlu bildirimi (tür `resultPending`) **n8n result-confirmation workflow'u** yazar (ADR-011, `tasks/todo.md`; bekleme süresi `RESULT_CONFIRM_WAIT_HOURS`). Onayla → `result_status = confirmed`, İtiraz Et → `disputed`; ikisinde de bildirim yalnız okundu yapılır, sonucu girene bildirim gitmez, itiraz çözüm akışı yoktur ve `result_status` uygulamada hiçbir yerde gösterilmez (`data_service.dart:832-845, 901-913`).
-- **Lobi:** "Lobi Oluştur 🎾" yalnız tarih + saat + kort seçilince aktif; tarih bugün…+60 gün; bugün için geçmiş bir saat "Geçmiş bir saat seçilemez" ile reddedilir (`lib/utils/past_time.dart`; aynı kural istek sheet'inde ve "Maç Başlat"ta). Kadro: tekler 1, çiftler 3 kabul (organizatör + 3) (`models.dart:454`); bekleyen istek sınırı 10 (ADR-013).
+- **Açık maç (eski adı lobi):** UI'da artık "lobi" sözcüğü yok. "Maçı Aç 🎾" yalnız tarih + saat + kort seçilince aktif; tarih bugün…+60 gün; bugün için geçmiş bir saat "Geçmiş bir saat seçilemez" ile reddedilir (`lib/utils/past_time.dart`; aynı kural istek sheet'inde ve "Maç Başlat"ta). Kadro: tekler 1, çiftler 3 kabul (organizatör + 3) (`models.dart:454`); bekleyen istek sınırı 10 (ADR-013). Açık maçlar Rakip Bul'da değil, 2. sekme **Açık Maçlar**'da listelenir (aşağıdaki kural). Sunucu tarafı kapanış bildirimi 'Lobi Kapandı' / 'Organizatör lobiyi kapattı…' metnini `docs/migrations/2026-12-26_no_lobi_wording.sql` uygulanana kadar kullanır; uygulanınca 'Maç Kapandı' / 'Organizatör maçı kapattı…' olur (LOB-10, DEL-04'te hangisini beklediğini not et).
+- **Alt menü ve Açık Maçlar sekmesi:** sıra Rakip Bul · Açık Maçlar · Mesajlar · Bildirim · Profil (etiketler tek satır). "Maç Oluştur" FAB yalnız Rakip Bul (→ "Ne yapmak istersin?") ve Açık Maçlar'da (→ doğrudan "Açık Maç" formu) görünür. Açık Maçlar: "AÇTIĞIM MAÇLAR" (kendi açık maçların; hiç yoksa bölüm gizli) + "DİĞER AÇIK MAÇLAR" (Filtrele / Sıralama düğmeleri, filtreler istemci tarafında). Filtreler: Spor, Tarih (Tümü / Bugün / 7 gün içinde), Seviye ('Her seviye' maçlar her seviyede görünür), Maç türü (Tekler / Çiftler); sıralama: "En yakın tarih" (varsayılan) / "En çok boş yer". Aşağı çekince yenilenir. Push'ta mesaj → Mesajlar (3. sıra), uyarı → Bildirim (4. sıra) (`push_service.dart:11-18`).
 - **Bildirim filtreleri:** "Tümü / Maçlar / Diğer" (`notifications_screen.dart:14-23`). Maçlar = istek, kabul, ret, sonuç (onay bekleyen/onaylı/itirazlı), iptal; Diğer = değerlendirme, hatırlatma, yakındaki oyuncu. Mesajlar bildirim listesine düşmez. Liste en yeni 50 kayıt; rozet ayrı sayım sorgusundan (`data_service.dart:669-683`).
 - **Bildirim tercihleri:** yalnız bellekte (`data_service.dart:915-931`); uygulama tamamen kapanınca varsayılana döner, aynı oturumda başka hesaba geçince de kalır, push'u ve uygulama içi bildirimleri etkilemez.
 - **Hesap silme:** uygulama `delete_my_account` RPC'sini çağırır (`data_service.dart:364`); fonksiyon `docs/migrations/2026-10-31_delete_account.sql`'de ve 2026-12-12'de canlıda var olduğu doğrulandı (ADR-014 güncellendi).
@@ -119,8 +120,8 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
 | 13 | FIND-08 | Türkçe harfli arama | AND |
 | 14 | FLOW-01 | İstek → kabul, iki tarafta bildirim + push | AND + W |
 | 15 | FLOW-03 | Sonuç kaydı, iki taraf doğru görür; onay sonrası butonlar yenilemede dönmez | AND + W |
-| 16 | LOB-01 | Lobi oluştur | AND |
-| 17 | LOB-03 | Lobiye katıl = organizatöre istek | W |
+| 16 | LOB-01 | Açık maç oluştur (Açık Maçlar sekmesine döner) | AND |
+| 17 | LOB-03 | Açık maça katıl = organizatöre istek | W |
 | 18 | LINK-02 | Çıkışlı davet linki önizleme | D |
 | 19 | MSG-01 | Mesaj iki yönde | AND + W |
 | 20 | MSG-04 | Okunmamış rozet düşer | AND + W |
@@ -222,9 +223,14 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: "NTRP 2.0 — Başlangıç", "NTRP 3.5 — Orta Seviye", "NTRP 4.5 — İleri Seviye", Uzman → "NTRP 5.5 — İleri Seviye" (Uzman ayrı etiket göstermez — bilinen).
   Kaynak: `profile_options.dart:32-37`; `models.dart:52-56`
 - [ ] **SIGNUP-09** · P2 · Onboarding turu
-  Adımlar: 1) İlk girişte Rakip Bul, Mesajlar, Bildirim, Profil sekmelerine geç 2) Uygulamayı kapat-aç.
-  Beklenen: Her sekmede bir kez tur kartı ve "Anladım!"; kapatınca bir daha çıkmaz.
-  Kaynak: ADR-007; `main_shell.dart:38` (`onboarding_seen_v2`)
+  Adımlar: 1) İlk girişte Rakip Bul, Açık Maçlar, Mesajlar, Bildirim, Profil sekmelerine geç 2) Uygulamayı kapat-aç.
+  Beklenen: Her sekmede bir kez tur kartı ve "Anladım!"; Açık Maçlar kartında "Oyuncu arayan maçları gör, tek dokunuşla katılma isteği gönder." ve "Kendi maçını aç; oyuncular katılmak için istek göndersin."; kapatınca bir daha çıkmaz.
+  Kaynak: ADR-007; `main_shell.dart:40-45` (`onboarding_seen_v2`)
+- [ ] **SIGNUP-10** · P1 · Mevcut kullanıcı yalnız yeni sekmenin turunu görür
+  Ön koşul: eski sürümde dört sekmenin turunu çoktan kapatmış hesap/cihaz (`onboarding_seen_v2` = 0–3).
+  Adımlar: 1) Yeni build'e güncelle, aç 2) Rakip Bul, Mesajlar, Bildirim, Profil'e geç 3) Açık Maçlar sekmesine geç, "Anladım!" 4) Uygulamayı kapat-aç, Açık Maçlar'a tekrar geç.
+  Beklenen: 2) Eski sekmelerde tur çıkmaz. 3) Yalnız Açık Maçlar'da tur kartı çıkar. 4) Bir daha çıkmaz.
+  Kaynak: `main_shell.dart:45` (`_seenIds = ['0','4','1','2','3']`); `onboarding_overlay.dart`
 
 ### 3.3 Profil görüntüleme ve düzenleme (PROF)
 
@@ -383,9 +389,9 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: İkisi de sonuç vermez.
   Kaynak: PR #29, #44
 - [ ] **FIND-15** · P1 · Rakip Bul üstündeki kısayollar
-  Adımlar: 1) Çan ikonu 2) Avatar 3) YAKLAŞAN MAÇLAR → "Tümünü gör" ve bir maç kartı 4) "{n} YAKINDA OYUNCU" → "Harita" 5) AÇIK LOBİLER → "Lobi Oluştur" 6) "Maç Oluştur" (FAB, yalnız bu sekmede).
-  Beklenen: 1) Bildirimler, geri butonuyla. 2) Profil. 3) "Maçlar" ekranı (Yaklaşan / Geçmiş); kart maç detay sheet'ini açar. 4) Harita. 5) "Açık Lobi" formu. 6) "Ne yapmak istersin?" → "Maç Başlat" (gerçek istek gönderir, REQ-01) ve "Açık Maç Yayınla" (lobi formu). Yalnız snackbar gösterip kayıt yapmayan buton yok.
-  Kaynak: PR #2; bugs.md 2026-09-27 & 2026-10-03
+  Adımlar: 1) Çan ikonu 2) Avatar 3) YAKLAŞAN MAÇLAR → "Tümünü gör" ve bir maç kartı 4) "{n} YAKINDA OYUNCU" → "Harita" 5) Sayfayı kaydırıp açık maç şeridi / "Lobi Oluştur" bağlantısı ara 6) "Maç Oluştur" (FAB; yalnız Rakip Bul ve Açık Maçlar sekmelerinde).
+  Beklenen: 1) Bildirimler, geri butonuyla. 2) Profil. 3) "Maçlar" ekranı (Yaklaşan / Geçmiş); kart maç detay sheet'ini açar. 4) Harita. 5) Rakip Bul'da açık maç şeridi, "AÇIK LOBİLER" başlığı ve "Lobi Oluştur" bağlantısı **yok** (açık maçlar Açık Maçlar sekmesinde — LOB-14). 6) "Ne yapmak istersin?" → "Maç Başlat" (gerçek istek gönderir, REQ-01) ve "Açık Maç Yayınla" ("Açık Maç" formu). Mesajlar, Bildirim, Profil sekmelerinde FAB yok. Yalnız snackbar gösterip kayıt yapmayan buton yok.
+  Kaynak: PR #2; bugs.md 2026-09-27 & 2026-10-03; `match_screen.dart`, `main_shell.dart:176-196`
 
 ### 3.6 İki hesaplı uçtan uca akış: istek → yanıt → sonuç (FLOW)
 
@@ -497,95 +503,123 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: 1) Hiçbir oyuncu seçili değil, etiket "RAKİP SEÇ". 2) "Sonucu Kaydet" pasif. 3) Etiket "RAKİP" olur, Kaydet aktifleşir. 4) Rakip o maçın rakibiyle dolu gelir.
   Kaynak: PR #50; `log_result_screen.dart:104-111, 226-228`; `profile_screen.dart:300-307, 428-432`
 
-### 3.9 Lobiler: oluşturma, katılma, durumlar, organizatör (LOB)
+### 3.9 Açık maçlar: oluşturma, katılma, durumlar, organizatör (LOB)
 
-- [ ] **LOB-01** · P0 · Lobi oluştur
-  Adımlar: 1) A: AÇIK LOBİLER → "Lobi Oluştur" (veya "Maç Oluştur" → "Açık Maç Yayınla") 2) Maç türü, SPOR, DAVET EDİLEN SEVİYE (Her seviye / Başlangıç / Orta Seviye / İleri Seviye), TARİH & SAAT (gelecek), KORT, NOTLAR (OPSİYONEL), "Herkese açık lobi" açık → "Lobi Oluştur 🎾".
-  Beklenen: "Açık lobi oluşturuldu! Oyuncular artık katılabilir."; A'nın AÇIK LOBİLER şeridinde kart ("Senin lobin" / "Yönet"); ≤10 sn içinde B'de de görünür; `lobby_created` olayı.
-  Kaynak: PR #9; ADR-013
+> Uygulamada artık "lobi" sözcüğü yok (kod/analytics adları `lobby_*` olarak kalır); kimlikler (LOB) korundu. Açık maçlar 2. sekme **Açık Maçlar**'da. Kart ve yönetim akışları değişmedi, yalnız metinler.
+
+- [ ] **LOB-01** · P0 · Açık maç oluştur
+  Adımlar: 1) A: Açık Maçlar sekmesi → "Maç Oluştur" (FAB; doğrudan "Açık Maç" formu açılır) — ya da Rakip Bul → "Maç Oluştur" → "Açık Maç Yayınla" 2) Maç türü, SPOR, DAVET EDİLEN SEVİYE (Her seviye / Başlangıç / Orta Seviye / İleri Seviye), TARİH & SAAT (gelecek), KORT, NOTLAR (OPSİYONEL), "Herkese açık maç" açık → "Maçı Aç 🎾".
+  Beklenen: "Açık maç oluşturuldu! Oyuncular artık katılabilir."; form kapanır ve uygulama **Açık Maçlar sekmesine** döner (hangi yoldan açılırsa açılsın, LOB-19); A'nın "AÇTIĞIM MAÇLAR" bölümünde kart ("Yönet" düğmesiyle, Katıl yok); ≤10 sn içinde B'nin "DİĞER AÇIK MAÇLAR" listesinde de görünür; `lobby_created` olayı. Hata olursa "Maç oluşturulamadı: …".
+  Kaynak: PR #9; ADR-013; `open_lobby_screen.dart:100`
 - [ ] **LOB-02** · P1 · Oluşturma doğrulaması
-  Adımlar: 1) Tarih, saat veya kort eksikken butona bak 2) Tarih seçicide bugünden önceye ve 60 günden sonraya gitmeyi dene 3) Bugün + **geçmiş bir saat** ile lobi oluştur.
-  Beklenen (koda göre): 1) Buton pasif. 2) Seçilemez. 3) "Geçmiş bir saat seçilemez" uyarısı; lobi oluşturulmaz.
+  Adımlar: 1) Tarih, saat veya kort eksikken butona bak 2) Tarih seçicide bugünden önceye ve 60 günden sonraya gitmeyi dene 3) Bugün + **geçmiş bir saat** ile "Maçı Aç 🎾"a bas.
+  Beklenen (koda göre): 1) Buton pasif. 2) Seçilemez. 3) "Geçmiş bir saat seçilemez" uyarısı; açık maç oluşturulmaz.
   Kaynak: `open_lobby_screen.dart`, `lib/utils/past_time.dart`
 - [ ] **LOB-03** · P0 · Katıl = organizatöre maç isteği
-  Adımlar: 1) B lobi kartında "Katıl" 2) A Bildirim'e bakar.
-  Beklenen: B: "<Spor> lobisine katılma isteği gönderildi!", kart "İstek gönderildi". A: push + "Yeni Maç İsteği" ("<B adı>, <spor> lobine katılmak istiyor (<kort>)."), Kabul Et/Reddet (FLOW-01 ile aynı akış); A'nın kartında bekleyen sayısı artar.
+  Adımlar: 1) B: Açık Maçlar → "DİĞER AÇIK MAÇLAR"da A'nın kartında "Katıl" 2) A Bildirim'e bakar.
+  Beklenen: B: "<Spor> maçına katılma isteği gönderildi!", kart "İstek gönderildi". A: push + "Yeni Maç İsteği" ("<B adı>, açtığın <spor> maçına katılmak istiyor (<kort>)."), Kabul Et/Reddet (FLOW-01 ile aynı akış); A'nın kartında bekleyen sayısı artar.
   Kaynak: ADR-012; `data_service.dart:1061-1102`
-- [ ] **LOB-04** · P1 · Kendi lobine katılamazsın
-  Beklenen: A'nın kartında "Senin lobin", Katıl yok/pasif.
+- [ ] **LOB-04** · P1 · Kendi açık maçına katılamazsın
+  Beklenen: A'nın kartında "Katıl" yerine "Yönet" düğmesi; hata yoluna düşerse "Bu senin kendi maçın".
   Kaynak: ADR-012
-- [ ] **LOB-05** · P1 · Aynı lobiye ikinci istek
-  Adımlar: 1) B, isteği bekleyen lobiye ikinci cihazdan (ya da W'de yenilemeden önce) tekrar "Katıl".
-  Beklenen: "Bu lobiye zaten katılma isteği gönderdin"; ikinci kayıt yok.
+- [ ] **LOB-05** · P1 · Aynı açık maça ikinci istek
+  Adımlar: 1) B, isteği bekleyen maça ikinci cihazdan (ya da W'de yenilemeden önce) tekrar "Katıl".
+  Beklenen: "Bu maça zaten katılma isteği gönderdin"; ikinci kayıt yok.
   Kaynak: ADR-012
 - [ ] **LOB-06** · P0 · Kabul: sayaç, "Katıldın", kadro dolu
-  Ön koşul: tekler lobisi; B ve C istek göndermiş.
-  Adımlar: 1) A: "Yönet" → "Lobi yönetimi" → "Bekleyen istekler"de B → "Kabul et" 2) A, B, C kartlarına bak.
-  Beklenen: "İstek kabul edildi."; A'nın kartında "1/1 kabul · 1 bekleyen"; B'de "Katıldın"; tekler kadrosu dolduğu için lobi "Kadro dolu", C'nin bekleyen isteği varsa C kendi durumunu ("İstek gönderildi") görür, isteği olmayan biri "Kadro dolu" görür.
+  Ön koşul: tekler açık maçı; B ve C istek göndermiş.
+  Adımlar: 1) A: "Yönet" → "Maç yönetimi" → "Bekleyen istekler"de B → "Kabul et" 2) A, B, C kartlarına bak.
+  Beklenen: "İstek kabul edildi."; A'nın kartında "1/1 kabul · 1 bekleyen"; B'de "Katıldın"; tekler kadrosu dolduğu için maç "Kadro dolu", C'nin bekleyen isteği varsa C kendi durumunu ("İstek gönderildi") görür, isteği olmayan biri "Kadro dolu" görür.
   Kaynak: ADR-013; `lobbyCardState`
 - [ ] **LOB-07** · P1 · Çiftler kadrosu = 3
   Ön koşul: 4 hesap (A + B, C, D) ve bir ek hesap veya C'nin çıkarılması.
-  Adımlar: 1) A çiftler lobisi açar 2) B, C, D katılır, A üçünü kabul eder 3) Başka biri katılmayı dener.
-  Beklenen: Sayaç "3/3 kabul"; lobi dolar; yeni katılım "Bu lobinin kadrosu dolu." / "Kadro dolu".
+  Adımlar: 1) A çiftler açık maçı açar 2) B, C, D katılır, A üçünü kabul eder 3) Başka biri katılmayı dener.
+  Beklenen: Sayaç "3/3 kabul"; maç dolar; yeni katılım "Bu maçın kadrosu dolu." / "Kadro dolu".
   Kaynak: ADR-013; `models.dart:454`
 - [ ] **LOB-08** · P2 · Bekleyen istek sınırı 10
   Ön koşul: 11 hesap gerekir — pratik değilse "denenmedi".
-  Beklenen: 11. kişi "Şimdilik dolu / Organizatör yanıtlayınca yer açılır"; denerse "Bu lobide bekleyen istek sınırına ulaşıldı…"; organizatör birini yanıtlayınca bir yer açılır.
+  Beklenen: 11. kişi "Şimdilik dolu / Organizatör yanıtlayınca yer açılır"; denerse "Bu maçta bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene."; organizatör birini yanıtlayınca bir yer açılır.
   Kaynak: ADR-013
 - [ ] **LOB-09** · P1 · Reddet ve Çıkar
-  Adımlar: 1) A, bekleyen bir isteği "Reddet" 2) Kabul edilmiş birini "Çıkar" → "Oyuncuyu çıkar?" penceresini onayla.
-  Beklenen: 1) "İstek reddedildi."; istekçiye ret bildirimi. 2) "Oyuncu lobiden çıkarıldı."; çıkarılana "Lobiden Çıkarıldın" bildirimi (+push), maçı iptal; sayaçlar güncellenir; dolu lobi tekrar açılır.
+  Adımlar: 1) A, bekleyen bir isteği "Reddet" 2) Kabul edilmiş birini "Çıkar" → "Oyuncuyu çıkar?" penceresini onayla (metin: "<ad> çıkarılacak, isteği iptal edilecek ve bilgilendirilecek.").
+  Beklenen: 1) "İstek reddedildi."; istekçiye ret bildirimi. 2) "Oyuncu maçtan çıkarıldı."; çıkarılana "Maçtan Çıkarıldın" bildirimi ("<ad> seni maçtan çıkardı.", +push), maçı iptal; sayaçlar güncellenir; dolu maç tekrar açılır.
   Kaynak: ADR-013; `data_service.dart:1134-1162`
-- [ ] **LOB-10** · P0 · Lobiyi kapat
+- [ ] **LOB-10** · P0 · Maçı kapat
   Ön koşul: B bekleyen, C kabul edilmiş.
-  Adımlar: 1) A: "Lobiyi kapat" → "Lobi kapatılsın mı?" → onay 2) B ve C'ye bak.
-  Beklenen: "Lobi kapatıldı."; lobi herkesin listesinden kalkar; B'nin isteği reddedilir ve bildirilir; C'nin maçı **korunur** (Yaklaşan'da kalır).
-  Kaynak: ADR-013
-- [ ] **LOB-11** · P2 · Zamanı geçen lobi
-  Adımlar: 1) Yakın saatli test lobisi aç, saat geçince listeye ve linkine bak.
-  Beklenen: Listeden kalkar (otomatik kapanma yok, liste filtreler); linkle "Bu lobi artık açık değil".
+  Adımlar: 1) A: "Yönet" → "Maçı kapat" → "Maç kapatılsın mı?" → onay 2) B ve C'ye bak; B'nin bildirimini oku.
+  Beklenen: "Maç kapatıldı."; maç herkesin listesinden kalkar (A'nın "AÇTIĞIM MAÇLAR"ı boşalırsa bölüm kaybolur); B'nin isteği reddedilir ve bildirilir; C'nin maçı **korunur** (Yaklaşan'da kalır). B'ye giden sunucu bildirimi `2026-12-26_no_lobi_wording.sql` uygulanmadan: "Lobi Kapandı" / "Organizatör lobiyi kapattı…" (beklenen, bilinen); uygulandıktan sonra: "Maç Kapandı" / "Organizatör maçı kapattı…". Hangi durumda olduğunu sonuç tablosuna yaz.
+  Kaynak: ADR-013; `docs/migrations/2026-12-26_no_lobi_wording.sql`
+- [ ] **LOB-11** · P2 · Zamanı geçen açık maç
+  Adımlar: 1) Yakın saatli test maçı aç, saat geçince listeye ve linkine bak.
+  Beklenen: Listeden kalkar (otomatik kapanma yok, liste filtreler); linkle "Bu maç artık açık değil".
   Kaynak: PR #12; `data_service.dart:780-799`
-- [ ] **LOB-12** · P1 · Özel (herkese açık olmayan) lobi
-  Adımlar: 1) "Herkese açık lobi" kapalı lobi oluştur 2) B listeye ve linke bakar.
-  Beklenen: A listesinde görür; B listede görmez, linkle "Bu lobi artık açık değil".
+- [ ] **LOB-12** · P1 · Özel (herkese açık olmayan) açık maç
+  Adımlar: 1) "Herkese açık maç" kapalı maç oluştur 2) B listeye ve linke bakar.
+  Beklenen: A "AÇTIĞIM MAÇLAR"da görür; B listede görmez, linkle "Bu maç artık açık değil".
   Kaynak: PR #12; key_facts → lobbies RLS
 - [ ] **LOB-13** · P1 · Her izleyene doğru kart durumu
-  Adımlar: 1) Aynı lobiyi A, B (istekli), C (isteksiz) ile karşılaştır.
+  Adımlar: 1) Aynı maçı A, B (istekli), C (isteksiz) ile karşılaştır.
   Beklenen: A "Yönet" + "{n} istek"; B "İstek gönderildi" / "Katıldın"; C "Katıl" / "Şimdilik dolu" / "Kadro dolu".
   Kaynak: ADR-013
+- [ ] **LOB-14** · P0 · Açık Maçlar sekmesi ve alt menü
+  Adımlar: 1) Alt menüyü oku (360px, gerçek font) 2) Açık Maçlar'a geç 3) Listeyi aşağı çekip bırak 4) Rakip Bul'a dön, kaydır.
+  Beklenen: 1) Sıra Rakip Bul · Açık Maçlar · Mesajlar · Bildirim · Profil; tüm etiketler tek satır, kesilme/taşma yok (de, ru'da da). 2) Başlık "Açık Maçlar"; "Maç Oluştur" FAB görünür. 3) Liste yenilenir (liste boşken de çekilebilir). 4) Rakip Bul'da açık maç şeridi / "Lobi Oluştur" bağlantısı yok; yaklaşan maçlar ve oyuncu listesi eskisi gibi. Mesajlar'da FAB yok.
+  Kaynak: `main_shell.dart:176-250`; `open_matches_screen.dart`
+- [ ] **LOB-15** · P0 · "Açtığım maçlar" / "diğer açık maçlar" ayrımı
+  Ön koşul: A en az 1 açık maç açmış, B de en az 1 açık maç açmış.
+  Adımlar: 1) A: Açık Maçlar'a bak 2) A'nın tüm açık maçlarını kapat (LOB-10), tekrar bak 3) A'nın hiç açık maçı yokken B'nin maçı olduğunu doğrula 4) B'nin maçlarını kapat, A yeniden bir maç açsın; A'nın sekmesine bak (başka kimsenin açık maçı yok).
+  Beklenen: 1) Önce "AÇTIĞIM MAÇLAR" (A'nın kartları, "Yönet" düğmesiyle), altında "DİĞER AÇIK MAÇLAR" (yalnız B ve diğerleri; A'nınkiler burada yok; Filtrele + Sıralama düğmeleri). 2) "AÇTIĞIM MAÇLAR" bölümü tamamen kaybolur; "DİĞER AÇIK MAÇLAR" kalır. 3) Aynı. 4) "AÇTIĞIM MAÇLAR" altında A'nın kartı, ardından **yine** "DİĞER AÇIK MAÇLAR" başlığı ve altında "Şu an başka oyuncuların açık maçı yok."; Filtrele/Sıralama düğmeleri yok. Kendi maçların filtre/sıralamadan etkilenmez.
+  Kaynak: `open_matches_screen.dart:136-209`
+- [ ] **LOB-16** · P1 · Filtrele
+  Ön koşul: "diğer" açık maçlar arasında farklı spor, tarih (bugün / 7+ gün sonra), seviye (Her seviye dahil) ve tekler/çiftler olsun (gerekirse ek hesapla açtır).
+  Adımlar: 1) "Filtrele" → sheet'te Spor, Tarih (Tümü / Bugün / 7 gün içinde), Seviye, Maç türü (Tekler / Çiftler) seçeneklerini sırayla dene → "Uygula" 2) Seviye = Orta Seviye uygula; "Her seviye" maçlara bak 3) Sheet'te "Temizle" → "Uygula".
+  Beklenen: 1) Liste seçilen koşula uyar; filtre varsayılan dışındayken "Filtrele" düğmesi aktif görünür. 2) Orta Seviye'ye davetli maçlar + "Her seviye" maçlar görünür (Her seviye maçlar her seviyede çıkar); diğer seviyeye özel maçlar gizli. 3) Tüm filtreler "Tümü"ne döner, tam liste gelir. Filtreler yalnız "DİĞER AÇIK MAÇLAR"ı etkiler, kendi maçlarını değil.
+  Kaynak: `open_matches_screen.dart:30-70, 402-500`
+- [ ] **LOB-17** · P1 · Sıralama
+  Adımlar: 1) "Sıralama" sheet'ini aç 2) Varsayılana bak 3) "En çok boş yer" seç 4) "En yakın tarih"e dön.
+  Beklenen: 2) Varsayılan "En yakın tarih": tarihi en yakın üstte. 3) Boş yeri en çok olan üstte (çiftler kadrosu tekler'den fazla boş yer taşır), sıralama seçilince sheet kapanır ve "Sıralama" düğmesi aktif görünür. 4) Düğme normale döner.
+  Kaynak: `open_matches_screen.dart:505-560`
+- [ ] **LOB-18** · P1 · Boş durumlar ve "Temizle"
+  Adımlar: 1) Hiçbir maça uymayan bir filtre birleşimi seç (ör. Bugün + Çiftler + İleri Seviye) 2) "Bu filtrelere uyan açık maç yok." altındaki "Temizle"ye dokun 3) (Hiç açık maç olmayan bir ortamda ya da tüm maçlar kapalıyken) sekmeye bak.
+  Beklenen: 1) "DİĞER AÇIK MAÇLAR" başlığı ve Filtrele/Sıralama düğmeleri yerinde; kart yerine "Bu filtrelere uyan açık maç yok." + "Temizle". 2) Filtreler sıfırlanır, liste geri gelir. 3) Hiç açık maç yoksa (kendininki de) yalnız "Şu an açık maç yok. İlkini sen aç, oyuncular katılsın." kutusu; bölüm başlıkları, "Şu an başka oyuncuların açık maçı yok." satırı ve filtre düğmeleri yok (iki boş durum üst üste gelmez); aşağı çekme yine çalışır.
+  Kaynak: `open_matches_screen.dart:159, 175-209, 282-304`
+- [ ] **LOB-19** · P0 · Oluşturduktan sonra Açık Maçlar sekmesine inme
+  Adımlar: 1) A: Rakip Bul → "Maç Oluştur" → "Açık Maç Yayınla" → formu doldur → "Maçı Aç 🎾" 2) Aynısını Açık Maçlar sekmesindeki FAB'dan tekrarla 3) Mesajlar sekmesindeyken bir davet linki açıp (girişli) "Açık maçlara göz at" ile git (LINK-05).
+  Beklenen: 1–2) Başarı mesajından sonra, başlangıç sekmesi ne olursa olsun, Açık Maçlar sekmesi açılır; yeni maç "AÇTIĞIM MAÇLAR"ın içinde görünür (elle yenilemek gerekmez). 3) Aynı sekmeye iner.
+  Kaynak: `open_lobby_screen.dart:100`; `lobby_link_screen.dart:85`; `push_service.dart:11`
 
-### 3.10 Lobi davet linki (LINK)
+### 3.10 Açık maç davet linki (LINK)
 
 - [ ] **LINK-01** · P1 · Linki paylaş
-  Adımlar: 1) Lobi kartında "Davet et" 2) "Lobi yönetimi"nde "Davet linkini paylaş".
-  Beklenen: AND'de paylaşım sheet'i; metin "… / Korta gel! lobisine katıl: https://kortagel.com/l/<id>"; D'de panoya kopyalanır, "Davet linki kopyalandı — WhatsApp'a yapıştır."; `share` olayı (content_type=lobby).
+  Adımlar: 1) Açık maç kartında "Davet et" 2) "Maç yönetimi"nde "Davet linkini paylaş".
+  Beklenen: AND'de paylaşım sheet'i; metin "… / Korta gel! maçına katıl: https://kortagel.com/l/<id>"; D'de panoya kopyalanır, "Davet linki kopyalandı — WhatsApp'a yapıştır."; `share` olayı (content_type=lobby).
   Kaynak: PR #12
 - [ ] **LINK-02** · P0 · Girişsiz kullanıcı: önizleme
   Adımlar: 1) Gizli pencerede linki aç.
-  Beklenen: Açılışa atılmaz; "Lobi daveti", "Organizatör: <ad>", "Kaydol ve katıl" + "Katılmak için ücretsiz hesap aç — 1 dakika sürer."; `lobby_link_opened` signed_in=no.
+  Beklenen: Açılışa atılmaz; "Maç daveti", "Organizatör: <ad>", "Kaydol ve katıl" + "Katılmak için ücretsiz hesap aç — 1 dakika sürer."; `lobby_link_opened` signed_in=no.
   Kaynak: PR #12
 - [ ] **LINK-03** · P1 · Girişli kullanıcı
   Adımlar: 1) B girişliyken linki aç → "Katıl".
-  Beklenen: Durum butonu Rakip Bul kartıyla aynı; katılım LOB-03 gibi; `lobby_joined` source=link.
+  Beklenen: Durum butonu Açık Maçlar kartıyla aynı; katılım LOB-03 gibi; `lobby_joined` source=link.
   Kaynak: PR #12
-- [ ] **LINK-04** · P0 · Girişsiz → kaydol → lobiye dönüş
+- [ ] **LINK-04** · P0 · Girişsiz → kaydol → açık maça dönüş
   Adımlar: 1) Girişsiz linki aç → "Kaydol ve katıl" 2) OTP + sihirbazı tamamla.
-  Beklenen: Sihirbaz sonunda ana ekran yerine **o lobi** açılır. Analytics: `lobby_link_opened` → `sign_up` → `lobby_joined`(link).
+  Beklenen: Sihirbaz sonunda ana ekran yerine **o maçın** davet sayfası açılır. Analytics: `lobby_link_opened` → `sign_up` → `lobby_joined`(link).
   Kaynak: PR #12; key_facts → Lobby links
-- [ ] **LINK-05** · P1 · Kapalı / özel / bilinmeyen / geçmiş lobi
-  Adımlar: 1) Kapatılmış lobinin linki 2) `/l/abc` 3) Geçmiş lobinin linki 4) Uçak modunda bir link.
-  Beklenen: 1–3) "Bu lobi artık açık değil" + "Açık lobilere göz at". 4) "Lobi yüklenemedi. Bağlantını kontrol edip tekrar dene." + "Tekrar dene". Dolu (full) herkese açık lobi önizlenebilir.
-  Kaynak: PR #12; `data_service.dart:768-783`
+- [ ] **LINK-05** · P1 · Kapalı / özel / bilinmeyen / geçmiş açık maç; "göz at"
+  Adımlar: 1) Kapatılmış maçın linki 2) `/l/abc` 3) Geçmiş maçın linki 4) Uçak modunda bir link 5) (Girişliyken) 1'de "Açık maçlara göz at"a dokun 6) (Girişsizken) aynı ekranda düğmeye bak.
+  Beklenen: 1–3) "Bu maç artık açık değil" + "Kapanmış, dolmuş ya da silinmiş olabilir. Diğer açık maçlara göz at." + "Açık maçlara göz at". 4) "Maç yüklenemedi. Bağlantını kontrol edip tekrar dene." + "Tekrar dene". Dolu (full) herkese açık maç önizlenebilir. 5) Ana ekran **Açık Maçlar sekmesinde** açılır (Rakip Bul'da değil). 6) Girişsizken bu ekrandaki düğme "Başla" olur ve kayda yönlendirir ("Kaydol ve katıl" yalnız açık bir maçın önizlemesinde görünür).
+  Kaynak: PR #12; `data_service.dart:768-783`; `lobby_link_screen.dart:82-87`
 - [ ] **LINK-06** · P1 · Web: doğrudan URL ve yenileme
   Adımlar: 1) kortagel.com/l/<id>'yi adres çubuğuna yapıştır 2) F5 3) Geri tuşu.
-  Beklenen: Her seferinde lobi sayfası; 404 yok; geri mantıklı.
+  Beklenen: Her seferinde açık maç (davet) sayfası; 404 yok; geri mantıklı.
   Kaynak: PR #12
 - [ ] **LINK-07** · P0 · Android: link uygulamada açılır (App Links)
   Adımlar: 1) Play'den kurulu telefonda linki WhatsApp/Notlar'dan aç.
   Beklenen: Tarayıcı yerine Korta gel! açılır. Açılmıyorsa `adb shell pm get-app-links com.kortagel.app` → `kortagel.com: verified` olmalı; değilse assetlinks'te Play SHA-256 eksik (REL-08).
   Kaynak: PR #12, #16, #17; key_facts → Lobby links
 - [ ] **LINK-08** · P2 · WhatsApp önizlemesi
-  Beklenen: Genel "Korta gel!" kartı (lobiye özel önizleme yok — bilinen).
+  Beklenen: Genel "Korta gel!" kartı (maça özel önizleme yok — bilinen).
   Kaynak: key_facts → Lobby links
 
 ### 3.11 Mesajlaşma (MSG)
@@ -646,7 +680,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: İzin açılışta değil, ana ekran yüklenince sorulur; `push_permission` authorized/denied; reddedilince push gelmez ama uygulama çalışır, bildirimler sekmede görünür.
   Kaynak: PR #13
 - [ ] **NOT-04** · P1 · Push'a dokununca doğru sekme
-  Beklenen: Maç isteği/yanıt push'u → Bildirim sekmesi; mesaj push'u → Mesajlar; uygulama kapalıyken de; `push_opened` (tab=alerts/messages).
+  Beklenen: Maç isteği/yanıt push'u → Bildirim sekmesi (4. sıra); mesaj push'u → Mesajlar (3. sıra; yeni Açık Maçlar sekmesi araya girdiği için indeksler kaydı, davranış aynı); uygulama kapalıyken de; `push_opened` (tab=alerts/messages).
   Kaynak: PR #13
 - [ ] **NOT-05** · P2 · Uygulama öndeyken banner yok
   Beklenen: Android bildirimi gösterilmez; veri ≤10 sn'de sessizce yenilenir (bilinen).
@@ -681,18 +715,18 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: 12 dil (tr, en, de, fr, es, pt, it, ru, ar, hi, zh, ja), "Sistem dili" seçeneği yok; seçim korunur. (Emülatör anlık görüntüsünde geri dönebilir — gerçek cihazda dene.)
   Kaynak: PR #37; bugs.md emülatör notu
 - [ ] **LANG-03** · P1 · Her dilde ana ekranlar çevrili
-  Adımlar: 1) 12 dilin her birinde: açılış, e-posta, OTP, Rakip Bul, Mesajlar, Bildirim, Profil, Düzenle, Lobi oluştur, Sonuç Kaydet, silme penceresi.
+  Adımlar: 1) 12 dilin her birinde: açılış, e-posta, OTP, Rakip Bul, Açık Maçlar, Mesajlar, Bildirim, Profil, Düzenle, Açık Maç formu, Sonuç Kaydet, silme penceresi.
   Beklenen: Ham anahtar, karışık dil yok; bariz makine çevirisi hatalarını listele (Bölüm 4).
   Kaynak: PR #37
 - [ ] **LANG-04** · P0 · Arapça RTL yerleşimi
-  Adımlar: 1) Dil = العربية 2) Ana ekranlar, sheet'ler, lobi kartları, geri okları.
+  Adımlar: 1) Dil = العربية 2) Ana ekranlar, sheet'ler, açık maç kartları, Filtrele/Sıralama sheet'leri, geri okları.
   Beklenen: Düzen sağdan sola; e-posta, OTP, telefon ve skor alanları soldan sağa; wordmark LTR; kullanıcı adları/mesajlar kendi yönünde; taşma yok.
   Kaynak: PR #37; CLAUDE.md
 - [ ] **LANG-05** · P2 · Gün kısaltmaları (ar/zh/hi)
   Beklenen: Düzenle'de MÜSAİT GÜNLER ve Profil'deki Müsaitlik özeti kesik/bozuk değil.
   Kaynak: PR #37
 - [ ] **LANG-06** · P1 · Tarih/saat biçimi seçili dilde
-  Adımlar: 1) tr, en, de, ja'da maç detayı, lobi kartı, mesaj zamanı, bildirim zamanı, lobi tarih seçici.
+  Adımlar: 1) tr, en, de, ja'da maç detayı, açık maç kartı (tarih), mesaj zamanı, bildirim zamanı, açık maç tarih seçici.
   Beklenen: Ay/gün adları ve sıra seçili dile uygun.
   Kaynak: ADR-011; CLAUDE.md (`context.localeName`)
 - [ ] **LANG-07** · P0 · Kayıtlı değerler Türkçe kalır, etiketler çevrilir
@@ -727,7 +761,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: Renkler anında değişir; varsayılan Kulüp (lacivert & altın); kapat-aç sonrası korunur.
   Kaynak: PR #1, #7
 - [ ] **THEME-03** · P1 · Koyu modda tüm ekranlar
-  Beklenen: Okunmaz metin, beyaz kalan kart, kayıp ikon yok; giriş, harita, lobi, onay pencerelerine özel bak.
+  Beklenen: Okunmaz metin, beyaz kalan kart, kayıp ikon yok; giriş, harita, açık maç, onay pencerelerine özel bak.
   Kaynak: PR #7, #22
 - [ ] **THEME-04** · P2 · Anlık tema geçişi
   Beklenen: Uygulama açıkken sistem teması değişince çökmeden geçer.
@@ -744,14 +778,14 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: "Overflowed" şeridi yok; ana buton gerekirse 2 satır; üstte yalnız dil butonu (ayrı giriş linki yok, 1.0.0-8); alttaki onay satırındaki "Gizlilik Politikası" linki görünür ve dokununca kortagel.com/privacy açılır.
   Kaynak: bugs.md "Overflows that widget tests don't show"; PR #37, #47
 - [ ] **UI-02** · P1 · Satırlarda tek esnek çocuk
-  Adımlar: 1) de/ru'da bölüm başlıkları (AÇIK LOBİLER, YAKLAŞAN MAÇLAR), oyuncu kartı, lobi kartı, profil satırları.
+  Adımlar: 1) de/ru'da bölüm başlıkları (AÇTIĞIM MAÇLAR, DİĞER AÇIK MAÇLAR, YAKLAŞAN MAÇLAR), alt menü etiketleri (tek satır), oyuncu kartı, açık maç kartı, profil satırları.
   Beklenen: Başlık yarıda kesilmez; eylem linki doğal genişlikte.
   Kaynak: bugs.md; PR #37
 - [ ] **UI-03** · P1 · Kaydırınca görünen taşma ve sheet altları
-  Adımlar: 1) Her ekranı sonuna kadar kaydır 2) İstek, filtre, sıralama, lobi yönetimi, dil sheet'leri.
+  Adımlar: 1) Her ekranı sonuna kadar kaydır 2) İstek, filtre (Açık Maçlar dahil), sıralama, maç yönetimi, dil sheet'leri.
   Beklenen: Taşma yok; sheet alt butonu sistem gezinme çubuğunun arkasında kalmaz.
   Kaynak: bugs.md "Bottom Sheet 'Send Request' Button Hidden…"
-- [ ] **UI-04** · P2 · Lobi kartı ve başarı ızgarası
+- [ ] **UI-04** · P2 · Açık maç kartı ve başarı ızgarası
   Beklenen: "Bottom overflowed by 3.0 pixels" yok; başlıklar satır sınırında kesilir.
   Kaynak: bugs.md "Lobby Card Bottom Overflow", "Achievements Page Grid Overflow"
 - [ ] **UI-05** · P2 · Uzun ad ve konum
@@ -784,7 +818,7 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: 3) ve 4)'te pencere yeniden çıkar; A'nın onayı B'yi kapsamaz. Girişli kullanıcı çevrimdışı soğuk açılışta onayını korur.
   Kaynak: PR #33; ADR-017
 - [ ] **PRIV-06** · P0 · Maskeleme her yerde (Clarity panelinde)
-  Adımlar: 1) Bir oturumda profil, harita, bildirimler, lobi notu, arama, sheet'ler ve diyaloglardan geç 2) Panelde izle.
+  Adımlar: 1) Bir oturumda profil, harita, bildirimler, açık maç notu, Açık Maçlar sekmesi, arama, sheet'ler ve diyaloglardan geç 2) Panelde izle.
   Beklenen: Kişisel bilgi her yerde maskeli. (PR #33 cihazda doğrulanmadan kaldı.)
   Kaynak: PR #33 "Not verified"
 - [ ] **PRIV-07** · P1 · Gizlilik politikası
@@ -815,7 +849,7 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
   Beklenen: `push_permission`, `push_opened`, `lobby_link_opened`.
   Kaynak: PR #12, #13
 - [ ] **ANA-05** · P1 · Analytics hiçbir akışı bozmaz
-  Adımlar: 1) Web'de (Firebase yok) giriş, liste, istek, mesaj, lobi akışları.
+  Adımlar: 1) Web'de (Firebase yok) giriş, liste, istek, mesaj, açık maç akışları.
   Beklenen: Gecikme/hata yok.
   Kaynak: PR #9
 - [ ] **ANA-06** · P2 · Ekran görüntülemeleri
@@ -828,18 +862,18 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
 
 - [ ] **DEL-01** · P0 · Silme penceresi ve onay kelimesi
   Adımlar: 1) Profil → "Hesabı sil" 2) Metni oku 3) "ONAYLAA", "SIL" yaz 4) "onayla" (küçük harf) ve " ONAYLA " yaz. (İngilizce arayüzde kelime DELETE, Almanca LÖSCHEN.)
-  Beklenen: 2) Kalıcı silme, maç/mesaj/bildirim silinmesi, bekleyen maç ve lobilerin iptali ve diğer oyunculara haber verileceği yazar. 3) "Hesabımı kalıcı olarak sil" pasif. 4) Aktif (büyük/küçük harf ve baştaki/sondaki boşluk önemsiz).
+  Beklenen: 2) Kalıcı silme, maç/mesaj/bildirim silinmesi, bekleyen maçların ve açtığın açık maçların iptali ve diğer oyunculara haber verileceği yazar. 3) "Hesabımı kalıcı olarak sil" pasif. 4) Aktif (büyük/küçük harf ve baştaki/sondaki boşluk önemsiz).
   Kaynak: PR #14; ADR-014; `delete_account_dialog.dart:37-39`
 - [ ] **DEL-02** · P0 · Silme sonrası açılış ekranı
   Beklenen: Yerel çıkış, açılış ekranı; aynı e-postayla "Giriş yap" → "hesap bulunamadı"; `account_deleted` olayı.
   Kaynak: PR #14
 - [ ] **DEL-03** · P0 · RPC canlıda var ve veri gerçekten silindi
-  Ön koşul: silmeden önce hesabın uuid'ini not et; hesapta lobi, maç, mesaj, bildirim, push token olsun.
+  Ön koşul: silmeden önce hesabın uuid'ini not et; hesapta açık maç, maç, mesaj, bildirim, push token olsun.
   Adımlar: 1) Sil 2) Supabase SQL editor'de **yalnız SELECT**: `matches` (player1/player2), `messages`, `notifications`, `reviews`, `push_tokens`, `profiles`, `lobbies` sayımları.
   Beklenen: Silme "Hesap silinemedi…" vermeden biter; sayımların hepsi 0. "Hesap silinemedi" çıkarsa `delete_my_account` canlıda yoktur → sürümü engeller.
   Kaynak: key_facts → Account deletion; ADR-014; `data_service.dart:359-370`
 - [ ] **DEL-04** · P1 · Diğer oyunculara etkisi
-  Beklenen: Silinenin açık lobisi kapanır, bekleyen istekçilere bildirim ("Lobi Kapandı"); gelecek maçlardaki rakiplere iptal bildirimi (Türkçe); silinenin maçları rakibin Sonuçlarım'ından da kalkar (beklenen); rakibin NTRP'si değişmez.
+  Beklenen: Silinenin açık maçı kapanır, bekleyen istekçilere bildirim (sunucu metni: `2026-12-26_no_lobi_wording.sql` uygulanmadan "Lobi Kapandı", uygulandıktan sonra "Maç Kapandı" — hangisini gördüğünü not et); gelecek maçlardaki rakiplere iptal bildirimi (Türkçe); silinenin maçları rakibin Sonuçlarım'ından da kalkar (beklenen); rakibin NTRP'si değişmez.
   Kaynak: ADR-014; `docs/migrations/2026-10-31_delete_account.sql`
 - [ ] **DEL-05** · P1 · Silinen kullanıcı listede ve sohbette
   Beklenen: Rakip Bul'da yok; karşı tarafın Mesajlar listesinde o konuşma kalkar (profili olmayan kişi atlanır, alınan/gönderilen mesajlar silinir). Farklıysa not et.
@@ -887,11 +921,11 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
   Beklenen: Normal yenilemede yeni sürüm gelir.
   Kaynak: PR #6
 - [ ] **WEB-10** · P2 · Panoya kopyalama (masaüstü)
-  Beklenen: Lobi "Davet et" mailto açmaz, panoya kopyalar ve bilgi gösterir.
+  Beklenen: Açık maç "Davet et" mailto açmaz, panoya kopyalar ve bilgi gösterir.
   Kaynak: PR #12
 - [ ] **WEB-11** · P2 · Tarayıcı çeşitliliği
   Adımlar: 1) Chrome, Safari, Firefox masaüstü; Chrome Android; Safari iOS.
-  Beklenen: Giriş, liste, sohbet, lobi linki çalışır; harita karoları yüklenir.
+  Beklenen: Giriş, liste, sohbet, açık maç linki çalışır; harita karoları yüklenir.
   Kaynak: genel
 
 ### 3.20 Çıkış, oturum, farklı kullanıcı (SESS)
@@ -929,7 +963,7 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
   Beklenen: Sonsuz yükleme ve çökme yok; ağ gelince ≤10 sn'de veriler gelir.
   Kaynak: ADR-008; bugs.md emülatör DNS notu
 - [ ] **NET-02** · P1 · Ağ yokken her yazma işlemi hata verir
-  Adımlar: 1) Ağı kes: istek gönder, mesaj at, Kabul Et, profil kaydet, lobi oluştur/katıl, sonuç kaydet.
+  Adımlar: 1) Ağı kes: istek gönder, mesaj at, Kabul Et, profil kaydet, açık maç oluştur/katıl, sonuç kaydet.
   Beklenen: Her biri yerelleştirilmiş hata; başarı mesajı yok; ağ gelince tekrar denenebilir.
   Kaynak: bugs.md "Never `catch (_) {}`…"
 - [ ] **NET-03** · P2 · Yavaş ağ
@@ -958,7 +992,7 @@ Firebase DebugView açık, **Android debug modu** (web'de olay yok). Parametrele
   Kaynak: PR #44
 - [ ] **SCALE-03** · P2 · Yoklama ve veri kullanımı
   Adımlar: 1) Uygulamayı 2 dk açık bırak; sonra bir sohbeti açık bırak.
-  Beklenen: ~10 sn'de bir `my_conversations` + bildirim/maç/lobi sorguları; açık sohbette ~4 sn'de bir yalnız o sohbetin son 50 mesajı (tüm geçmiş değil); bildirim sorgusu `limit=50`.
+  Beklenen: ~10 sn'de bir `my_conversations` + bildirim/maç/açık maç (lobbies) sorguları; açık sohbette ~4 sn'de bir yalnız o sohbetin son 50 mesajı (tüm geçmiş değil); bildirim sorgusu `limit=50`.
   Kaynak: PR #44
 
 ### 3.23 Play / Android'e özel (ANDR)
@@ -1006,9 +1040,9 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
   Adımlar: 1) A, B'nin profilinde ⋮ → Şikâyet et → sebep seç, açıklama yaz, gönder 2) A, sohbette B'den gelen bir mesaja uzun bas → Mesajı şikâyet et 3) A kendi mesajına uzun bas.
   Beklenen: 1) Sebep seçilmeden Gönder pasif; gönderince "Teşekkürler, inceleyeceğiz." ve "B ayrıca engellensin mi?" sorusu. 2) Sheet mesaj alıntısıyla açılır. 3) Şikâyet seçeneği yok. Supabase → Table editor → `reports`'ta iki satır (`status = open`; mesaj şikâyetinde `message_text` gerçek mesaj metni).
   Kaynak: PR #58, ADR-020; `report_user.dart`, `docs/migrations/2026-12-13_reports.sql`
-- [ ] **MOD-05** · P1 · Lobi şikâyeti
-  Adımlar: B'nin lobisinin davet linkini A açar → Şikâyet et.
-  Beklenen: Gönderilir; `reports.lobby_id` dolu, `reported_id` = B. Kendi lobisinde düğme görünmez.
+- [ ] **MOD-05** · P1 · Açık maç şikâyeti
+  Adımlar: B'nin açık maçının davet linkini A açar → Şikâyet et.
+  Beklenen: Gönderilir; `reports.lobby_id` dolu, `reported_id` = B. Kendi maçında düğme görünmez.
 
 ### 3.24 Sürüm öncesi kontrol listesi (REL)
 
@@ -1049,7 +1083,7 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
   Beklenen: `flutter build web --release && firebase deploy --only hosting` yapıldı; WEB-01…03 geçti; Supabase Site URL / Redirect URL'leri tanımlı.
   Kaynak: key_facts → Web hosting
 - [ ] **REL-13** · P1 · Test verisi temizliği
-  Beklenen: Test lobileri kapatıldı, atılabilir hesap silindi; gerçek kullanıcılara test mesajı/isteği/sonucu gitmedi; `profiles_location_backup_20261206` 2027-01-31'e kadar silinecek.
+  Beklenen: Test açık maçları kapatıldı, atılabilir hesap silindi; gerçek kullanıcılara test mesajı/isteği/sonucu gitmedi; `profiles_location_backup_20261206` 2027-01-31'e kadar silinecek.
   Kaynak: key_facts → Profile location backfill
 
 ---
@@ -1074,12 +1108,12 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
 - Adı boş misafir rakibin adı telefon numarası olarak saklanır ve gösterilir.
 - NTRP yalnız 4 değer alır; maç sonucu NTRP'yi değiştirmez; "Galibiyet" sıralamasının dayandığı `win_rate`'i güncelleyen bir mekanizma doğrulanmadı.
 
-**Liste / istek / lobi**
+**Liste / istek / açık maç**
 - Rakip Bul varsayılan sıralaması "Mesafe" aslında NTRP yakınlığıdır; filtre sheet'indeki "Mesafe (km)" hiçbir şey yapmaz.
-- Seviye filtresinde ve lobi seviyesinde "Uzman" yok; Uzman (5.5) her yerde "İleri Seviye" görünür.
+- Seviye filtresinde ve açık maç seviyesinde "Uzman" yok; Uzman (5.5) her yerde "İleri Seviye" görünür.
 - Aynı oyuncuya çift istek yalnız aynı oturumda Rakip Bul kartında engellenir; sunucuda engel yok.
-- Çiftlerde partner kaydedilmez (`matches`'te sütun yok); lobi katılımı her zaman `format = singles` olarak yazılır; spor türü maça kaydedilmez.
-- Lobi davet linki önizlemesi WhatsApp'ta geneldir. Zamanı geçen lobi otomatik kapanmaz, yalnız listeden filtrelenir.
+- Çiftlerde partner kaydedilmez (`matches`'te sütun yok); açık maça katılım her zaman `format = singles` olarak yazılır; spor türü maça kaydedilmez.
+- Açık maç davet linki önizlemesi WhatsApp'ta geneldir. Zamanı geçen açık maç otomatik kapanmaz, yalnız listeden filtrelenir.
 
 **Veri / ölçek**
 - PR #44 sonrası okunmamış rozet, okuma/gönderme sonrası **canlı denenmedi** (MSG-04).
@@ -1116,14 +1150,14 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
 | Bölüm | Toplam | Geçti | Kaldı | Denenmedi |
 |---|---|---|---|---|
 | AUTH | 13 | | | |
-| SIGNUP | 9 | | | |
+| SIGNUP | 10 | | | |
 | PROF | 10 | | | |
 | LOC | 13 | | | |
 | FIND | 15 | | | |
 | FLOW | 4 | | | |
 | REQ | 7 | | | |
 | RES | 6 | | | |
-| LOB | 13 | | | |
+| LOB | 19 | | | |
 | LINK | 8 | | | |
 | MSG | 10 | | | |
 | NOT | 10 | | | |

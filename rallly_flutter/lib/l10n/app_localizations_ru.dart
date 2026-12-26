@@ -105,6 +105,41 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navFindOpponent => 'Соперник';
 
   @override
+  String get navOpenMatches => 'Матчи';
+
+  @override
+  String get openMatchesTitle => 'Открытые матчи';
+
+  @override
+  String get openMatchesMine => 'МОИ ОТКРЫТЫЕ МАТЧИ';
+
+  @override
+  String get openMatchesOthers => 'ДРУГИЕ ОТКРЫТЫЕ МАТЧИ';
+
+  @override
+  String get openMatchesSport => 'Спорт';
+
+  @override
+  String get openMatchesDate => 'Дата';
+
+  @override
+  String get openMatchesNext7Days => 'Ближайшие 7 дней';
+
+  @override
+  String get openMatchesSortSoonest => 'Сначала ближайшие';
+
+  @override
+  String get openMatchesSortMostSpots => 'Больше свободных мест';
+
+  @override
+  String get openMatchesNoFilterMatch =>
+      'Нет открытых матчей с такими фильтрами.';
+
+  @override
+  String get openMatchesNoOthers =>
+      'Сейчас у других игроков нет открытых матчей.';
+
+  @override
   String get navMessages => 'Чаты';
 
   @override
@@ -376,10 +411,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get map => 'Карта';
 
   @override
-  String get openLobbiesHeader => 'ОТКРЫТЫЕ ЛОББИ';
-
-  @override
-  String get createLobby => 'Создать лобби';
+  String get openLobbiesEmpty =>
+      'Сейчас нет открытых матчей. Создайте свой — и игроки присоединятся.';
 
   @override
   String get nearbyPlayersEyebrow => 'ИГРОКИ РЯДОМ';
@@ -465,7 +498,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return 'Заявка в лобби ($sport) отправлена!';
+    return 'Заявка на матч ($sport) отправлена!';
   }
 
   @override
@@ -928,15 +961,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skillAnyLevel => 'Любой уровень';
 
   @override
-  String get lobbyCreated => 'Открытое лобби создано! Игроки могут вступать.';
+  String get lobbyCreated =>
+      'Открытый матч создан! Игроки могут присоединяться.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'Не удалось создать лобби: $reason';
+    return 'Не удалось создать матч: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'Открытое лобби';
+  String get openLobbyTitle => 'Открытый матч';
 
   @override
   String get openLobbyHeadline => 'Создайте открытый слот';
@@ -971,13 +1005,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'напр., «Приносите свои мячи, игра в удовольствие, новичкам рады»';
 
   @override
-  String get openLobbyPublic => 'Публичное лобби';
+  String get openLobbyPublic => 'Публичный матч';
 
   @override
   String get openLobbyPublicSub => 'Подать заявку может любой';
 
   @override
-  String get openLobbyCreateButton => 'Создать лобби 🎾';
+  String get openLobbyCreateButton => 'Создать матч 🎾';
 
   @override
   String get onboardingGotIt => 'Понятно!';
@@ -991,6 +1025,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'Фильтруйте, ищите — и на корт.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'Смотрите матчи, которым нужны игроки, и отправляйте заявку одним касанием.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'Создайте свой матч — игроки смогут подать заявку.';
 
   @override
   String get onboardingMessages1 =>
@@ -1371,26 +1413,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get defeat => 'Поражение';
 
   @override
-  String get errorOwnLobby => 'Это ваше лобби';
+  String get errorOwnLobby => 'Это ваш матч';
 
   @override
-  String get errorAlreadyRequested => 'Вы уже подавали заявку в это лобби';
+  String get errorAlreadyRequested => 'Вы уже подавали заявку на этот матч';
 
   @override
-  String get lobbyYours => 'Ваше лобби';
+  String get lobbyYours => 'Ваш матч';
 
   @override
   String get lobbyRequested => 'Заявка отправлена';
 
   @override
   String get errorLobbyQueueFull =>
-      'В этом лобби достигнут предел ожидающих заявок. Попробуйте, когда организатор ответит на часть из них.';
+      'В этом матче достигнут предел ожидающих заявок. Попробуйте, когда организатор ответит на часть из них.';
 
   @override
-  String get errorLobbyFull => 'В этом лобби нет мест.';
+  String get errorLobbyFull => 'В этом матче нет мест.';
 
   @override
-  String get errorLobbyClosed => 'Это лобби больше не принимает заявки.';
+  String get errorLobbyClosed => 'Этот матч больше не принимает заявки.';
 
   @override
   String get openLobbyFormat => 'Тип матча';
@@ -1414,7 +1456,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'Управление лобби';
+  String get lobbyManageTitle => 'Управление матчем';
 
   @override
   String get lobbyPendingSection => 'Ожидающие заявки';
@@ -1442,24 +1484,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name будет убран из лобби, его матч отменится, и он получит уведомление.';
+    return '$name будет убран из матча, его участие отменится, и он получит уведомление.';
   }
 
   @override
-  String get lobbyClose => 'Закрыть лобби';
+  String get lobbyClose => 'Закрыть матч';
 
   @override
-  String get lobbyCloseTitle => 'Закрыть это лобби?';
+  String get lobbyCloseTitle => 'Закрыть этот матч?';
 
   @override
   String get lobbyCloseBody =>
       'Новые заявки приниматься не будут, ожидающие будут отклонены. Уже принятые матчи останутся.';
 
   @override
-  String get lobbyClosedDone => 'Лобби закрыто.';
+  String get lobbyClosedDone => 'Матч закрыт.';
 
   @override
-  String get lobbyRemovedDone => 'Игрок убран из лобби.';
+  String get lobbyRemovedDone => 'Игрок убран из матча.';
 
   @override
   String get lobbyAcceptedDone => 'Заявка принята.';
@@ -1494,14 +1536,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return 'Сыграем в $sport? 🎾 $when · $court\nВступайте в лобби Korta gel!: $link';
+    return 'Сыграем в $sport? 🎾 $when · $court\nПрисоединяйтесь к матчу в Korta gel!: $link';
   }
 
   @override
   String get lobbyLinkCopied => 'Ссылка скопирована — вставьте её в WhatsApp.';
 
   @override
-  String get lobbyLinkTitle => 'Приглашение в лобби';
+  String get lobbyLinkTitle => 'Приглашение на матч';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1509,18 +1551,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'Это лобби уже закрыто';
+  String get lobbyLinkUnavailable => 'Этот матч уже закрыт';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'Возможно, его закрыли или удалили. Посмотрите другие открытые лобби.';
+      'Возможно, его закрыли или удалили. Посмотрите другие открытые матчи.';
 
   @override
-  String get lobbyLinkBrowse => 'Открытые лобби';
+  String get lobbyLinkBrowse => 'Смотреть открытые матчи';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'Не удалось загрузить лобби. Проверьте соединение и повторите.';
+      'Не удалось загрузить матч. Проверьте соединение и повторите.';
 
   @override
   String get lobbyLinkRetry => 'Повторить';
@@ -1592,7 +1634,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Ваш профиль, матчи, сообщения и уведомления будут удалены безвозвратно. Ожидающие матчи и созданные вами лобби будут отменены, а другие игроки получат уведомление. Это нельзя отменить.';
+      'Ваш профиль, матчи, сообщения и уведомления будут удалены безвозвратно. Ожидающие и созданные вами открытые матчи будут отменены, а другие игроки получат уведомление. Это нельзя отменить.';
 
   @override
   String get deleteAccountWord => 'УДАЛИТЬ';

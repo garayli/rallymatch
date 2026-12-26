@@ -102,7 +102,42 @@ class AppLocalizationsIt extends AppLocalizations {
   String get courtThemeGrass => 'Erba';
 
   @override
-  String get navFindOpponent => 'Trova avversario';
+  String get navFindOpponent => 'Avversari';
+
+  @override
+  String get navOpenMatches => 'Partite';
+
+  @override
+  String get openMatchesTitle => 'Partite aperte';
+
+  @override
+  String get openMatchesMine => 'LE MIE PARTITE APERTE';
+
+  @override
+  String get openMatchesOthers => 'ALTRE PARTITE APERTE';
+
+  @override
+  String get openMatchesSport => 'Sport';
+
+  @override
+  String get openMatchesDate => 'Data';
+
+  @override
+  String get openMatchesNext7Days => 'Prossimi 7 giorni';
+
+  @override
+  String get openMatchesSortSoonest => 'Più vicine';
+
+  @override
+  String get openMatchesSortMostSpots => 'Più posti liberi';
+
+  @override
+  String get openMatchesNoFilterMatch =>
+      'Nessuna partita aperta corrisponde a questi filtri.';
+
+  @override
+  String get openMatchesNoOthers =>
+      'Al momento nessun altro giocatore ha partite aperte.';
 
   @override
   String get navMessages => 'Messaggi';
@@ -377,10 +412,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get map => 'Mappa';
 
   @override
-  String get openLobbiesHeader => 'LOBBY APERTE';
-
-  @override
-  String get createLobby => 'Crea lobby';
+  String get openLobbiesEmpty =>
+      'Nessuna partita aperta al momento. Creane una e lascia che altri si uniscano.';
 
   @override
   String get nearbyPlayersEyebrow => 'GIOCATORI VICINI';
@@ -462,7 +495,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return 'Richiesta inviata alla lobby di $sport!';
+    return 'Richiesta inviata alla partita di $sport!';
   }
 
   @override
@@ -929,15 +962,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lobbyCreated =>
-      'Lobby aperta creata! Ora i giocatori possono unirsi.';
+      'Partita aperta creata! Ora i giocatori possono unirsi.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'Impossibile creare la lobby: $reason';
+    return 'Impossibile creare la partita: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'Lobby aperta';
+  String get openLobbyTitle => 'Partita aperta';
 
   @override
   String get openLobbyHeadline => 'Crea uno slot aperto';
@@ -972,13 +1005,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'es. \"Porta le tue palline, partita rilassata, principianti benvenuti\"';
 
   @override
-  String get openLobbyPublic => 'Lobby pubblica';
+  String get openLobbyPublic => 'Partita pubblica';
 
   @override
   String get openLobbyPublicSub => 'Chiunque può chiedere di unirsi';
 
   @override
-  String get openLobbyCreateButton => 'Crea lobby 🎾';
+  String get openLobbyCreateButton => 'Apri partita 🎾';
 
   @override
   String get onboardingGotIt => 'Ricevuto!';
@@ -992,6 +1025,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'Filtra, esplora, scendi in campo.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'Guarda le partite che cercano giocatori e chiedi di unirti con un tocco.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'Apri la tua partita e lascia che altri chiedano di unirsi.';
 
   @override
   String get onboardingMessages1 =>
@@ -1374,27 +1415,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get defeat => 'Sconfitta';
 
   @override
-  String get errorOwnLobby => 'Questa è la tua lobby';
+  String get errorOwnLobby => 'Questa è la tua partita';
 
   @override
   String get errorAlreadyRequested =>
-      'Hai già chiesto di unirti a questa lobby';
+      'Hai già chiesto di unirti a questa partita';
 
   @override
-  String get lobbyYours => 'La tua lobby';
+  String get lobbyYours => 'La tua partita';
 
   @override
   String get lobbyRequested => 'Richiesta inviata';
 
   @override
   String get errorLobbyQueueFull =>
-      'Questa lobby ha raggiunto il limite di richieste in attesa. Riprova quando l\'organizzatore ne avrà gestite alcune.';
+      'Questa partita ha raggiunto il limite di richieste in attesa. Riprova quando l\'organizzatore ne avrà gestite alcune.';
 
   @override
-  String get errorLobbyFull => 'La lobby è al completo.';
+  String get errorLobbyFull => 'La partita è al completo.';
 
   @override
-  String get errorLobbyClosed => 'Questa lobby non accetta più richieste.';
+  String get errorLobbyClosed => 'Questa partita non accetta più richieste.';
 
   @override
   String get openLobbyFormat => 'Tipo di partita';
@@ -1418,7 +1459,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'Gestisci lobby';
+  String get lobbyManageTitle => 'Gestisci partita';
 
   @override
   String get lobbyPendingSection => 'Richieste in attesa';
@@ -1446,24 +1487,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name verrà rimosso dalla lobby, la sua partita annullata e riceverà una notifica.';
+    return '$name verrà rimosso dalla partita, la sua partecipazione annullata e riceverà una notifica.';
   }
 
   @override
-  String get lobbyClose => 'Chiudi lobby';
+  String get lobbyClose => 'Chiudi partita';
 
   @override
-  String get lobbyCloseTitle => 'Chiudere questa lobby?';
+  String get lobbyCloseTitle => 'Chiudere questa partita?';
 
   @override
   String get lobbyCloseBody =>
       'Niente nuove richieste e quelle in attesa vengono rifiutate. Le partite già accettate restano.';
 
   @override
-  String get lobbyClosedDone => 'Lobby chiusa.';
+  String get lobbyClosedDone => 'Partita chiusa.';
 
   @override
-  String get lobbyRemovedDone => 'Giocatore rimosso dalla lobby.';
+  String get lobbyRemovedDone => 'Giocatore rimosso dalla partita.';
 
   @override
   String get lobbyAcceptedDone => 'Richiesta accettata.';
@@ -1496,7 +1537,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return 'Hai voglia di $sport? 🎾 $when · $court\nUnisciti alla lobby di Korta gel!: $link';
+    return 'Hai voglia di $sport? 🎾 $when · $court\nUnisciti alla partita di Korta gel!: $link';
   }
 
   @override
@@ -1504,7 +1545,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Link d\'invito copiato: incollalo su WhatsApp.';
 
   @override
-  String get lobbyLinkTitle => 'Invito alla lobby';
+  String get lobbyLinkTitle => 'Invito alla partita';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1512,18 +1553,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'Questa lobby non è più aperta';
+  String get lobbyLinkUnavailable => 'Questa partita non è più aperta';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'Potrebbe essere stata chiusa o rimossa. Dai un\'occhiata alle altre lobby aperte.';
+      'Potrebbe essere stata chiusa o rimossa. Dai un\'occhiata alle altre partite aperte.';
 
   @override
-  String get lobbyLinkBrowse => 'Sfoglia le lobby aperte';
+  String get lobbyLinkBrowse => 'Sfoglia le partite aperte';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'Impossibile caricare la lobby. Controlla la connessione e riprova.';
+      'Impossibile caricare la partita. Controlla la connessione e riprova.';
 
   @override
   String get lobbyLinkRetry => 'Riprova';
@@ -1595,7 +1636,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Profilo, partite, messaggi e notifiche vengono eliminati definitivamente. Le partite in attesa e le lobby che hai aperto vengono annullate e gli altri giocatori ne sono informati. L\'azione non si può annullare.';
+      'Profilo, partite, messaggi e notifiche vengono eliminati definitivamente. Le partite in attesa e quelle aperte da te vengono annullate e gli altri giocatori ne sono informati. L\'azione non si può annullare.';
 
   @override
   String get deleteAccountWord => 'ELIMINA';

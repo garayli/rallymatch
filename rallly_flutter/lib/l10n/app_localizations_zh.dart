@@ -105,6 +105,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navFindOpponent => '找对手';
 
   @override
+  String get navOpenMatches => '约球';
+
+  @override
+  String get openMatchesTitle => '公开约球';
+
+  @override
+  String get openMatchesMine => '我发起的约球';
+
+  @override
+  String get openMatchesOthers => '其他公开约球';
+
+  @override
+  String get openMatchesSport => '运动';
+
+  @override
+  String get openMatchesDate => '日期';
+
+  @override
+  String get openMatchesNext7Days => '未来 7 天';
+
+  @override
+  String get openMatchesSortSoonest => '时间最近';
+
+  @override
+  String get openMatchesSortMostSpots => '空位最多';
+
+  @override
+  String get openMatchesNoFilterMatch => '没有符合筛选条件的公开约球。';
+
+  @override
+  String get openMatchesNoOthers => '目前没有其他球友的公开约球。';
+
+  @override
   String get navMessages => '消息';
 
   @override
@@ -376,10 +409,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get map => '地图';
 
   @override
-  String get openLobbiesHeader => '公开约球';
-
-  @override
-  String get createLobby => '发起约球';
+  String get openLobbiesEmpty => '目前没有公开约球。发起一个，让球友加入吧。';
 
   @override
   String get nearbyPlayersEyebrow => '附近球友';
@@ -968,6 +998,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingFind3 => '筛选、探索，然后上场开打。';
+
+  @override
+  String get onboardingOpenMatches1 => '查看缺人的约球，一键申请加入。';
+
+  @override
+  String get onboardingOpenMatches2 => '发起你自己的约球，让球友申请加入。';
 
   @override
   String get onboardingMessages1 => '比赛前后可直接给对手发消息。';

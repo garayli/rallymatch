@@ -26,6 +26,14 @@ List<TabOnboardingContent> tabOnboardingContent(AppLocalizations l) => [
     ],
   ),
   TabOnboardingContent(
+    icon: Icons.groups,
+    title: l.openMatchesTitle,
+    bullets: [
+      l.onboardingOpenMatches1,
+      l.onboardingOpenMatches2,
+    ],
+  ),
+  TabOnboardingContent(
     icon: Icons.chat_bubble,
     title: l.navMessages,
     bullets: [

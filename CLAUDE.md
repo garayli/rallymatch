@@ -50,12 +50,12 @@ Supabase credentials live in `lib/config/supabase_config.dart` (`supabaseUrl` an
 
 ### Navigation inside the app (`lib/screens/main_shell.dart`)
 
-`MainShell` is a bottom-nav shell with 4 tabs using `IndexedStack` (state is preserved across tabs):
-- Match, Messages, Notifications, Profile
+`MainShell` is a bottom-nav shell with 5 tabs using `IndexedStack` (state is preserved across tabs):
+- Rakip Bul (players), Açık Maçlar (open lobbies, `OpenMatchesScreen`), Messages, Notifications, Profile
 
-`IndexedStack` keeps all 4 screens alive — higher memory use, but no scroll-position loss on tab switch.
+`IndexedStack` keeps all 5 screens alive — higher memory use, but no scroll-position loss on tab switch. Push taps and in-app links switch tabs through `pushService.openTab` (index; `openMatchesTab` = 1). Nav labels get a fifth of 360dp (72dp at 10sp): keep each language's label one short word and measure it in Plus Jakarta Sans, not the test font.
 
-A custom `OnboardingOverlay` (not a third-party package) is shown once per tab. Seen-state is persisted in `SharedPreferences` using key `'onboarding_seen'` (list of seen tab indices).
+A custom `OnboardingOverlay` (not a third-party package) is shown once per tab. Seen-state is persisted in `SharedPreferences` using key `'onboarding_seen_v2'` — a list of tab *ids*, not nav positions (`_seenIds` in `main_shell.dart`: ids were indices before Açık Maçlar was inserted at 1 and got id '4'). A new tab gets a new id; never renumber the old ones.
 
 ### Data Layer
 

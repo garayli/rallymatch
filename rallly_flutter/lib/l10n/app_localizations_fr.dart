@@ -105,6 +105,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navFindOpponent => 'Adversaires';
 
   @override
+  String get navOpenMatches => 'Matchs';
+
+  @override
+  String get openMatchesTitle => 'Matchs ouverts';
+
+  @override
+  String get openMatchesMine => 'MES MATCHS OUVERTS';
+
+  @override
+  String get openMatchesOthers => 'AUTRES MATCHS OUVERTS';
+
+  @override
+  String get openMatchesSport => 'Sport';
+
+  @override
+  String get openMatchesDate => 'Date';
+
+  @override
+  String get openMatchesNext7Days => '7 prochains jours';
+
+  @override
+  String get openMatchesSortSoonest => 'Les plus proches';
+
+  @override
+  String get openMatchesSortMostSpots => 'Le plus de places';
+
+  @override
+  String get openMatchesNoFilterMatch =>
+      'Aucun match ouvert ne correspond à ces filtres.';
+
+  @override
+  String get openMatchesNoOthers =>
+      'Aucun autre joueur n\'a de match ouvert pour l\'instant.';
+
+  @override
   String get navMessages => 'Messages';
 
   @override
@@ -377,10 +412,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get map => 'Carte';
 
   @override
-  String get openLobbiesHeader => 'SALONS OUVERTS';
-
-  @override
-  String get createLobby => 'Créer un salon';
+  String get openLobbiesEmpty =>
+      'Aucun match ouvert pour l\'instant. Lancez-en un, les joueurs pourront rejoindre.';
 
   @override
   String get nearbyPlayersEyebrow => 'JOUEURS À PROXIMITÉ';
@@ -462,7 +495,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return 'Demande envoyée au salon de $sport !';
+    return 'Demande envoyée pour le match de $sport !';
   }
 
   @override
@@ -932,15 +965,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lobbyCreated =>
-      'Salon ouvert créé ! Les joueurs peuvent maintenant le rejoindre.';
+      'Match ouvert créé ! Les joueurs peuvent maintenant le rejoindre.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'Impossible de créer le salon : $reason';
+    return 'Impossible de créer le match : $reason';
   }
 
   @override
-  String get openLobbyTitle => 'Salon ouvert';
+  String get openLobbyTitle => 'Match ouvert';
 
   @override
   String get openLobbyHeadline => 'Créez un créneau ouvert';
@@ -975,13 +1008,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'ex. « Apportez vos balles, partie détendue, débutants bienvenus »';
 
   @override
-  String get openLobbyPublic => 'Salon public';
+  String get openLobbyPublic => 'Match public';
 
   @override
   String get openLobbyPublicSub => 'Tout le monde peut demander à rejoindre';
 
   @override
-  String get openLobbyCreateButton => 'Créer le salon 🎾';
+  String get openLobbyCreateButton => 'Ouvrir le match 🎾';
 
   @override
   String get onboardingGotIt => 'Compris !';
@@ -996,6 +1029,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'Filtrez, explorez, direction le court.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'Voyez les matchs qui cherchent des joueurs et demandez à rejoindre en un geste.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'Ouvrez votre propre match et laissez les joueurs demander à rejoindre.';
 
   @override
   String get onboardingMessages1 =>
@@ -1380,27 +1421,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get defeat => 'Défaite';
 
   @override
-  String get errorOwnLobby => 'C\'est votre propre salon';
+  String get errorOwnLobby => 'C\'est votre propre match';
 
   @override
   String get errorAlreadyRequested =>
-      'Vous avez déjà demandé à rejoindre ce salon';
+      'Vous avez déjà demandé à rejoindre ce match';
 
   @override
-  String get lobbyYours => 'Votre salon';
+  String get lobbyYours => 'Votre match';
 
   @override
   String get lobbyRequested => 'Demande envoyée';
 
   @override
   String get errorLobbyQueueFull =>
-      'Ce salon a atteint sa limite de demandes en attente. Réessayez quand l\'organisateur en aura traité quelques-unes.';
+      'Ce match a atteint sa limite de demandes en attente. Réessayez quand l\'organisateur en aura traité quelques-unes.';
 
   @override
-  String get errorLobbyFull => 'Ce salon est complet.';
+  String get errorLobbyFull => 'Ce match est complet.';
 
   @override
-  String get errorLobbyClosed => 'Ce salon n\'accepte plus de demandes.';
+  String get errorLobbyClosed => 'Ce match n\'accepte plus de demandes.';
 
   @override
   String get openLobbyFormat => 'Type de match';
@@ -1424,7 +1465,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'Gérer le salon';
+  String get lobbyManageTitle => 'Gérer le match';
 
   @override
   String get lobbyPendingSection => 'Demandes en attente';
@@ -1452,24 +1493,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name sera retiré du salon, son match sera annulé et il en sera informé.';
+    return '$name sera retiré du match, sa participation sera annulée et il en sera informé.';
   }
 
   @override
-  String get lobbyClose => 'Fermer le salon';
+  String get lobbyClose => 'Fermer le match';
 
   @override
-  String get lobbyCloseTitle => 'Fermer ce salon ?';
+  String get lobbyCloseTitle => 'Fermer ce match ?';
 
   @override
   String get lobbyCloseBody =>
       'Plus de nouvelles demandes, et les demandes en attente sont refusées. Les matchs déjà acceptés sont conservés.';
 
   @override
-  String get lobbyClosedDone => 'Salon fermé.';
+  String get lobbyClosedDone => 'Match fermé.';
 
   @override
-  String get lobbyRemovedDone => 'Joueur retiré du salon.';
+  String get lobbyRemovedDone => 'Joueur retiré du match.';
 
   @override
   String get lobbyAcceptedDone => 'Demande acceptée.';
@@ -1502,7 +1543,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return 'Un petit $sport ? 🎾 $when · $court\nRejoignez le salon Korta gel! : $link';
+    return 'Un petit $sport ? 🎾 $when · $court\nRejoignez le match Korta gel! : $link';
   }
 
   @override
@@ -1510,7 +1551,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Lien d\'invitation copié — collez-le dans WhatsApp.';
 
   @override
-  String get lobbyLinkTitle => 'Invitation au salon';
+  String get lobbyLinkTitle => 'Invitation au match';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1518,18 +1559,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'Ce salon n\'est plus ouvert';
+  String get lobbyLinkUnavailable => 'Ce match n\'est plus ouvert';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'Il a peut-être été fermé ou supprimé. Jetez un œil aux autres salons ouverts.';
+      'Il a peut-être été fermé ou supprimé. Jetez un œil aux autres matchs ouverts.';
 
   @override
-  String get lobbyLinkBrowse => 'Voir les salons ouverts';
+  String get lobbyLinkBrowse => 'Voir les matchs ouverts';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'Impossible de charger le salon. Vérifiez votre connexion et réessayez.';
+      'Impossible de charger le match. Vérifiez votre connexion et réessayez.';
 
   @override
   String get lobbyLinkRetry => 'Réessayer';
@@ -1603,7 +1644,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Votre profil, vos matchs, messages et notifications sont supprimés définitivement. Vos matchs en attente et les salons que vous avez ouverts sont annulés, et les autres joueurs en sont informés. Cette action est irréversible.';
+      'Votre profil, vos matchs, messages et notifications sont supprimés définitivement. Vos matchs en attente et ceux que vous avez ouverts sont annulés, et les autres joueurs en sont informés. Cette action est irréversible.';
 
   @override
   String get deleteAccountWord => 'SUPPRIMER';

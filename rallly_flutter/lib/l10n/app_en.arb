@@ -31,7 +31,18 @@
   "courtThemeClay": "Clay",
   "courtThemeHard": "Hard court",
   "courtThemeGrass": "Grass",
-  "navFindOpponent": "Find Opponent",
+  "navFindOpponent": "Opponents",
+  "navOpenMatches": "Matches",
+  "openMatchesTitle": "Open Matches",
+  "openMatchesMine": "MY OPEN MATCHES",
+  "openMatchesOthers": "OTHER OPEN MATCHES",
+  "openMatchesSport": "Sport",
+  "openMatchesDate": "Date",
+  "openMatchesNext7Days": "Next 7 days",
+  "openMatchesSortSoonest": "Soonest first",
+  "openMatchesSortMostSpots": "Most spots left",
+  "openMatchesNoFilterMatch": "No open matches fit these filters.",
+  "openMatchesNoOthers": "No other players have open matches right now.",
   "navMessages": "Messages",
   "navNotifications": "Alerts",
   "navProfile": "Profile",
@@ -176,8 +187,7 @@
     }
   },
   "map": "Map",
-  "openLobbiesHeader": "OPEN LOBBIES",
-  "createLobby": "Create Lobby",
+  "openLobbiesEmpty": "No open matches right now. Start one and let players join.",
   "nearbyPlayersEyebrow": "NEARBY PLAYERS",
   "playersWaiting": "{count, plural, =1{1 player is waiting for you} other{{count} players are waiting for you}}",
   "@playersWaiting": {
@@ -219,7 +229,7 @@
   "distance": "Distance",
   "all": "All",
   "join": "Join",
-  "lobbyJoinSent": "Join request sent to the {sport} lobby!",
+  "lobbyJoinSent": "Join request sent for the {sport} match!",
   "@lobbyJoinSent": {
     "placeholders": {
       "sport": {
@@ -413,8 +423,8 @@
   "prefSectionSocial": "SOCIAL",
   "prefSectionUpdates": "UPDATES",
   "skillAnyLevel": "Any level",
-  "lobbyCreated": "Open lobby created! Players can now join.",
-  "lobbyCreateFailed": "Couldn't create the lobby: {reason}",
+  "lobbyCreated": "Open match created! Players can now join.",
+  "lobbyCreateFailed": "Couldn't create the match: {reason}",
   "@lobbyCreateFailed": {
     "placeholders": {
       "reason": {
@@ -422,7 +432,7 @@
       }
     }
   },
-  "openLobbyTitle": "Open Lobby",
+  "openLobbyTitle": "Open Match",
   "openLobbyHeadline": "Create an open slot",
   "openLobbySubtitle": "Other players can request to join your session",
   "openLobbySport": "SPORT",
@@ -433,13 +443,15 @@
   "openLobbyCourt": "COURT",
   "openLobbyNotes": "NOTES (OPTIONAL)",
   "openLobbyNotesHint": "e.g. \"Bring your own balls, relaxed game, beginners welcome\"",
-  "openLobbyPublic": "Public lobby",
+  "openLobbyPublic": "Public match",
   "openLobbyPublicSub": "Anyone can request to join",
-  "openLobbyCreateButton": "Create Lobby 🎾",
+  "openLobbyCreateButton": "Create Open Match 🎾",
   "onboardingGotIt": "Got it!",
   "onboardingFind1": "Find players at your level and send match requests.",
   "onboardingFind2": "Sort by NTRP, win rate and availability.",
   "onboardingFind3": "Filter, explore, hit the court.",
+  "onboardingOpenMatches1": "See matches that need players and ask to join with one tap.",
+  "onboardingOpenMatches2": "Open your own match and let players request to join.",
   "onboardingMessages1": "Message your opponent directly before and after the match.",
   "onboardingMessages2": "Follow all your conversations in one place.",
   "onboardingMessages3": "Easily share court details and time.",
@@ -642,13 +654,13 @@
   "done": "Done",
   "victory": "Victory 🏆",
   "defeat": "Defeat",
-  "errorOwnLobby": "This is your own lobby",
-  "errorAlreadyRequested": "You already asked to join this lobby",
-  "lobbyYours": "Your lobby",
+  "errorOwnLobby": "This is your own match",
+  "errorAlreadyRequested": "You already asked to join this match",
+  "lobbyYours": "Your match",
   "lobbyRequested": "Request sent",
-  "errorLobbyQueueFull": "This lobby has reached its limit of waiting requests. Try again once the organiser answers some.",
-  "errorLobbyFull": "This lobby's roster is full.",
-  "errorLobbyClosed": "This lobby no longer takes requests.",
+  "errorLobbyQueueFull": "This match has reached its limit of waiting requests. Try again once the organiser answers some.",
+  "errorLobbyFull": "This match's roster is full.",
+  "errorLobbyClosed": "This match no longer takes requests.",
   "openLobbyFormat": "Match type",
   "lobbyQueueFull": "Full for now",
   "lobbyQueueFullHint": "A spot opens when the organiser answers",
@@ -662,7 +674,7 @@
       "pending": {"type": "int"}
     }
   },
-  "lobbyManageTitle": "Manage lobby",
+  "lobbyManageTitle": "Manage match",
   "lobbyPendingSection": "Waiting requests",
   "lobbyAcceptedSection": "Accepted",
   "lobbyNoParticipants": "No requests yet.",
@@ -671,17 +683,17 @@
   "lobbyMessage": "Message",
   "lobbyRemove": "Remove",
   "lobbyRemoveTitle": "Remove player?",
-  "lobbyRemoveBody": "{name} will be removed from the lobby, their match cancelled, and they'll be notified.",
+  "lobbyRemoveBody": "{name} will be removed, their request cancelled, and they'll be notified.",
   "@lobbyRemoveBody": {
     "placeholders": {
       "name": {"type": "String"}
     }
   },
-  "lobbyClose": "Close lobby",
-  "lobbyCloseTitle": "Close this lobby?",
+  "lobbyClose": "Close match",
+  "lobbyCloseTitle": "Close this match?",
   "lobbyCloseBody": "No new requests, and waiting requests are declined. Matches you already accepted stay.",
-  "lobbyClosedDone": "Lobby closed.",
-  "lobbyRemovedDone": "Player removed from the lobby.",
+  "lobbyClosedDone": "Match closed.",
+  "lobbyRemovedDone": "Player removed from the match.",
   "lobbyAcceptedDone": "Request accepted.",
   "lobbyDeclinedDone": "Request declined.",
   "lobbyJoined": "You're in",
@@ -694,7 +706,7 @@
   },
   "lobbyShare": "Invite",
   "lobbyShareInvite": "Share invite link",
-  "lobbyShareText": "Up for {sport}? 🎾 {when} · {court}\nJoin the Korta gel! lobby: {link}",
+  "lobbyShareText": "Up for {sport}? 🎾 {when} · {court}\nJoin the Korta gel! match: {link}",
   "@lobbyShareText": {
     "placeholders": {
       "sport": {"type": "String"},
@@ -704,17 +716,17 @@
     }
   },
   "lobbyLinkCopied": "Invite link copied — paste it into WhatsApp.",
-  "lobbyLinkTitle": "Lobby invite",
+  "lobbyLinkTitle": "Match invite",
   "lobbyLinkOrganiser": "Organiser: {name}",
   "@lobbyLinkOrganiser": {
     "placeholders": {
       "name": {"type": "String"}
     }
   },
-  "lobbyLinkUnavailable": "This lobby is no longer open",
-  "lobbyLinkUnavailableHint": "It may have been closed or removed. Have a look at the other open lobbies.",
-  "lobbyLinkBrowse": "Browse open lobbies",
-  "lobbyLinkLoadFailed": "Couldn't load the lobby. Check your connection and try again.",
+  "lobbyLinkUnavailable": "This match is no longer open",
+  "lobbyLinkUnavailableHint": "It may have been closed or removed. Have a look at the other open matches.",
+  "lobbyLinkBrowse": "Browse open matches",
+  "lobbyLinkLoadFailed": "Couldn't load the match. Check your connection and try again.",
   "lobbyLinkRetry": "Try again",
   "lobbyLinkSignUpToJoin": "Sign up to join",
   "lobbyLinkSignedOutHint": "Create a free account to join — it takes a minute.",
@@ -741,7 +753,7 @@
   "installIosDone": "Got it",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountBody": "Your profile, matches, messages and notifications are permanently deleted. Your pending matches and any lobbies you opened are cancelled and the other players are told. This cannot be undone.",
+  "deleteAccountBody": "Your profile, matches, messages and notifications are permanently deleted. Your pending matches and any open matches you created are cancelled and the other players are told. This cannot be undone.",
   "deleteAccountWord": "DELETE",
   "deleteAccountTypeHint": "Type {word} to confirm",
   "@deleteAccountTypeHint": { "placeholders": { "word": { "type": "String" } } },

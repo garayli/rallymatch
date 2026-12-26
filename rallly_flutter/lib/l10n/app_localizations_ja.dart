@@ -105,6 +105,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navFindOpponent => '相手を探す';
 
   @override
+  String get navOpenMatches => '募集中';
+
+  @override
+  String get openMatchesTitle => '募集中の試合';
+
+  @override
+  String get openMatchesMine => '自分が募集中の試合';
+
+  @override
+  String get openMatchesOthers => 'その他の募集中の試合';
+
+  @override
+  String get openMatchesSport => 'スポーツ';
+
+  @override
+  String get openMatchesDate => '日付';
+
+  @override
+  String get openMatchesNext7Days => '今後7日間';
+
+  @override
+  String get openMatchesSortSoonest => '日時が近い順';
+
+  @override
+  String get openMatchesSortMostSpots => '空き枠が多い順';
+
+  @override
+  String get openMatchesNoFilterMatch => '条件に合う募集中の試合はありません。';
+
+  @override
+  String get openMatchesNoOthers => '今はほかのプレイヤーの募集中の試合はありません。';
+
+  @override
   String get navMessages => 'メッセージ';
 
   @override
@@ -376,10 +409,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get map => '地図';
 
   @override
-  String get openLobbiesHeader => '募集中のロビー';
-
-  @override
-  String get createLobby => 'ロビーを作成';
+  String get openLobbiesEmpty => '募集中の試合はまだありません。作成してプレイヤーを募集しましょう。';
 
   @override
   String get nearbyPlayersEyebrow => '近くのプレーヤー';
@@ -459,7 +489,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return '$sportロビーに参加リクエストを送りました！';
+    return '$sportの試合に参加リクエストを送りました！';
   }
 
   @override
@@ -910,15 +940,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skillAnyLevel => '全レベル';
 
   @override
-  String get lobbyCreated => 'ロビーを作成しました！プレーヤーが参加できます。';
+  String get lobbyCreated => 'オープン試合を作成しました！プレーヤーが参加できます。';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'ロビーを作成できませんでした：$reason';
+    return '試合を作成できませんでした：$reason';
   }
 
   @override
-  String get openLobbyTitle => 'オープンロビー';
+  String get openLobbyTitle => 'オープン試合';
 
   @override
   String get openLobbyHeadline => '公開の枠を作成';
@@ -951,13 +981,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openLobbyNotesHint => '例：「ボール持参、気軽に楽しみたい、初心者歓迎」';
 
   @override
-  String get openLobbyPublic => '公開ロビー';
+  String get openLobbyPublic => '公開試合';
 
   @override
   String get openLobbyPublicSub => '誰でも参加を申請できます';
 
   @override
-  String get openLobbyCreateButton => 'ロビーを作成 🎾';
+  String get openLobbyCreateButton => '試合を作成 🎾';
 
   @override
   String get onboardingGotIt => 'OK！';
@@ -970,6 +1000,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingFind3 => '絞り込んで探して、コートへ行きましょう。';
+
+  @override
+  String get onboardingOpenMatches1 => 'プレイヤーを募集中の試合を見て、ワンタップで参加を申請。';
+
+  @override
+  String get onboardingOpenMatches2 => '自分の試合を作成して、参加申請を受け付けましょう。';
 
   @override
   String get onboardingMessages1 => '試合の前後に、対戦相手へ直接メッセージを送れます。';
@@ -1336,26 +1372,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get defeat => '敗北';
 
   @override
-  String get errorOwnLobby => 'これはあなた自身のロビーです';
+  String get errorOwnLobby => 'これはあなた自身の試合です';
 
   @override
-  String get errorAlreadyRequested => 'このロビーにはすでに参加を申請済みです';
+  String get errorAlreadyRequested => 'この試合にはすでに参加を申請済みです';
 
   @override
-  String get lobbyYours => 'あなたのロビー';
+  String get lobbyYours => 'あなたの試合';
 
   @override
   String get lobbyRequested => '申請済み';
 
   @override
   String get errorLobbyQueueFull =>
-      'このロビーは承認待ちの申請が上限に達しています。主催者が対応してから、もう一度お試しください。';
+      'この試合は承認待ちの申請が上限に達しています。主催者が対応してから、もう一度お試しください。';
 
   @override
-  String get errorLobbyFull => 'このロビーは定員に達しています。';
+  String get errorLobbyFull => 'この試合は定員に達しています。';
 
   @override
-  String get errorLobbyClosed => 'このロビーは申請を受け付けていません。';
+  String get errorLobbyClosed => 'この試合は申請を受け付けていません。';
 
   @override
   String get openLobbyFormat => '試合の種類';
@@ -1378,7 +1414,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'ロビーを管理';
+  String get lobbyManageTitle => '試合を管理';
 
   @override
   String get lobbyPendingSection => '承認待ちの申請';
@@ -1406,23 +1442,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$nameさんをロビーから削除し、試合をキャンセルして、本人に通知します。';
+    return '$nameさんを試合から削除し、参加をキャンセルして、本人に通知します。';
   }
 
   @override
-  String get lobbyClose => 'ロビーを閉じる';
+  String get lobbyClose => '試合を閉じる';
 
   @override
-  String get lobbyCloseTitle => 'このロビーを閉じますか？';
+  String get lobbyCloseTitle => 'この試合を閉じますか？';
 
   @override
   String get lobbyCloseBody => '新しい申請は受け付けず、承認待ちの申請は辞退されます。すでに承認した試合は残ります。';
 
   @override
-  String get lobbyClosedDone => 'ロビーを閉じました。';
+  String get lobbyClosedDone => '試合を閉じました。';
 
   @override
-  String get lobbyRemovedDone => 'プレーヤーをロビーから削除しました。';
+  String get lobbyRemovedDone => 'プレーヤーを試合から削除しました。';
 
   @override
   String get lobbyAcceptedDone => '申請を承認しました。';
@@ -1454,14 +1490,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return '$sportしませんか？🎾 $when · $court\nKorta gel! のロビーに参加：$link';
+    return '$sportしませんか？🎾 $when · $court\nKorta gel! の試合に参加：$link';
   }
 
   @override
   String get lobbyLinkCopied => '招待リンクをコピーしました。LINEやWhatsAppに貼り付けてください。';
 
   @override
-  String get lobbyLinkTitle => 'ロビーへの招待';
+  String get lobbyLinkTitle => '試合への招待';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1469,17 +1505,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'このロビーは受付を終了しました';
+  String get lobbyLinkUnavailable => 'この試合は受付を終了しました';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      '閉じられたか、削除された可能性があります。他の募集中のロビーをご覧ください。';
+      '閉じられたか、削除された可能性があります。他の募集中の試合をご覧ください。';
 
   @override
-  String get lobbyLinkBrowse => '募集中のロビーを見る';
+  String get lobbyLinkBrowse => '募集中の試合を見る';
 
   @override
-  String get lobbyLinkLoadFailed => 'ロビーを読み込めませんでした。接続を確認して、もう一度お試しください。';
+  String get lobbyLinkLoadFailed => '試合を読み込めませんでした。接続を確認して、もう一度お試しください。';
 
   @override
   String get lobbyLinkRetry => '再試行';
@@ -1548,7 +1584,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'プロフィール、試合、メッセージ、通知が完全に削除されます。保留中の試合と、あなたが作成したロビーはキャンセルされ、他のプレーヤーに通知されます。この操作は元に戻せません。';
+      'プロフィール、試合、メッセージ、通知が完全に削除されます。保留中の試合と、あなたが作成したオープン試合はキャンセルされ、他のプレーヤーに通知されます。この操作は元に戻せません。';
 
   @override
   String get deleteAccountWord => '削除';

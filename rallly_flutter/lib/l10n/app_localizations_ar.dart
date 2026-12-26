@@ -105,6 +105,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navFindOpponent => 'ابحث عن خصم';
 
   @override
+  String get navOpenMatches => 'مباريات';
+
+  @override
+  String get openMatchesTitle => 'مباريات مفتوحة';
+
+  @override
+  String get openMatchesMine => 'مبارياتي المفتوحة';
+
+  @override
+  String get openMatchesOthers => 'مباريات مفتوحة أخرى';
+
+  @override
+  String get openMatchesSport => 'الرياضة';
+
+  @override
+  String get openMatchesDate => 'التاريخ';
+
+  @override
+  String get openMatchesNext7Days => 'الأيام السبعة القادمة';
+
+  @override
+  String get openMatchesSortSoonest => 'الأقرب موعدًا';
+
+  @override
+  String get openMatchesSortMostSpots => 'الأكثر أماكن شاغرة';
+
+  @override
+  String get openMatchesNoFilterMatch =>
+      'لا توجد مباريات مفتوحة تطابق هذه الفلاتر.';
+
+  @override
+  String get openMatchesNoOthers =>
+      'لا توجد حاليًا مباريات مفتوحة للاعبين آخرين.';
+
+  @override
   String get navMessages => 'الرسائل';
 
   @override
@@ -376,10 +411,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get map => 'الخريطة';
 
   @override
-  String get openLobbiesHeader => 'غرف مفتوحة';
-
-  @override
-  String get createLobby => 'إنشاء غرفة';
+  String get openLobbiesEmpty =>
+      'لا توجد مباريات مفتوحة الآن. أنشئ واحدة ودع اللاعبين ينضمون.';
 
   @override
   String get nearbyPlayersEyebrow => 'لاعبون قريبون';
@@ -469,7 +502,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return 'تم إرسال طلب الانضمام إلى غرفة $sport!';
+    return 'تم إرسال طلب الانضمام إلى مباراة $sport!';
   }
 
   @override
@@ -928,15 +961,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lobbyCreated =>
-      'تم إنشاء الغرفة المفتوحة! يمكن للاعبين الانضمام الآن.';
+      'تم إنشاء المباراة المفتوحة! يمكن للاعبين الانضمام الآن.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'تعذّر إنشاء الغرفة: $reason';
+    return 'تعذّر إنشاء المباراة: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'غرفة مفتوحة';
+  String get openLobbyTitle => 'مباراة مفتوحة';
 
   @override
   String get openLobbyHeadline => 'أنشئ موعدًا مفتوحًا';
@@ -970,13 +1003,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'مثال: \"أحضر كراتك، لعب هادئ، المبتدئون مرحّب بهم\"';
 
   @override
-  String get openLobbyPublic => 'غرفة عامة';
+  String get openLobbyPublic => 'مباراة عامة';
 
   @override
   String get openLobbyPublicSub => 'يمكن لأي شخص طلب الانضمام';
 
   @override
-  String get openLobbyCreateButton => 'إنشاء الغرفة 🎾';
+  String get openLobbyCreateButton => 'إنشاء مباراة 🎾';
 
   @override
   String get onboardingGotIt => 'فهمت!';
@@ -990,6 +1023,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'صفِّ، استكشف، وانزل إلى الملعب.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'شاهد المباريات التي تبحث عن لاعبين واطلب الانضمام بلمسة واحدة.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'أنشئ مباراتك ودع اللاعبين يطلبون الانضمام.';
 
   @override
   String get onboardingMessages1 => 'راسل خصمك مباشرة قبل المباراة وبعدها.';
@@ -1367,26 +1408,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get defeat => 'هزيمة';
 
   @override
-  String get errorOwnLobby => 'هذه غرفتك';
+  String get errorOwnLobby => 'هذه مباراتك';
 
   @override
-  String get errorAlreadyRequested => 'سبق أن طلبت الانضمام إلى هذه الغرفة';
+  String get errorAlreadyRequested => 'سبق أن طلبت الانضمام إلى هذه المباراة';
 
   @override
-  String get lobbyYours => 'غرفتك';
+  String get lobbyYours => 'مباراتك';
 
   @override
   String get lobbyRequested => 'تم إرسال الطلب';
 
   @override
   String get errorLobbyQueueFull =>
-      'وصلت هذه الغرفة إلى حد الطلبات المنتظرة. حاول لاحقًا بعد أن يرد المنظّم على بعضها.';
+      'وصلت هذه المباراة إلى حد الطلبات المنتظرة. حاول لاحقًا بعد أن يرد المنظّم على بعضها.';
 
   @override
-  String get errorLobbyFull => 'اكتمل عدد اللاعبين في هذه الغرفة.';
+  String get errorLobbyFull => 'اكتمل عدد اللاعبين في هذه المباراة.';
 
   @override
-  String get errorLobbyClosed => 'هذه الغرفة لم تعد تستقبل طلبات.';
+  String get errorLobbyClosed => 'هذه المباراة لم تعد تستقبل طلبات.';
 
   @override
   String get openLobbyFormat => 'نوع المباراة';
@@ -1409,7 +1450,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'إدارة الغرفة';
+  String get lobbyManageTitle => 'إدارة المباراة';
 
   @override
   String get lobbyPendingSection => 'طلبات في الانتظار';
@@ -1437,24 +1478,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return 'ستتم إزالة $name من الغرفة وإلغاء مباراته وإشعاره بذلك.';
+    return 'ستتم إزالة $name من المباراة وإلغاء مشاركته وإشعاره بذلك.';
   }
 
   @override
-  String get lobbyClose => 'إغلاق الغرفة';
+  String get lobbyClose => 'إغلاق المباراة';
 
   @override
-  String get lobbyCloseTitle => 'إغلاق هذه الغرفة؟';
+  String get lobbyCloseTitle => 'إغلاق هذه المباراة؟';
 
   @override
   String get lobbyCloseBody =>
       'لن تُقبل طلبات جديدة وسيتم رفض الطلبات المنتظرة. المباريات التي قبلتها تبقى كما هي.';
 
   @override
-  String get lobbyClosedDone => 'تم إغلاق الغرفة.';
+  String get lobbyClosedDone => 'تم إغلاق المباراة.';
 
   @override
-  String get lobbyRemovedDone => 'تمت إزالة اللاعب من الغرفة.';
+  String get lobbyRemovedDone => 'تمت إزالة اللاعب من المباراة.';
 
   @override
   String get lobbyAcceptedDone => 'تم قبول الطلب.';
@@ -1491,14 +1532,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return 'هل تلعب $sport؟ 🎾 $when · $court\nانضم إلى غرفة Korta gel!: $link';
+    return 'هل تلعب $sport؟ 🎾 $when · $court\nانضم إلى مباراة Korta gel!: $link';
   }
 
   @override
   String get lobbyLinkCopied => 'تم نسخ رابط الدعوة — الصقه في واتساب.';
 
   @override
-  String get lobbyLinkTitle => 'دعوة إلى غرفة';
+  String get lobbyLinkTitle => 'دعوة إلى مباراة';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1506,18 +1547,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'هذه الغرفة لم تعد مفتوحة';
+  String get lobbyLinkUnavailable => 'هذه المباراة لم تعد مفتوحة';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'ربما أُغلقت أو أُزيلت. تصفّح الغرف المفتوحة الأخرى.';
+      'ربما أُغلقت أو أُزيلت. تصفّح المباريات المفتوحة الأخرى.';
 
   @override
-  String get lobbyLinkBrowse => 'تصفّح الغرف المفتوحة';
+  String get lobbyLinkBrowse => 'تصفّح المباريات المفتوحة';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'تعذّر تحميل الغرفة. تحقق من اتصالك وحاول مرة أخرى.';
+      'تعذّر تحميل المباراة. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get lobbyLinkRetry => 'حاول مرة أخرى';
@@ -1587,7 +1628,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'سيتم حذف ملفك ومبارياتك ورسائلك وإشعاراتك نهائيًا. وستُلغى مبارياتك المعلّقة وأي غرف فتحتها ويُبلَّغ اللاعبون الآخرون. لا يمكن التراجع عن ذلك.';
+      'سيتم حذف ملفك ومبارياتك ورسائلك وإشعاراتك نهائيًا. وستُلغى مبارياتك المعلّقة وأي مباريات مفتوحة أنشأتها ويُبلَّغ اللاعبون الآخرون. لا يمكن التراجع عن ذلك.';
 
   @override
   String get deleteAccountWord => 'DELETE';
