@@ -32,6 +32,17 @@
   "courtThemeHard": "Sert Kort",
   "courtThemeGrass": "Çim",
   "navFindOpponent": "Rakip Bul",
+  "navOpenMatches": "Açık Maçlar",
+  "openMatchesTitle": "Açık Maçlar",
+  "openMatchesMine": "AÇTIĞIM MAÇLAR",
+  "openMatchesOthers": "DİĞER AÇIK MAÇLAR",
+  "openMatchesSport": "Spor",
+  "openMatchesDate": "Tarih",
+  "openMatchesNext7Days": "7 gün içinde",
+  "openMatchesSortSoonest": "En yakın tarih",
+  "openMatchesSortMostSpots": "En çok boş yer",
+  "openMatchesNoFilterMatch": "Bu filtrelere uyan açık maç yok.",
+  "openMatchesNoOthers": "Şu an başka oyuncuların açık maçı yok.",
   "navMessages": "Mesajlar",
   "navNotifications": "Bildirim",
   "navProfile": "Profil",
@@ -179,8 +190,7 @@
     }
   },
   "map": "Harita",
-  "openLobbiesHeader": "AÇIK LOBİLER",
-  "createLobby": "Lobi Oluştur",
+  "openLobbiesEmpty": "Şu an açık maç yok. İlkini sen aç, oyuncular katılsın.",
   "nearbyPlayersEyebrow": "YAKINDAKI OYUNCULAR",
   "playersWaiting": "{count, plural, other{{count} oyuncu sizi bekliyor}}",
   "@playersWaiting": {
@@ -222,7 +232,7 @@
   "distance": "Mesafe",
   "all": "Tümü",
   "join": "Katıl",
-  "lobbyJoinSent": "{sport} lobisine katılma isteği gönderildi!",
+  "lobbyJoinSent": "{sport} maçına katılma isteği gönderildi!",
   "@lobbyJoinSent": {
     "placeholders": {
       "sport": {
@@ -416,8 +426,8 @@
   "prefSectionSocial": "SOSYAL",
   "prefSectionUpdates": "GÜNCELLEMELER",
   "skillAnyLevel": "Her seviye",
-  "lobbyCreated": "Açık lobi oluşturuldu! Oyuncular artık katılabilir.",
-  "lobbyCreateFailed": "Lobi oluşturulamadı: {reason}",
+  "lobbyCreated": "Açık maç oluşturuldu! Oyuncular artık katılabilir.",
+  "lobbyCreateFailed": "Maç oluşturulamadı: {reason}",
   "@lobbyCreateFailed": {
     "placeholders": {
       "reason": {
@@ -425,7 +435,7 @@
       }
     }
   },
-  "openLobbyTitle": "Açık Lobi",
+  "openLobbyTitle": "Açık Maç",
   "openLobbyHeadline": "Açık slot oluştur",
   "openLobbySubtitle": "Diğer oyuncular oturumuna katılmak için istekte bulunabilir",
   "openLobbySport": "SPOR",
@@ -436,13 +446,15 @@
   "openLobbyCourt": "KORT",
   "openLobbyNotes": "NOTLAR (OPSİYONEL)",
   "openLobbyNotesHint": "ör. \"Kendi topunuzu getirin, rahat bir maç, başlangıç seviyesi hoş geldiniz\"",
-  "openLobbyPublic": "Herkese açık lobi",
+  "openLobbyPublic": "Herkese açık maç",
   "openLobbyPublicSub": "Herkes katılmak için istekte bulunabilir",
-  "openLobbyCreateButton": "Lobi Oluştur 🎾",
+  "openLobbyCreateButton": "Maçı Aç 🎾",
   "onboardingGotIt": "Anladım!",
   "onboardingFind1": "Seviyene uygun oyuncuları bul ve maç isteği gönder.",
   "onboardingFind2": "NTRP, galibiyet oranı ve müsaitliğe göre sırala.",
   "onboardingFind3": "Filtrele, keşfet, sahaya çık.",
+  "onboardingOpenMatches1": "Oyuncu arayan maçları gör, tek dokunuşla katılma isteği gönder.",
+  "onboardingOpenMatches2": "Kendi maçını aç; oyuncular katılmak için istek göndersin.",
   "onboardingMessages1": "Maç öncesi ve sonrası rakibinle doğrudan mesajlaş.",
   "onboardingMessages2": "Tüm konuşmalarını tek ekranda takip et.",
   "onboardingMessages3": "Kort detaylarını ve saati kolayca paylaş.",
@@ -645,13 +657,13 @@
   "done": "Tamam",
   "victory": "Zafer 🏆",
   "defeat": "Yenilgi",
-  "errorOwnLobby": "Bu senin kendi lobin",
-  "errorAlreadyRequested": "Bu lobiye zaten katılma isteği gönderdin",
-  "lobbyYours": "Senin lobin",
+  "errorOwnLobby": "Bu senin kendi maçın",
+  "errorAlreadyRequested": "Bu maça zaten katılma isteği gönderdin",
+  "lobbyYours": "Senin maçın",
   "lobbyRequested": "İstek gönderildi",
-  "errorLobbyQueueFull": "Bu lobide bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene.",
-  "errorLobbyFull": "Bu lobinin kadrosu dolu.",
-  "errorLobbyClosed": "Bu lobi artık istek almıyor.",
+  "errorLobbyQueueFull": "Bu maçta bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene.",
+  "errorLobbyFull": "Bu maçın kadrosu dolu.",
+  "errorLobbyClosed": "Bu maç artık istek almıyor.",
   "openLobbyFormat": "Maç türü",
   "lobbyQueueFull": "Şimdilik dolu",
   "lobbyQueueFullHint": "Organizatör yanıtlayınca yer açılır",
@@ -665,7 +677,7 @@
       "pending": {"type": "int"}
     }
   },
-  "lobbyManageTitle": "Lobi yönetimi",
+  "lobbyManageTitle": "Maç yönetimi",
   "lobbyPendingSection": "Bekleyen istekler",
   "lobbyAcceptedSection": "Kabul edilenler",
   "lobbyNoParticipants": "Henüz istek yok.",
@@ -674,17 +686,17 @@
   "lobbyMessage": "Mesaj",
   "lobbyRemove": "Çıkar",
   "lobbyRemoveTitle": "Oyuncuyu çıkar?",
-  "lobbyRemoveBody": "{name} lobiden çıkarılacak, maçı iptal olacak ve bilgilendirilecek.",
+  "lobbyRemoveBody": "{name} çıkarılacak, isteği iptal edilecek ve bilgilendirilecek.",
   "@lobbyRemoveBody": {
     "placeholders": {
       "name": {"type": "String"}
     }
   },
-  "lobbyClose": "Lobiyi kapat",
-  "lobbyCloseTitle": "Lobi kapatılsın mı?",
+  "lobbyClose": "Maçı kapat",
+  "lobbyCloseTitle": "Maç kapatılsın mı?",
   "lobbyCloseBody": "Yeni istek alınmaz, bekleyen istekler reddedilir. Kabul ettiklerinin maçı korunur.",
-  "lobbyClosedDone": "Lobi kapatıldı.",
-  "lobbyRemovedDone": "Oyuncu lobiden çıkarıldı.",
+  "lobbyClosedDone": "Maç kapatıldı.",
+  "lobbyRemovedDone": "Oyuncu maçtan çıkarıldı.",
   "lobbyAcceptedDone": "İstek kabul edildi.",
   "lobbyDeclinedDone": "İstek reddedildi.",
   "lobbyJoined": "Katıldın",
@@ -697,7 +709,7 @@
   },
   "lobbyShare": "Davet et",
   "lobbyShareInvite": "Davet linkini paylaş",
-  "lobbyShareText": "{sport} oynamaya var mısın? 🎾 {when} · {court}\nKorta gel! lobisine katıl: {link}",
+  "lobbyShareText": "{sport} oynamaya var mısın? 🎾 {when} · {court}\nKorta gel! maçına katıl: {link}",
   "@lobbyShareText": {
     "placeholders": {
       "sport": {"type": "String"},
@@ -707,17 +719,17 @@
     }
   },
   "lobbyLinkCopied": "Davet linki kopyalandı — WhatsApp'a yapıştır.",
-  "lobbyLinkTitle": "Lobi daveti",
+  "lobbyLinkTitle": "Maç daveti",
   "lobbyLinkOrganiser": "Organizatör: {name}",
   "@lobbyLinkOrganiser": {
     "placeholders": {
       "name": {"type": "String"}
     }
   },
-  "lobbyLinkUnavailable": "Bu lobi artık açık değil",
-  "lobbyLinkUnavailableHint": "Kapanmış, dolmuş ya da silinmiş olabilir. Diğer açık lobilere göz at.",
-  "lobbyLinkBrowse": "Açık lobilere göz at",
-  "lobbyLinkLoadFailed": "Lobi yüklenemedi. Bağlantını kontrol edip tekrar dene.",
+  "lobbyLinkUnavailable": "Bu maç artık açık değil",
+  "lobbyLinkUnavailableHint": "Kapanmış, dolmuş ya da silinmiş olabilir. Diğer açık maçlara göz at.",
+  "lobbyLinkBrowse": "Açık maçlara göz at",
+  "lobbyLinkLoadFailed": "Maç yüklenemedi. Bağlantını kontrol edip tekrar dene.",
   "lobbyLinkRetry": "Tekrar dene",
   "lobbyLinkSignUpToJoin": "Kaydol ve katıl",
   "lobbyLinkSignedOutHint": "Katılmak için ücretsiz hesap aç — 1 dakika sürer.",
@@ -744,7 +756,7 @@
   "installIosDone": "Tamam",
   "deleteAccount": "Hesabı sil",
   "deleteAccountTitle": "Hesabını silmek istiyor musun?",
-  "deleteAccountBody": "Profilin, maçların, mesajların ve bildirimlerin kalıcı olarak silinir. Bekleyen maçların ve açtığın lobiler iptal edilir, diğer oyunculara haber verilir. Bu işlem geri alınamaz.",
+  "deleteAccountBody": "Profilin, maçların, mesajların ve bildirimlerin kalıcı olarak silinir. Bekleyen maçların ve açtığın açık maçlar iptal edilir, diğer oyunculara haber verilir. Bu işlem geri alınamaz.",
   "deleteAccountWord": "ONAYLA",
   "deleteAccountTypeHint": "Onaylamak için {word} yaz",
   "@deleteAccountTypeHint": { "placeholders": { "word": { "type": "String" } } },

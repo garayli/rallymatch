@@ -543,8 +543,8 @@ void main() {
   // ── Push notifications ─────────────────────────────────────────────────────
   group('Push tap → MainShell tab', () {
     test('tab key from the push edge function picks the tab', () {
-      expect(shellTabForPush({'tab': 'messages'}), 1);
-      expect(shellTabForPush({'tab': 'alerts', 'type': 'matchRequest'}), 2);
+      expect(shellTabForPush({'tab': 'messages'}), 2);
+      expect(shellTabForPush({'tab': 'alerts', 'type': 'matchRequest'}), 3);
     });
 
     test('unknown or missing tab leaves the shell where it is', () {

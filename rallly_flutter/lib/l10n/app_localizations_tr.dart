@@ -105,6 +105,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navFindOpponent => 'Rakip Bul';
 
   @override
+  String get navOpenMatches => 'Açık Maçlar';
+
+  @override
+  String get openMatchesTitle => 'Açık Maçlar';
+
+  @override
+  String get openMatchesMine => 'AÇTIĞIM MAÇLAR';
+
+  @override
+  String get openMatchesOthers => 'DİĞER AÇIK MAÇLAR';
+
+  @override
+  String get openMatchesSport => 'Spor';
+
+  @override
+  String get openMatchesDate => 'Tarih';
+
+  @override
+  String get openMatchesNext7Days => '7 gün içinde';
+
+  @override
+  String get openMatchesSortSoonest => 'En yakın tarih';
+
+  @override
+  String get openMatchesSortMostSpots => 'En çok boş yer';
+
+  @override
+  String get openMatchesNoFilterMatch => 'Bu filtrelere uyan açık maç yok.';
+
+  @override
+  String get openMatchesNoOthers => 'Şu an başka oyuncuların açık maçı yok.';
+
+  @override
   String get navMessages => 'Mesajlar';
 
   @override
@@ -376,10 +409,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get map => 'Harita';
 
   @override
-  String get openLobbiesHeader => 'AÇIK LOBİLER';
-
-  @override
-  String get createLobby => 'Lobi Oluştur';
+  String get openLobbiesEmpty =>
+      'Şu an açık maç yok. İlkini sen aç, oyuncular katılsın.';
 
   @override
   String get nearbyPlayersEyebrow => 'YAKINDAKI OYUNCULAR';
@@ -459,7 +490,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return '$sport lobisine katılma isteği gönderildi!';
+    return '$sport maçına katılma isteği gönderildi!';
   }
 
   @override
@@ -923,15 +954,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lobbyCreated =>
-      'Açık lobi oluşturuldu! Oyuncular artık katılabilir.';
+      'Açık maç oluşturuldu! Oyuncular artık katılabilir.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'Lobi oluşturulamadı: $reason';
+    return 'Maç oluşturulamadı: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'Açık Lobi';
+  String get openLobbyTitle => 'Açık Maç';
 
   @override
   String get openLobbyHeadline => 'Açık slot oluştur';
@@ -966,13 +997,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'ör. \"Kendi topunuzu getirin, rahat bir maç, başlangıç seviyesi hoş geldiniz\"';
 
   @override
-  String get openLobbyPublic => 'Herkese açık lobi';
+  String get openLobbyPublic => 'Herkese açık maç';
 
   @override
   String get openLobbyPublicSub => 'Herkes katılmak için istekte bulunabilir';
 
   @override
-  String get openLobbyCreateButton => 'Lobi Oluştur 🎾';
+  String get openLobbyCreateButton => 'Maçı Aç 🎾';
 
   @override
   String get onboardingGotIt => 'Anladım!';
@@ -987,6 +1018,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'Filtrele, keşfet, sahaya çık.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'Oyuncu arayan maçları gör, tek dokunuşla katılma isteği gönder.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'Kendi maçını aç; oyuncular katılmak için istek göndersin.';
 
   @override
   String get onboardingMessages1 =>
@@ -1365,27 +1404,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get defeat => 'Yenilgi';
 
   @override
-  String get errorOwnLobby => 'Bu senin kendi lobin';
+  String get errorOwnLobby => 'Bu senin kendi maçın';
 
   @override
-  String get errorAlreadyRequested =>
-      'Bu lobiye zaten katılma isteği gönderdin';
+  String get errorAlreadyRequested => 'Bu maça zaten katılma isteği gönderdin';
 
   @override
-  String get lobbyYours => 'Senin lobin';
+  String get lobbyYours => 'Senin maçın';
 
   @override
   String get lobbyRequested => 'İstek gönderildi';
 
   @override
   String get errorLobbyQueueFull =>
-      'Bu lobide bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene.';
+      'Bu maçta bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene.';
 
   @override
-  String get errorLobbyFull => 'Bu lobinin kadrosu dolu.';
+  String get errorLobbyFull => 'Bu maçın kadrosu dolu.';
 
   @override
-  String get errorLobbyClosed => 'Bu lobi artık istek almıyor.';
+  String get errorLobbyClosed => 'Bu maç artık istek almıyor.';
 
   @override
   String get openLobbyFormat => 'Maç türü';
@@ -1408,7 +1446,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'Lobi yönetimi';
+  String get lobbyManageTitle => 'Maç yönetimi';
 
   @override
   String get lobbyPendingSection => 'Bekleyen istekler';
@@ -1436,24 +1474,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name lobiden çıkarılacak, maçı iptal olacak ve bilgilendirilecek.';
+    return '$name çıkarılacak, isteği iptal edilecek ve bilgilendirilecek.';
   }
 
   @override
-  String get lobbyClose => 'Lobiyi kapat';
+  String get lobbyClose => 'Maçı kapat';
 
   @override
-  String get lobbyCloseTitle => 'Lobi kapatılsın mı?';
+  String get lobbyCloseTitle => 'Maç kapatılsın mı?';
 
   @override
   String get lobbyCloseBody =>
       'Yeni istek alınmaz, bekleyen istekler reddedilir. Kabul ettiklerinin maçı korunur.';
 
   @override
-  String get lobbyClosedDone => 'Lobi kapatıldı.';
+  String get lobbyClosedDone => 'Maç kapatıldı.';
 
   @override
-  String get lobbyRemovedDone => 'Oyuncu lobiden çıkarıldı.';
+  String get lobbyRemovedDone => 'Oyuncu maçtan çıkarıldı.';
 
   @override
   String get lobbyAcceptedDone => 'İstek kabul edildi.';
@@ -1480,7 +1518,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return '$sport oynamaya var mısın? 🎾 $when · $court\nKorta gel! lobisine katıl: $link';
+    return '$sport oynamaya var mısın? 🎾 $when · $court\nKorta gel! maçına katıl: $link';
   }
 
   @override
@@ -1488,7 +1526,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Davet linki kopyalandı — WhatsApp\'a yapıştır.';
 
   @override
-  String get lobbyLinkTitle => 'Lobi daveti';
+  String get lobbyLinkTitle => 'Maç daveti';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1496,18 +1534,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'Bu lobi artık açık değil';
+  String get lobbyLinkUnavailable => 'Bu maç artık açık değil';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'Kapanmış, dolmuş ya da silinmiş olabilir. Diğer açık lobilere göz at.';
+      'Kapanmış, dolmuş ya da silinmiş olabilir. Diğer açık maçlara göz at.';
 
   @override
-  String get lobbyLinkBrowse => 'Açık lobilere göz at';
+  String get lobbyLinkBrowse => 'Açık maçlara göz at';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'Lobi yüklenemedi. Bağlantını kontrol edip tekrar dene.';
+      'Maç yüklenemedi. Bağlantını kontrol edip tekrar dene.';
 
   @override
   String get lobbyLinkRetry => 'Tekrar dene';
@@ -1578,7 +1616,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Profilin, maçların, mesajların ve bildirimlerin kalıcı olarak silinir. Bekleyen maçların ve açtığın lobiler iptal edilir, diğer oyunculara haber verilir. Bu işlem geri alınamaz.';
+      'Profilin, maçların, mesajların ve bildirimlerin kalıcı olarak silinir. Bekleyen maçların ve açtığın açık maçlar iptal edilir, diğer oyunculara haber verilir. Bu işlem geri alınamaz.';
 
   @override
   String get deleteAccountWord => 'ONAYLA';

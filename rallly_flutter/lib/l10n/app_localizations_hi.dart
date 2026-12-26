@@ -105,6 +105,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navFindOpponent => 'प्रतिद्वंद्वी खोजें';
 
   @override
+  String get navOpenMatches => 'खुले मैच';
+
+  @override
+  String get openMatchesTitle => 'खुले मैच';
+
+  @override
+  String get openMatchesMine => 'मेरे खुले मैच';
+
+  @override
+  String get openMatchesOthers => 'अन्य खुले मैच';
+
+  @override
+  String get openMatchesSport => 'खेल';
+
+  @override
+  String get openMatchesDate => 'तारीख';
+
+  @override
+  String get openMatchesNext7Days => 'अगले 7 दिन';
+
+  @override
+  String get openMatchesSortSoonest => 'सबसे नज़दीकी पहले';
+
+  @override
+  String get openMatchesSortMostSpots => 'सबसे ज़्यादा खाली जगह';
+
+  @override
+  String get openMatchesNoFilterMatch =>
+      'इन फ़िल्टर से कोई खुला मैच नहीं मिला।';
+
+  @override
+  String get openMatchesNoOthers =>
+      'अभी दूसरे खिलाड़ियों का कोई खुला मैच नहीं है।';
+
+  @override
   String get navMessages => 'संदेश';
 
   @override
@@ -376,10 +411,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get map => 'नक्शा';
 
   @override
-  String get openLobbiesHeader => 'खुले लॉबी';
-
-  @override
-  String get createLobby => 'लॉबी बनाएँ';
+  String get openLobbiesEmpty =>
+      'अभी कोई खुला मैच नहीं है। एक बनाएँ और खिलाड़ियों को जुड़ने दें।';
 
   @override
   String get nearbyPlayersEyebrow => 'आस-पास के खिलाड़ी';
@@ -461,7 +494,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return '$sport लॉबी में जुड़ने का अनुरोध भेज दिया गया!';
+    return '$sport मैच में जुड़ने का अनुरोध भेज दिया गया!';
   }
 
   @override
@@ -922,15 +955,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get skillAnyLevel => 'कोई भी स्तर';
 
   @override
-  String get lobbyCreated => 'खुली लॉबी बन गई! अब खिलाड़ी जुड़ सकते हैं।';
+  String get lobbyCreated => 'खुला मैच बन गया! अब खिलाड़ी जुड़ सकते हैं।';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'लॉबी नहीं बन सकी: $reason';
+    return 'मैच नहीं बन सका: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'खुली लॉबी';
+  String get openLobbyTitle => 'खुला मैच';
 
   @override
   String get openLobbyHeadline => 'खुला स्लॉट बनाएँ';
@@ -965,13 +998,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'जैसे \"अपनी गेंदें लाएँ, आराम से खेल, शुरुआती भी आएँ\"';
 
   @override
-  String get openLobbyPublic => 'सार्वजनिक लॉबी';
+  String get openLobbyPublic => 'सार्वजनिक मैच';
 
   @override
   String get openLobbyPublicSub => 'कोई भी जुड़ने का अनुरोध कर सकता है';
 
   @override
-  String get openLobbyCreateButton => 'लॉबी बनाएँ 🎾';
+  String get openLobbyCreateButton => 'मैच बनाएँ 🎾';
 
   @override
   String get onboardingGotIt => 'समझ गया!';
@@ -985,6 +1018,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'फ़िल्टर करें, खोजें, कोर्ट पर उतरें।';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'खिलाड़ियों की तलाश वाले मैच देखें और एक टैप में जुड़ने का अनुरोध भेजें।';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'अपना मैच खोलें और खिलाड़ियों को जुड़ने का अनुरोध करने दें।';
 
   @override
   String get onboardingMessages1 =>
@@ -1361,27 +1402,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get defeat => 'हार';
 
   @override
-  String get errorOwnLobby => 'यह आपकी अपनी लॉबी है';
+  String get errorOwnLobby => 'यह आपका अपना मैच है';
 
   @override
   String get errorAlreadyRequested =>
-      'आप इस लॉबी में जुड़ने का अनुरोध पहले ही कर चुके हैं';
+      'आप इस मैच में जुड़ने का अनुरोध पहले ही कर चुके हैं';
 
   @override
-  String get lobbyYours => 'आपकी लॉबी';
+  String get lobbyYours => 'आपका मैच';
 
   @override
   String get lobbyRequested => 'अनुरोध भेजा';
 
   @override
   String get errorLobbyQueueFull =>
-      'इस लॉबी में इंतज़ार कर रहे अनुरोधों की सीमा पूरी हो गई है। आयोजक कुछ का जवाब दे दें, फिर कोशिश करें।';
+      'इस मैच में इंतज़ार कर रहे अनुरोधों की सीमा पूरी हो गई है। आयोजक कुछ का जवाब दे दें, फिर कोशिश करें।';
 
   @override
-  String get errorLobbyFull => 'इस लॉबी में खिलाड़ियों की जगह भर चुकी है।';
+  String get errorLobbyFull => 'इस मैच में खिलाड़ियों की जगह भर चुकी है।';
 
   @override
-  String get errorLobbyClosed => 'यह लॉबी अब अनुरोध नहीं ले रही।';
+  String get errorLobbyClosed => 'यह मैच अब अनुरोध नहीं ले रहा।';
 
   @override
   String get openLobbyFormat => 'मैच का प्रकार';
@@ -1404,7 +1445,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'लॉबी संभालें';
+  String get lobbyManageTitle => 'मैच संभालें';
 
   @override
   String get lobbyPendingSection => 'इंतज़ार में अनुरोध';
@@ -1432,24 +1473,24 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name को लॉबी से हटा दिया जाएगा, उनका मैच रद्द होगा और उन्हें सूचना मिलेगी।';
+    return '$name को मैच से हटा दिया जाएगा, उनकी भागीदारी रद्द होगी और उन्हें सूचना मिलेगी।';
   }
 
   @override
-  String get lobbyClose => 'लॉबी बंद करें';
+  String get lobbyClose => 'मैच बंद करें';
 
   @override
-  String get lobbyCloseTitle => 'यह लॉबी बंद करें?';
+  String get lobbyCloseTitle => 'यह मैच बंद करें?';
 
   @override
   String get lobbyCloseBody =>
       'नए अनुरोध नहीं आएँगे और इंतज़ार वाले अनुरोध अस्वीकार हो जाएँगे। जो मैच आप पहले स्वीकार कर चुके हैं वे बने रहेंगे।';
 
   @override
-  String get lobbyClosedDone => 'लॉबी बंद हो गई।';
+  String get lobbyClosedDone => 'मैच बंद हो गया।';
 
   @override
-  String get lobbyRemovedDone => 'खिलाड़ी को लॉबी से हटा दिया गया।';
+  String get lobbyRemovedDone => 'खिलाड़ी को मैच से हटा दिया गया।';
 
   @override
   String get lobbyAcceptedDone => 'अनुरोध स्वीकार हो गया।';
@@ -1482,7 +1523,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return '$sport खेलना है? 🎾 $when · $court\nKorta gel! लॉबी में जुड़ें: $link';
+    return '$sport खेलना है? 🎾 $when · $court\nKorta gel! मैच में जुड़ें: $link';
   }
 
   @override
@@ -1490,7 +1531,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'न्योते का लिंक कॉपी हो गया — WhatsApp में पेस्ट करें।';
 
   @override
-  String get lobbyLinkTitle => 'लॉबी का न्योता';
+  String get lobbyLinkTitle => 'मैच का न्योता';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1498,18 +1539,18 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'यह लॉबी अब खुली नहीं है';
+  String get lobbyLinkUnavailable => 'यह मैच अब खुला नहीं है';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'शायद इसे बंद या हटा दिया गया है। दूसरी खुली लॉबी देखें।';
+      'शायद इसे बंद या हटा दिया गया है। दूसरे खुले मैच देखें।';
 
   @override
-  String get lobbyLinkBrowse => 'खुली लॉबी देखें';
+  String get lobbyLinkBrowse => 'खुले मैच देखें';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'लॉबी लोड नहीं हो सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+      'मैच लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
 
   @override
   String get lobbyLinkRetry => 'फिर कोशिश करें';
@@ -1581,7 +1622,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'आपकी प्रोफ़ाइल, मैच, संदेश और सूचनाएँ हमेशा के लिए हटा दी जाएँगी। आपके लंबित मैच और आपकी खोली हुई लॉबी रद्द हो जाएँगी और दूसरे खिलाड़ियों को बता दिया जाएगा। इसे वापस नहीं किया जा सकता।';
+      'आपकी प्रोफ़ाइल, मैच, संदेश और सूचनाएँ हमेशा के लिए हटा दी जाएँगी। आपके लंबित और खोले हुए मैच रद्द हो जाएँगे और दूसरे खिलाड़ियों को बता दिया जाएगा। इसे वापस नहीं किया जा सकता।';
 
   @override
   String get deleteAccountWord => 'DELETE';

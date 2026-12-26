@@ -14,13 +14,9 @@ import 'player_profile_screen.dart';
 import 'map_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
-import 'open_lobby_screen.dart';
 import 'games_screen.dart';
 import '../widgets/match_detail_sheet.dart';
-import '../widgets/lobby_manage_sheet.dart';
-import '../widgets/lobby_actions.dart';
 import '../widgets/rally_primitives.dart';
-import '../utils/lobby_state.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../data/locations.dart';
@@ -314,36 +310,6 @@ class _MatchScreenState extends State<MatchScreen> {
                               strokeWidth: 2, color: cp.accent),
                         ),
                       ),
-              ),
-            ),
-
-          // ── Open lobbies rail ──────────────────────────────────────────
-          if (dataService.getLobbies().isNotEmpty)
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _SectionHeader(
-                    cp: cp,
-                    title: l.openLobbiesHeader,
-                    action: l.createLobby,
-                    onAction: () => Navigator.push(context,
-                        MaterialPageRoute(
-                            builder: (_) => const OpenLobbyScreen()))
-                        .then((_) => dataService.refreshLive()),
-                  ),
-                  SizedBox(
-                    height: 214,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.fromLTRB(
-                          Spacing.gutter, 0, Spacing.gutter, Spacing.sm),
-                      itemCount: dataService.getLobbies().length,
-                      itemBuilder: (context, i) =>
-                          _LobbyCard(lobby: dataService.getLobbies()[i], cp: cp),
-                    ),
-                  ),
-                ],
               ),
             ),
 
@@ -1096,158 +1062,4 @@ class _FilterSheetState extends State<_FilterSheet> {
       ),
     );
   }
-}
-
-// ─── Open lobby card ──────────────────────────────────────────────────────────
-class _LobbyCard extends StatefulWidget {
-  final Lobby lobby;
-  final CourtPalette cp;
-  const _LobbyCard({required this.lobby, required this.cp});
-
-  @override
-  State<_LobbyCard> createState() => _LobbyCardState();
-}
-
-class _LobbyCardState extends State<_LobbyCard> {
-  bool _joining = false;
-
-  Lobby get lobby => widget.lobby;
-  CourtPalette get cp => widget.cp;
-
-  /// The viewer's own pending/confirmed request to this lobby, if any. State
-  /// comes from the shared sessions cache, so it survives a reload and follows
-  /// the organiser's accept/decline/remove.
-  MatchSession? get _mine => dataService
-      .getUpcomingSessions()
-      .where((s) =>
-          s.lobbyId == lobby.id &&
-          s.isRequester &&
-          (s.status == MatchStatus.pending ||
-              s.status == MatchStatus.confirmed))
-      .firstOrNull;
-
-  Future<void> _join() async {
-    setState(() => _joining = true);
-    await joinLobbyWithFeedback(context, lobby, source: 'list');
-    if (mounted) setState(() => _joining = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final dt = lobby.dateTime;
-    final state =
-        lobbyCardState(lobby, _mine, dataService.currentUserId);
-    final label = switch (state) {
-      LobbyCardState.own => l.lobbyManage,
-      LobbyCardState.canJoin => l.join,
-      LobbyCardState.requested => l.lobbyRequested,
-      LobbyCardState.joined => l.lobbyJoined,
-      LobbyCardState.queueFull => l.lobbyQueueFull,
-      LobbyCardState.rosterFull => l.lobbyRosterFull,
-    };
-    final VoidCallback? onPressed = switch (state) {
-      LobbyCardState.own => () => showLobbyManageSheet(context, lobby),
-      LobbyCardState.canJoin => (_joining || dt == null) ? null : _join,
-      _ => null,
-    };
-
-    return Container(
-      width: 178,
-      margin: const EdgeInsetsDirectional.only(end: Spacing.sm),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: cp.surface,
-        borderRadius: BorderRadius.circular(RallyRadius.xl),
-        border: Border.all(color: cp.border),
-        boxShadow: RallyElevation.card,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(children: [
-            Text(lobbySportEmojis[lobby.sport] ?? '🎾',
-                style: const TextStyle(fontSize: 18)),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(sportLabel(l, lobby.sport),
-                  style: RallyType.titleSM.copyWith(color: cp.text),
-                  overflow: TextOverflow.ellipsis),
-            ),
-          ]),
-          const SizedBox(height: 6),
-          Wrap(spacing: 4, runSpacing: 4, children: [
-            _chip(skillLevelLabel(l, lobby.skillLevel)),
-            _chip(lobby.isDoubles ? l.formatDoubles : l.formatSingles),
-          ]),
-          const SizedBox(height: 8),
-          Text(lobby.court,
-              style: RallyType.bodySM.copyWith(color: cp.muted),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis),
-          if (dt != null) ...[
-            const SizedBox(height: 3),
-            Text(DateFormat('EEE d MMM, HH:mm', context.localeName).format(dt),
-                style: RallyType.caption
-                    .copyWith(fontWeight: FontWeight.w600, color: cp.text)),
-          ],
-          const SizedBox(height: 3),
-          Text(
-            state == LobbyCardState.queueFull
-                ? l.lobbyQueueFullHint
-                : l.lobbyCounts(
-                    lobby.acceptedCount, lobby.capacity, lobby.pendingCount),
-            style: RallyType.caption.copyWith(color: cp.muted),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: onPressed,
-                style: FilledButton.styleFrom(
-                  backgroundColor: cp.accent,
-                  minimumSize: const Size(0, 32),
-                  maximumSize: const Size(double.infinity, 32),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: EdgeInsets.zero,
-                  textStyle: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-                child: Text(label),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Tooltip(
-              message: l.lobbyShare,
-              child: OutlinedButton(
-                onPressed: () => shareLobby(context, lobby),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: cp.accentStrong,
-                  side: BorderSide(color: cp.border),
-                  minimumSize: const Size(32, 32),
-                  maximumSize: const Size(32, 32),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: EdgeInsets.zero,
-                ),
-                child: const Icon(Icons.ios_share, size: 16),
-              ),
-            ),
-          ]),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: cp.accentTint,
-          borderRadius: BorderRadius.circular(RallyRadius.pill),
-        ),
-        child: Text(text,
-            style: RallyType.micro.copyWith(color: cp.accentStrong)),
-      );
 }

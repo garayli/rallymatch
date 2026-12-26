@@ -1309,7 +1309,7 @@ class MockDataService implements DataService {
       opponentId: creatorId,
       requesterId: uid,
       court: court,
-      body: (name) => '$name, $sport lobine katılmak istiyor ($court).',
+      body: (name) => '$name, açtığın $sport maçına katılmak istiyor ($court).',
     );
     await _refreshUpcomingSessions(await _fetchMyNtrp(uid));
     await _refreshLobbies();
@@ -1363,8 +1363,8 @@ class MockDataService implements DataService {
       await supabase.from('notifications').insert({
         'user_id': requesterId,
         'type': 'matchDeclined',
-        'title': 'Lobiden Çıkarıldın',
-        'body': '$name seni lobiden çıkardı.',
+        'title': 'Maçtan Çıkarıldın',
+        'body': '$name seni maçtan çıkardı.',
         'avatar_initials': _currentPlayer?.initials,
         'avatar_color': _currentPlayer?.avatarGradientStart,
         'action_id': matchId,

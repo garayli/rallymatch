@@ -6,11 +6,14 @@ import '../main.dart' show supabase;
 import 'analytics_service.dart';
 import 'data_service.dart';
 
+/// MainShell tab index of Açık Maçlar (open lobbies).
+const openMatchesTab = 1;
+
 /// MainShell tab a tapped push opens (the `tab` key the `push` edge function
-/// puts in the FCM data): 1 Messages, 2 Bildirimler. Null = stay put.
+/// puts in the FCM data): 2 Messages, 3 Bildirimler. Null = stay put.
 int? shellTabForPush(Map<String, dynamic> data) => switch (data['tab']) {
-      'messages' => 1,
-      'alerts' => 2,
+      'messages' => 2,
+      'alerts' => 3,
       _ => null,
     };
 
@@ -22,7 +25,8 @@ class PushService {
   PushService._();
   static final PushService instance = PushService._();
 
-  /// Set when a push is tapped; MainShell switches to that tab and clears it.
+  /// Set when a push is tapped (or an in-app link asks for a tab, e.g. Açık
+  /// Maçlar); MainShell switches to that tab and clears it.
   final ValueNotifier<int?> openTab = ValueNotifier(null);
 
   bool _listening = false;

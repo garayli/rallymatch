@@ -102,7 +102,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courtThemeGrass => 'Grass';
 
   @override
-  String get navFindOpponent => 'Find Opponent';
+  String get navFindOpponent => 'Opponents';
+
+  @override
+  String get navOpenMatches => 'Matches';
+
+  @override
+  String get openMatchesTitle => 'Open Matches';
+
+  @override
+  String get openMatchesMine => 'MY OPEN MATCHES';
+
+  @override
+  String get openMatchesOthers => 'OTHER OPEN MATCHES';
+
+  @override
+  String get openMatchesSport => 'Sport';
+
+  @override
+  String get openMatchesDate => 'Date';
+
+  @override
+  String get openMatchesNext7Days => 'Next 7 days';
+
+  @override
+  String get openMatchesSortSoonest => 'Soonest first';
+
+  @override
+  String get openMatchesSortMostSpots => 'Most spots left';
+
+  @override
+  String get openMatchesNoFilterMatch => 'No open matches fit these filters.';
+
+  @override
+  String get openMatchesNoOthers =>
+      'No other players have open matches right now.';
 
   @override
   String get navMessages => 'Messages';
@@ -376,10 +410,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get map => 'Map';
 
   @override
-  String get openLobbiesHeader => 'OPEN LOBBIES';
-
-  @override
-  String get createLobby => 'Create Lobby';
+  String get openLobbiesEmpty =>
+      'No open matches right now. Start one and let players join.';
 
   @override
   String get nearbyPlayersEyebrow => 'NEARBY PLAYERS';
@@ -461,7 +493,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lobbyJoinSent(String sport) {
-    return 'Join request sent to the $sport lobby!';
+    return 'Join request sent for the $sport match!';
   }
 
   @override
@@ -926,15 +958,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skillAnyLevel => 'Any level';
 
   @override
-  String get lobbyCreated => 'Open lobby created! Players can now join.';
+  String get lobbyCreated => 'Open match created! Players can now join.';
 
   @override
   String lobbyCreateFailed(String reason) {
-    return 'Couldn\'t create the lobby: $reason';
+    return 'Couldn\'t create the match: $reason';
   }
 
   @override
-  String get openLobbyTitle => 'Open Lobby';
+  String get openLobbyTitle => 'Open Match';
 
   @override
   String get openLobbyHeadline => 'Create an open slot';
@@ -969,13 +1001,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'e.g. \"Bring your own balls, relaxed game, beginners welcome\"';
 
   @override
-  String get openLobbyPublic => 'Public lobby';
+  String get openLobbyPublic => 'Public match';
 
   @override
   String get openLobbyPublicSub => 'Anyone can request to join';
 
   @override
-  String get openLobbyCreateButton => 'Create Lobby 🎾';
+  String get openLobbyCreateButton => 'Create Open Match 🎾';
 
   @override
   String get onboardingGotIt => 'Got it!';
@@ -989,6 +1021,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingFind3 => 'Filter, explore, hit the court.';
+
+  @override
+  String get onboardingOpenMatches1 =>
+      'See matches that need players and ask to join with one tap.';
+
+  @override
+  String get onboardingOpenMatches2 =>
+      'Open your own match and let players request to join.';
 
   @override
   String get onboardingMessages1 =>
@@ -1369,26 +1409,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defeat => 'Defeat';
 
   @override
-  String get errorOwnLobby => 'This is your own lobby';
+  String get errorOwnLobby => 'This is your own match';
 
   @override
-  String get errorAlreadyRequested => 'You already asked to join this lobby';
+  String get errorAlreadyRequested => 'You already asked to join this match';
 
   @override
-  String get lobbyYours => 'Your lobby';
+  String get lobbyYours => 'Your match';
 
   @override
   String get lobbyRequested => 'Request sent';
 
   @override
   String get errorLobbyQueueFull =>
-      'This lobby has reached its limit of waiting requests. Try again once the organiser answers some.';
+      'This match has reached its limit of waiting requests. Try again once the organiser answers some.';
 
   @override
-  String get errorLobbyFull => 'This lobby\'s roster is full.';
+  String get errorLobbyFull => 'This match\'s roster is full.';
 
   @override
-  String get errorLobbyClosed => 'This lobby no longer takes requests.';
+  String get errorLobbyClosed => 'This match no longer takes requests.';
 
   @override
   String get openLobbyFormat => 'Match type';
@@ -1411,7 +1451,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lobbyManageTitle => 'Manage lobby';
+  String get lobbyManageTitle => 'Manage match';
 
   @override
   String get lobbyPendingSection => 'Waiting requests';
@@ -1439,24 +1479,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lobbyRemoveBody(String name) {
-    return '$name will be removed from the lobby, their match cancelled, and they\'ll be notified.';
+    return '$name will be removed, their request cancelled, and they\'ll be notified.';
   }
 
   @override
-  String get lobbyClose => 'Close lobby';
+  String get lobbyClose => 'Close match';
 
   @override
-  String get lobbyCloseTitle => 'Close this lobby?';
+  String get lobbyCloseTitle => 'Close this match?';
 
   @override
   String get lobbyCloseBody =>
       'No new requests, and waiting requests are declined. Matches you already accepted stay.';
 
   @override
-  String get lobbyClosedDone => 'Lobby closed.';
+  String get lobbyClosedDone => 'Match closed.';
 
   @override
-  String get lobbyRemovedDone => 'Player removed from the lobby.';
+  String get lobbyRemovedDone => 'Player removed from the match.';
 
   @override
   String get lobbyAcceptedDone => 'Request accepted.';
@@ -1489,14 +1529,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lobbyShareText(String sport, String when, String court, String link) {
-    return 'Up for $sport? 🎾 $when · $court\nJoin the Korta gel! lobby: $link';
+    return 'Up for $sport? 🎾 $when · $court\nJoin the Korta gel! match: $link';
   }
 
   @override
   String get lobbyLinkCopied => 'Invite link copied — paste it into WhatsApp.';
 
   @override
-  String get lobbyLinkTitle => 'Lobby invite';
+  String get lobbyLinkTitle => 'Match invite';
 
   @override
   String lobbyLinkOrganiser(String name) {
@@ -1504,18 +1544,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lobbyLinkUnavailable => 'This lobby is no longer open';
+  String get lobbyLinkUnavailable => 'This match is no longer open';
 
   @override
   String get lobbyLinkUnavailableHint =>
-      'It may have been closed or removed. Have a look at the other open lobbies.';
+      'It may have been closed or removed. Have a look at the other open matches.';
 
   @override
-  String get lobbyLinkBrowse => 'Browse open lobbies';
+  String get lobbyLinkBrowse => 'Browse open matches';
 
   @override
   String get lobbyLinkLoadFailed =>
-      'Couldn\'t load the lobby. Check your connection and try again.';
+      'Couldn\'t load the match. Check your connection and try again.';
 
   @override
   String get lobbyLinkRetry => 'Try again';
@@ -1587,7 +1627,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Your profile, matches, messages and notifications are permanently deleted. Your pending matches and any lobbies you opened are cancelled and the other players are told. This cannot be undone.';
+      'Your profile, matches, messages and notifications are permanently deleted. Your pending matches and any open matches you created are cancelled and the other players are told. This cannot be undone.';
 
   @override
   String get deleteAccountWord => 'DELETE';

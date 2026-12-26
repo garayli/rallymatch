@@ -7,6 +7,8 @@ import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../main.dart' show supabase;
 import '../services/analytics_service.dart';
+import '../services/data_service.dart';
+import '../services/push_service.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../l10n/data_error_message.dart';
@@ -91,9 +93,15 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
         skillLevel: _skillLevel,
       ));
       if (!mounted) return;
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(context.l10n.lobbyCreated),
+      // Land on Açık Maçlar, where the new lobby shows (also when it was
+      // started from Rakip Bul via Maç Oluştur).
+      final messenger = ScaffoldMessenger.of(context);
+      final created = context.l10n.lobbyCreated;
+      pushService.openTab.value = openMatchesTab;
+      unawaited(dataService.refreshLive());
+      Navigator.popUntil(context, (route) => route.isFirst);
+      messenger.showSnackBar(SnackBar(
+        content: Text(created),
         backgroundColor: RallyColors.accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
