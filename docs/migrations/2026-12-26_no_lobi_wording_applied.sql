@@ -17,10 +17,11 @@
 --   'Organizatör lobiyi kapattı, katılma isteğin sona erdi.'
 --     -> 'Organizatör maçı kapattı, katılma isteğin sona erdi.'
 --
--- Status: NOT YET APPLIED.
+-- Status: APPLIED 2026-12-26 in the Supabase SQL editor (production);
+--   verified: new_title = true, old_text_left = false, trigger enabled.
 --
--- Apply: run this whole file once in the Supabase SQL editor (idempotent,
---   safe to re-run). Then rename it to 2026-12-26_no_lobi_wording_applied.sql.
+-- Applied via the Supabase SQL editor; kept for the record (idempotent,
+--   safe to re-run).
 --
 -- Verify:
 --   SELECT prosrc LIKE '%Maç Kapandı%'  AS new_title,
