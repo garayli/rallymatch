@@ -1,6 +1,6 @@
 # Korta gel! (RallyMatch) — Sürüm Öncesi Manuel Test Planı
 
-> Kaynaklar: birleştirilmiş PR'lar #1–#58, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -11), `tasks/todo.md`. Son güncelleme: 2026-12-26 (main: 1.0.0+11; "lobi" → "açık maç" sözcüğü ve yeni Açık Maçlar sekmesi henüz sürümde değil, uncommitted).
+> Kaynaklar: birleştirilmiş PR'lar #1–#58, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -11), `tasks/todo.md`. Son güncelleme: 2026-12-27 (açık maç kadrosu artık "Aranan oyuncu" 1/2/3, `players_needed` migration'ı 2026-12-27 uygulandı; main: 1.0.0+11; "lobi" → "açık maç" sözcüğü ve yeni Açık Maçlar sekmesi henüz sürümde değil, uncommitted).
 
 ## 1. Kısa giriş
 
@@ -89,8 +89,8 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
 - **Maç isteği:** istek sheet'i geçmiş saati reddeder ("Geçmiş bir saat seçilemez"). Aynı oyuncuya ikinci istek yalnız aynı oturumda Rakip Bul kartından engellenir; sunucu tarafında çift istek engeli yok.
 - **Sonuç kaydı:** set kutuları yalnız rakam, en çok 2 hane; SET 1 ve SET 2 dolu, rakip seçili (veya misafir telefonu ≥10 hane) ve kazanan belli olmalı (`log_result_screen.dart:110-121, 441`). Kazanan setlerden **otomatik** bulunur; setler eşitse "Ben kazandım 🏆 / Rakip kazandı" butonları çıkar. Tenis skor kuralı (6-4, tie-break vb.) **denetlenmez**. Kazanan +12, kaybeden −8 "puan" yalnız gösterimdir; rakip tarafı işareti ters görür (A +12 ise B −12).
 - **Sonuç onayı / itirazı:** uygulama rakibe **bildirim yazmaz** — yalnız `matches` satırı ekler (`result_status = pending_confirmation`; misafir rakipte doğrudan `confirmed`) (`log_result_screen.dart:145-162`). "Onayla / İtiraz Et" butonlu bildirimi (tür `resultPending`) **n8n result-confirmation workflow'u** yazar (ADR-011, `tasks/todo.md`; bekleme süresi `RESULT_CONFIRM_WAIT_HOURS`). Onayla → `result_status = confirmed`, İtiraz Et → `disputed`; ikisinde de bildirim yalnız okundu yapılır, sonucu girene bildirim gitmez, itiraz çözüm akışı yoktur ve `result_status` uygulamada hiçbir yerde gösterilmez (`data_service.dart:832-845, 901-913`).
-- **Açık maç (eski adı lobi):** UI'da artık "lobi" sözcüğü yok. "Maçı Aç 🎾" yalnız tarih + saat + kort seçilince aktif; tarih bugün…+60 gün; bugün için geçmiş bir saat "Geçmiş bir saat seçilemez" ile reddedilir (`lib/utils/past_time.dart`; aynı kural istek sheet'inde ve "Maç Başlat"ta). Kadro: tekler 1, çiftler 3 kabul (organizatör + 3) (`models.dart:454`); bekleyen istek sınırı 10 (ADR-013). Açık maçlar Rakip Bul'da değil, 2. sekme **Açık Maçlar**'da listelenir (aşağıdaki kural). Sunucu tarafı kapanış bildirimi 'Maç Kapandı' / 'Organizatör maçı kapattı…' der (`docs/migrations/2026-12-26_no_lobi_wording_applied.sql`, 2026-12-26 uygulandı).
-- **Alt menü ve Açık Maçlar sekmesi:** sıra Rakip Bul · Açık Maçlar · Mesajlar · Bildirim · Profil (etiketler tek satır). "Maç Oluştur" FAB yalnız Rakip Bul (→ "Ne yapmak istersin?") ve Açık Maçlar'da (→ doğrudan "Açık Maç" formu) görünür. Açık Maçlar: "AÇTIĞIM MAÇLAR" (kendi açık maçların; hiç yoksa bölüm gizli) + "DİĞER AÇIK MAÇLAR" (Filtrele / Sıralama düğmeleri, filtreler istemci tarafında). Filtreler: Spor, Tarih (Tümü / Bugün / 7 gün içinde), Seviye ('Her seviye' maçlar her seviyede görünür), Maç türü (Tekler / Çiftler); sıralama: "En yakın tarih" (varsayılan) / "En çok boş yer". Aşağı çekince yenilenir. Push'ta mesaj → Mesajlar (3. sıra), uyarı → Bildirim (4. sıra) (`push_service.dart:11-18`).
+- **Açık maç (eski adı lobi):** UI'da artık "lobi" sözcüğü yok. "Maçı Aç 🎾" yalnız tarih + saat + kort seçilince aktif; tarih bugün…+60 gün; bugün için geçmiş bir saat "Geçmiş bir saat seçilemez" ile reddedilir (`lib/utils/past_time.dart`; aynı kural istek sheet'inde ve "Maç Başlat"ta). Kadro: organizatörün seçtiği **"KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)"** sayısı kadar kabul (1 / 2 / 3; varsayılan spora göre: Padel 3, Tenis/Badminton/Squash 1); sunucu sınırı `COALESCE(players_needed, çiftler 3 / tekler 1)` — eski sürüm maçları `format` kuralıyla çalışır (ADR-018, migration `2026-12-27_lobby_players_needed_applied.sql`, 2026-12-27 uygulandı); bekleyen istek sınırı 10 (ADR-013). Açık maçlar Rakip Bul'da değil, 2. sekme **Açık Maçlar**'da listelenir (aşağıdaki kural). Sunucu tarafı kapanış bildirimi 'Maç Kapandı' / 'Organizatör maçı kapattı…' der (`docs/migrations/2026-12-26_no_lobi_wording_applied.sql`, 2026-12-26 uygulandı).
+- **Alt menü ve Açık Maçlar sekmesi:** sıra Rakip Bul · Açık Maçlar · Mesajlar · Bildirim · Profil (etiketler tek satır). "Maç Oluştur" FAB yalnız Rakip Bul (→ "Ne yapmak istersin?") ve Açık Maçlar'da (→ doğrudan "Açık Maç" formu) görünür. Açık Maçlar: "AÇTIĞIM MAÇLAR" (kendi açık maçların; hiç yoksa bölüm gizli) + "DİĞER AÇIK MAÇLAR" (Filtrele / Sıralama düğmeleri, filtreler istemci tarafında). Filtreler: Spor, Tarih (Tümü / Bugün / 7 gün içinde), Seviye ('Her seviye' maçlar her seviyede görünür), "Aranan oyuncu" (Tümü / 1 / 2 / 3); sıralama: "En yakın tarih" (varsayılan) / "En çok boş yer". Aşağı çekince yenilenir. Push'ta mesaj → Mesajlar (3. sıra), uyarı → Bildirim (4. sıra) (`push_service.dart:11-18`).
 - **Bildirim filtreleri:** "Tümü / Maçlar / Diğer" (`notifications_screen.dart:14-23`). Maçlar = istek, kabul, ret, sonuç (onay bekleyen/onaylı/itirazlı), iptal; Diğer = değerlendirme, hatırlatma, yakındaki oyuncu. Mesajlar bildirim listesine düşmez. Liste en yeni 50 kayıt; rozet ayrı sayım sorgusundan (`data_service.dart:669-683`).
 - **Bildirim tercihleri:** yalnız bellekte (`data_service.dart:915-931`); uygulama tamamen kapanınca varsayılana döner, aynı oturumda başka hesaba geçince de kalır, push'u ve uygulama içi bildirimleri etkilemez.
 - **Hesap silme:** uygulama `delete_my_account` RPC'sini çağırır (`data_service.dart:364`); fonksiyon `docs/migrations/2026-10-31_delete_account.sql`'de ve 2026-12-12'de canlıda var olduğu doğrulandı (ADR-014 güncellendi).
@@ -508,9 +508,14 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
 > Uygulamada artık "lobi" sözcüğü yok (kod/analytics adları `lobby_*` olarak kalır); kimlikler (LOB) korundu. Açık maçlar 2. sekme **Açık Maçlar**'da. Kart ve yönetim akışları değişmedi, yalnız metinler.
 
 - [ ] **LOB-01** · P0 · Açık maç oluştur
-  Adımlar: 1) A: Açık Maçlar sekmesi → "Maç Oluştur" (FAB; doğrudan "Açık Maç" formu açılır) — ya da Rakip Bul → "Maç Oluştur" → "Açık Maç Yayınla" 2) Maç türü, SPOR, DAVET EDİLEN SEVİYE (Her seviye / Başlangıç / Orta Seviye / İleri Seviye), TARİH & SAAT (gelecek), KORT, NOTLAR (OPSİYONEL), "Herkese açık maç" açık → "Maçı Aç 🎾".
-  Beklenen: "Açık maç oluşturuldu! Oyuncular artık katılabilir."; form kapanır ve uygulama **Açık Maçlar sekmesine** döner (hangi yoldan açılırsa açılsın, LOB-19); A'nın "AÇTIĞIM MAÇLAR" bölümünde kart ("Yönet" düğmesiyle, Katıl yok); ≤10 sn içinde B'nin "DİĞER AÇIK MAÇLAR" listesinde de görünür; `lobby_created` olayı. Hata olursa "Maç oluşturulamadı: …".
-  Kaynak: PR #9; ADR-013; `open_lobby_screen.dart:100`
+  Adımlar: 1) A: Açık Maçlar sekmesi → "Maç Oluştur" (FAB; doğrudan "Açık Maç" formu açılır) — ya da Rakip Bul → "Maç Oluştur" → "Açık Maç Yayınla" 2) SPOR, "KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)" (1 / 2 / 3), DAVET EDİLEN SEVİYE (Her seviye / Başlangıç / Orta Seviye / İleri Seviye), TARİH & SAAT (gelecek), KORT, NOTLAR (OPSİYONEL), "Herkese açık maç" açık → "Maçı Aç 🎾".
+  Beklenen: "Açık maç oluşturuldu! Oyuncular artık katılabilir."; form kapanır ve uygulama **Açık Maçlar sekmesine** döner (hangi yoldan açılırsa açılsın, LOB-19); A'nın "AÇTIĞIM MAÇLAR" bölümünde kart ("Yönet" düğmesiyle, Katıl yok); ≤10 sn içinde B'nin "DİĞER AÇIK MAÇLAR" listesinde de görünür; `lobby_created` olayı; kartta, davet sayfasında ve "Yönet" sheet'inde "{n} oyuncu aranıyor" (1 için "1 oyuncu aranıyor"), Tekler/Çiftler yazısı yok. Hata olursa "Maç oluşturulamadı: …". (`players_needed` migration'ı 2026-12-27'de uygulandı; uygulanmamış bir ortamda oluşturma "Maç oluşturulamadı" verir.)
+  Kaynak: PR #9; ADR-013, ADR-018; `open_lobby_screen.dart:100`
+- [ ] **LOB-01b** · P1 · Oyuncu sayısı varsayılanı spora göre ve spor değişince sıfırlanır
+  Ön koşul: `players_needed` migration'ı (2026-12-27'de uygulandı; oluşturma adımı için).
+  Adımlar: 1) Açık Maç formunu aç, SPOR = Padel seç; "KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)" seçimine bak 2) SPOR = Tenis (sonra Badminton, Squash) seç 3) Sayıyı elle 2 yap, sonra SPOR'u değiştir 4) SPOR = Tenis, sayı = 2 ile maçı oluştur.
+  Beklenen: 1) Varsayılan 3. 2) Tenis, Badminton, Squash için 1. 3) Spor değişince varsayılan yeniden uygulanır (elle seçim sıfırlanır). 4) Elle seçim korunur: kartta "2 oyuncu aranıyor"; Tekler/Çiftler sorusu formda yok. (Eski sürüm uygulamada bu maç "Çiftler · x/3" görünür; sunucuda dolu/açık durumu yine doğru — bilinen.)
+  Kaynak: ADR-018; `open_lobby_screen.dart`; `app_tr.arb` `openLobbyPlayersNeeded`
 - [ ] **LOB-02** · P1 · Oluşturma doğrulaması
   Adımlar: 1) Tarih, saat veya kort eksikken butona bak 2) Tarih seçicide bugünden önceye ve 60 günden sonraya gitmeyi dene 3) Bugün + **geçmiş bir saat** ile "Maçı Aç 🎾"a bas.
   Beklenen (koda göre): 1) Buton pasif. 2) Seçilemez. 3) "Geçmiş bir saat seçilemez" uyarısı; açık maç oluşturulmaz.
@@ -527,15 +532,20 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: "Bu maça zaten katılma isteği gönderdin"; ikinci kayıt yok.
   Kaynak: ADR-012
 - [ ] **LOB-06** · P0 · Kabul: sayaç, "Katıldın", kadro dolu
-  Ön koşul: tekler açık maçı; B ve C istek göndermiş.
+  Ön koşul: 1 oyuncu aranan açık maç ("1 oyuncu aranıyor"; ör. Tenis varsayılanı); B ve C istek göndermiş.
   Adımlar: 1) A: "Yönet" → "Maç yönetimi" → "Bekleyen istekler"de B → "Kabul et" 2) A, B, C kartlarına bak.
-  Beklenen: "İstek kabul edildi."; A'nın kartında "1/1 kabul · 1 bekleyen"; B'de "Katıldın"; tekler kadrosu dolduğu için maç "Kadro dolu", C'nin bekleyen isteği varsa C kendi durumunu ("İstek gönderildi") görür, isteği olmayan biri "Kadro dolu" görür.
+  Beklenen: "İstek kabul edildi."; A'nın kartında "1/1 kabul · 1 bekleyen"; B'de "Katıldın"; kadro (1) dolduğu için maç "Kadro dolu", C'nin bekleyen isteği varsa C kendi durumunu ("İstek gönderildi") görür, isteği olmayan biri "Kadro dolu" görür.
   Kaynak: ADR-013; `lobbyCardState`
-- [ ] **LOB-07** · P1 · Çiftler kadrosu = 3
+- [ ] **LOB-07** · P1 · 3 oyuncu aranan maçın kadrosu = 3
   Ön koşul: 4 hesap (A + B, C, D) ve bir ek hesap veya C'nin çıkarılması.
-  Adımlar: 1) A çiftler açık maçı açar 2) B, C, D katılır, A üçünü kabul eder 3) Başka biri katılmayı dener.
+  Adımlar: 1) A, "KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)" = 3 (Padel varsayılanı) ile açık maç açar 2) B, C, D katılır, A üçünü kabul eder 3) Başka biri katılmayı dener.
   Beklenen: Sayaç "3/3 kabul"; maç dolar; yeni katılım "Bu maçın kadrosu dolu." / "Kadro dolu".
-  Kaynak: ADR-013; `models.dart:454`
+  Kaynak: ADR-013, ADR-018; `models.dart`
+- [ ] **LOB-07b** · P1 · 2 oyuncu aranan maç 2'de dolar
+  Ön koşul: `players_needed` migration'ı (2026-12-27'de uygulandı; eski kuralla 2 oyunculu maç yok); 3 hesap (A, B, C) + D.
+  Adımlar: 1) A, 2 oyuncu aranan açık maç açar (kartta "2 oyuncu aranıyor") 2) B ve C katılır; A B'yi kabul eder, sonra C'yi 3) D katılmayı dener.
+  Beklenen: B kabulünden sonra sayaç "1/2 kabul" ve maç hâlâ açık (D katılabilir); C kabulünden sonra "2/2 kabul", maç "Kadro dolu"; D "Kadro dolu" görür / zorlarsa "Bu maçın kadrosu dolu.". Üçüncü kabul sunucuda reddedilir.
+  Kaynak: ADR-018; `docs/migrations/2026-12-27_lobby_players_needed_applied.sql`
 - [ ] **LOB-08** · P2 · Bekleyen istek sınırı 10
   Ön koşul: 11 hesap gerekir — pratik değilse "denenmedi".
   Beklenen: 11. kişi "Şimdilik dolu / Organizatör yanıtlayınca yer açılır"; denerse "Bu maçta bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene."; organizatör birini yanıtlayınca bir yer açılır.
@@ -571,16 +581,16 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: 1) Önce "AÇTIĞIM MAÇLAR" (A'nın kartları, "Yönet" düğmesiyle), altında "DİĞER AÇIK MAÇLAR" (yalnız B ve diğerleri; A'nınkiler burada yok; Filtrele + Sıralama düğmeleri). 2) "AÇTIĞIM MAÇLAR" bölümü tamamen kaybolur; "DİĞER AÇIK MAÇLAR" kalır. 3) Aynı. 4) "AÇTIĞIM MAÇLAR" altında A'nın kartı, ardından **yine** "DİĞER AÇIK MAÇLAR" başlığı ve altında "Şu an başka oyuncuların açık maçı yok."; Filtrele/Sıralama düğmeleri yok. Kendi maçların filtre/sıralamadan etkilenmez.
   Kaynak: `open_matches_screen.dart:136-209`
 - [ ] **LOB-16** · P1 · Filtrele
-  Ön koşul: "diğer" açık maçlar arasında farklı spor, tarih (bugün / 7+ gün sonra), seviye (Her seviye dahil) ve tekler/çiftler olsun (gerekirse ek hesapla açtır).
-  Adımlar: 1) "Filtrele" → sheet'te Spor, Tarih (Tümü / Bugün / 7 gün içinde), Seviye, Maç türü (Tekler / Çiftler) seçeneklerini sırayla dene → "Uygula" 2) Seviye = Orta Seviye uygula; "Her seviye" maçlara bak 3) Sheet'te "Temizle" → "Uygula".
-  Beklenen: 1) Liste seçilen koşula uyar; filtre varsayılan dışındayken "Filtrele" düğmesi aktif görünür. 2) Orta Seviye'ye davetli maçlar + "Her seviye" maçlar görünür (Her seviye maçlar her seviyede çıkar); diğer seviyeye özel maçlar gizli. 3) Tüm filtreler "Tümü"ne döner, tam liste gelir. Filtreler yalnız "DİĞER AÇIK MAÇLAR"ı etkiler, kendi maçlarını değil.
+  Ön koşul: "diğer" açık maçlar arasında farklı spor, tarih (bugün / 7+ gün sonra), seviye (Her seviye dahil) ve farklı aranan oyuncu sayısı (1 / 2 / 3) olsun (gerekirse ek hesapla açtır).
+  Adımlar: 1) "Filtrele" → sheet'te Spor, Tarih (Tümü / Bugün / 7 gün içinde), Seviye, "Aranan oyuncu" (Tümü / 1 / 2 / 3) seçeneklerini sırayla dene → "Uygula" 2) Seviye = Orta Seviye uygula; "Her seviye" maçlara bak 3) Sheet'te "Temizle" → "Uygula".
+  Beklenen: 1) Liste seçilen koşula uyar ("Aranan oyuncu" = 2 yalnız "2 oyuncu aranıyor" kartlarını gösterir; eski sürümden gelen `players_needed`'sız maçlar format kuralıyla 1 veya 3 sayılır); filtre varsayılan dışındayken "Filtrele" düğmesi aktif görünür. 2) Orta Seviye'ye davetli maçlar + "Her seviye" maçlar görünür (Her seviye maçlar her seviyede çıkar); diğer seviyeye özel maçlar gizli. 3) Tüm filtreler "Tümü"ne döner, tam liste gelir. Filtreler yalnız "DİĞER AÇIK MAÇLAR"ı etkiler, kendi maçlarını değil.
   Kaynak: `open_matches_screen.dart:30-70, 402-500`
 - [ ] **LOB-17** · P1 · Sıralama
   Adımlar: 1) "Sıralama" sheet'ini aç 2) Varsayılana bak 3) "En çok boş yer" seç 4) "En yakın tarih"e dön.
-  Beklenen: 2) Varsayılan "En yakın tarih": tarihi en yakın üstte. 3) Boş yeri en çok olan üstte (çiftler kadrosu tekler'den fazla boş yer taşır), sıralama seçilince sheet kapanır ve "Sıralama" düğmesi aktif görünür. 4) Düğme normale döner.
+  Beklenen: 2) Varsayılan "En yakın tarih": tarihi en yakın üstte. 3) Boş yeri en çok olan üstte (3 oyuncu aranan maç 1 aranandan fazla boş yer taşır), sıralama seçilince sheet kapanır ve "Sıralama" düğmesi aktif görünür. 4) Düğme normale döner.
   Kaynak: `open_matches_screen.dart:505-560`
 - [ ] **LOB-18** · P1 · Boş durumlar ve "Temizle"
-  Adımlar: 1) Hiçbir maça uymayan bir filtre birleşimi seç (ör. Bugün + Çiftler + İleri Seviye) 2) "Bu filtrelere uyan açık maç yok." altındaki "Temizle"ye dokun 3) (Hiç açık maç olmayan bir ortamda ya da tüm maçlar kapalıyken) sekmeye bak.
+  Adımlar: 1) Hiçbir maça uymayan bir filtre birleşimi seç (ör. Bugün + Aranan oyuncu 3 + İleri Seviye) 2) "Bu filtrelere uyan açık maç yok." altındaki "Temizle"ye dokun 3) (Hiç açık maç olmayan bir ortamda ya da tüm maçlar kapalıyken) sekmeye bak.
   Beklenen: 1) "DİĞER AÇIK MAÇLAR" başlığı ve Filtrele/Sıralama düğmeleri yerinde; kart yerine "Bu filtrelere uyan açık maç yok." + "Temizle". 2) Filtreler sıfırlanır, liste geri gelir. 3) Hiç açık maç yoksa (kendininki de) yalnız "Şu an açık maç yok. İlkini sen aç, oyuncular katılsın." kutusu; bölüm başlıkları, "Şu an başka oyuncuların açık maçı yok." satırı ve filtre düğmeleri yok (iki boş durum üst üste gelmez); aşağı çekme yine çalışır.
   Kaynak: `open_matches_screen.dart:159, 175-209, 282-304`
 - [ ] **LOB-19** · P0 · Oluşturduktan sonra Açık Maçlar sekmesine inme
@@ -1053,7 +1063,7 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
   Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04). 1.0.0-10 (PR #53) → "Maç Başlat" yeni düzeni, kort açılır listesi ve kort tipi (REQ-08). 1.0.0-11 (PR #56, #58) → engelleme (MOD-02/03), şikâyet (MOD-04/05), Kullanım Şartları onayı (MOD-01).
   Kaynak: PR #35, #39, #43, #48, #50, #53, #56, #58
 - [ ] **REL-03** · P0 · Supabase migration'ları canlıda
-  Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`), match_court_type, terms_accepted_at, blocks (+ blocks_verify: OK), reports (+ reports_verify: OK) — son dördü 2026-12-13'te uygulandı; DDL sonrası `NOTIFY pgrst, 'reload schema'`.
+  Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`), match_court_type, terms_accepted_at, blocks (+ blocks_verify: OK), reports (+ reports_verify: OK) — son dördü 2026-12-13'te uygulandı; no_lobi_wording (2026-12-26) ve lobby_players_needed (2026-12-27, `lobbies.players_needed` + `lobbies_players_needed_check`) uygulandı; DDL sonrası `NOTIFY pgrst, 'reload schema'`.
   Kaynak: CLAUDE.md (Supabase Column Checklist); PR #13, #14, #44
 - [ ] **REL-04** · P0 · OTP ayarı eşleşiyor
   Beklenen: Build'in kutu sayısı (`_codeLength`, şu an 6) = Supabase Email OTP length (6); web (kortagel.com) da aynı build'den deploy edilmiş — canlı sitede giriş ekranı "6 haneli kod" diyor.

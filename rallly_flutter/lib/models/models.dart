@@ -442,7 +442,11 @@ class Lobby {
   final DateTime? dateTime;
   final String court;
   final String? notes;
-  final bool isDoubles;
+
+  /// Players the organiser looks for besides themself (1–3): the roster
+  /// size. `players_needed`, or for lobbies made by older builds the format
+  /// rule (singles 1, doubles 3) — the server applies the same fallback.
+  final int capacity;
   final String status; // open | full | closed | cancelled
   final int pendingCount;
   final int acceptedCount;
@@ -455,14 +459,12 @@ class Lobby {
     required this.dateTime,
     required this.court,
     this.notes,
-    this.isDoubles = false,
+    this.capacity = 1,
     this.status = 'open',
     this.pendingCount = 0,
     this.acceptedCount = 0,
   });
 
-  /// Accepted players besides the organiser: 1 singles, 3 doubles.
-  int get capacity => isDoubles ? 3 : 1;
   bool get rosterFull => status == 'full' || acceptedCount >= capacity;
   bool get queueFull => pendingCount >= maxPending;
 
@@ -474,7 +476,8 @@ class Lobby {
         dateTime: DateTime.tryParse(j['date_time'] as String? ?? '')?.toLocal(),
         court: j['court'] as String? ?? '',
         notes: j['notes'] as String?,
-        isDoubles: j['format'] == 'doubles',
+        capacity: (j['players_needed'] as num?)?.toInt() ??
+            (j['format'] == 'doubles' ? 3 : 1),
         status: j['status'] as String? ?? 'open',
         pendingCount: (j['pending_count'] as num?)?.toInt() ?? 0,
         acceptedCount: (j['accepted_count'] as num?)?.toInt() ?? 0,

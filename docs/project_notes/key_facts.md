@@ -317,6 +317,7 @@ Checked 2026-12-12 against the repo's Dart and SQL only (live Supabase triggers 
 | `is_public` | bool | NOT NULL, default true |
 | `status` | text | `'open'` \| `'full'` \| `'closed'` \| `'cancelled'`, default `'open'` (closed/full via lobby v2 migration) |
 | `format` | text | `'singles'` \| `'doubles'`, default singles (lobby v2) |
+| `players_needed` | smallint | nullable, CHECK 1–3: roster size chosen by the organiser; NULL → `format` rule (doubles 3 / singles 1). Added by `2026-12-27_lobby_players_needed_applied.sql` — applied 2026-12-27 (ADR-018) |
 | `pending_count`, `accepted_count` | int | trigger-maintained, never written by the app (lobby v2) |
 | `created_at` | timestamptz | auto |
 RLS: anyone can SELECT where `is_public=true AND status IN ('open','full')` (creator sees all own); only `creator_id=auth.uid()` can INSERT/UPDATE.

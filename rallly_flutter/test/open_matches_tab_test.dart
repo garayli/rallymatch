@@ -13,6 +13,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:rallly/l10n/app_localizations.dart';
 import 'package:rallly/main.dart' show CourtThemeProvider;
 import 'package:rallly/router/app_router.dart' show AppRoutes;
+import 'package:rallly/models/models.dart' show Lobby;
 import 'package:rallly/screens/create_game_screen.dart';
 import 'package:rallly/screens/lobby_link_screen.dart';
 import 'package:rallly/screens/main_shell.dart';
@@ -800,12 +801,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('filter by format doubles / singles', (tester) async {
-      final l = await pumpTab(tester, rows());
-      await filter(tester, l, [(l.formatDoubles, 0)]);
-      shown([1, 3], [2, 4]);
-      await filter(tester, l, [(l.formatSingles, 0)]);
-      shown([1, 2, 4], [3]);
+    testWidgets(
+        'filter by players wanted (players_needed, else the format rule)',
+        (tester) async {
+      final l = await pumpTab(tester, [
+        ...rows(),
+        // Padel lobby from the new form: 2 players besides the organiser.
+        {
+          ...row(6, sport: 'Padel', when: inDays(4), doubles: true),
+          'players_needed': 2
+        },
+      ]);
+      await filter(tester, l, [('3', 0)]);
+      shown([1, 3], [2, 4, 6]); // court 3: doubles, no players_needed -> 3
+      await filter(tester, l, [('1', 0)]);
+      shown([1, 2, 4], [3, 6]);
+      await filter(tester, l, [('2', 0)]);
+      shown([1, 6], [2, 3, 4]);
+      expect(find.text(l.lobbyPlayersWanted(2)), findsOneWidget);
     });
 
     testWidgets('filter by level keeps a "Her seviye" lobby visible',
@@ -972,6 +985,220 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.byType(BottomSheet), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('OpenLobbyScreen players-needed chips', () {
+    // Selected chips are filled with the accent colour.
+    bool selected(WidgetTester tester, String label) {
+      final c = find.ancestor(
+          of: find.text(label, skipOffstage: false),
+          matching: find.byType(AnimatedContainer));
+      final deco =
+          tester.widget<AnimatedContainer>(c.first).decoration as BoxDecoration;
+      return deco.color == RallyColors.accent;
+    }
+
+    Future<AppLocalizations> pumpForm(WidgetTester tester,
+        {String lang = 'en'}) async {
+      lobbyPosts.clear();
+      _phone(tester);
+      await tester.pumpWidget(_app(lang, const OpenLobbyScreen()));
+      await _settle(tester);
+      return _l(tester, OpenLobbyScreen);
+    }
+
+    Future<void> tapChip(WidgetTester tester, String text) async {
+      final f = find.text(text);
+      await tester.ensureVisible(f.first);
+      await tester.pump();
+      await tester.tap(f.first);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    // Players chips share the labels '1','2','3' with nothing else on screen.
+    void expectPlayers(WidgetTester tester, int n) {
+      for (final i in [1, 2, 3]) {
+        expect(selected(tester, '$i'), i == n, reason: 'chip $i, wanted $n');
+      }
+    }
+
+    testWidgets('default follows sport and resets on sport change',
+        (tester) async {
+      final l = await pumpForm(tester);
+      expect(find.text(l.openLobbyPlayersNeeded), findsOneWidget);
+      expect(find.text(l.formatSingles), findsNothing);
+      expect(find.text(l.formatDoubles), findsNothing);
+      expectPlayers(tester, 1);
+      await tapChip(tester, l.sportPadel);
+      expectPlayers(tester, 3);
+      await tapChip(tester, '2');
+      expectPlayers(tester, 2);
+      await tapChip(tester, l.sportTennis);
+      expectPlayers(tester, 1);
+      await tapChip(tester, l.sportBadminton);
+      expectPlayers(tester, 1);
+      await tapChip(tester, l.sportPadel);
+      expectPlayers(tester, 3);
+      await tapChip(tester, l.sportSquash);
+      expectPlayers(tester, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    Future<Map<String, dynamic>> submit(WidgetTester tester,
+        {String? sport, String? players}) async {
+      final l = await pumpForm(tester);
+      if (sport != null) await tapChip(tester, sport);
+      if (players != null) await tapChip(tester, players);
+      await tester.tap(find.text(l.pickDate));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text(l.pickTime));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tapChip(tester, 'Beşiktaş JK Tenis Kortları');
+      final create = find.text(l.openLobbyCreateButton);
+      await tester.ensureVisible(create);
+      await tester.pump();
+      await tester.tap(create);
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(lobbyPosts, hasLength(1));
+      return jsonDecode(lobbyPosts.single.body) as Map<String, dynamic>;
+    }
+
+    testWidgets('submit Padel with 2 -> players_needed 2, doubles',
+        (tester) async {
+      addTearDown(() => pushService.openTab.value = null);
+      final body = await submit(tester, sport: 'Padel', players: '2');
+      expect(body['sport'], 'Padel');
+      expect(body['players_needed'], 2);
+      expect(body['format'], 'doubles');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('submit Padel default -> 3 doubles', (tester) async {
+      addTearDown(() => pushService.openTab.value = null);
+      final body = await submit(tester, sport: 'Padel');
+      expect(body['players_needed'], 3);
+      expect(body['format'], 'doubles');
+    });
+
+    testWidgets('submit Tenis default -> players_needed 1, singles',
+        (tester) async {
+      addTearDown(() => pushService.openTab.value = null);
+      final body = await submit(tester);
+      expect(body['sport'], 'Tenis');
+      expect(body['players_needed'], 1);
+      expect(body['format'], 'singles');
+    });
+
+    testWidgets('submit Tenis with 3 -> doubles', (tester) async {
+      addTearDown(() => pushService.openTab.value = null);
+      final body = await submit(tester, players: '3');
+      expect(body['players_needed'], 3);
+      expect(body['format'], 'doubles');
+    });
+
+    for (final lang in _locales) {
+      testWidgets('360x740 real fonts: form, $lang', (tester) async {
+        final l = await pumpForm(tester, lang: lang);
+        expect(tester.takeException(), isNull);
+        final label = find.text(l.openLobbyPlayersNeeded);
+        expect(label, findsOneWidget);
+        final rp = tester.renderObject<RenderParagraph>(label);
+        expect(rp.didExceedMaxLines, isFalse);
+        final r = tester.getRect(label);
+        expect(r.left, greaterThanOrEqualTo(0));
+        expect(r.right, lessThanOrEqualTo(360.01),
+            reason: '$lang label overflows');
+        final rtl = lang == 'ar';
+        expect(Directionality.of(tester.element(label)),
+            rtl ? TextDirection.rtl : TextDirection.ltr);
+        if (rtl) expect(r.right, greaterThan(300));
+        for (final n in ['1', '2', '3']) {
+          final c = tester.getRect(find.text(n));
+          expect(c.left, greaterThanOrEqualTo(0));
+          expect(c.right, lessThanOrEqualTo(360.01));
+        }
+        // Chips are tappable in every locale.
+        await tapChip(tester, '2');
+        expect(selected(tester, '2'), isTrue);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('lobbyPlayersWanted on manage sheet and invite card', () {
+    testWidgets('manage sheet shows players wanted (players_needed 2)',
+        (tester) async {
+      final rows = _lobbies();
+      rows[0]['players_needed'] = 2;
+      rows[0]['format'] = 'doubles';
+      _lobbyRows = rows;
+      _playerCount = 30;
+      _phone(tester);
+      await tester.runAsync(() => dataService.refreshLive());
+      await tester.pumpWidget(_app('en', const OpenMatchesScreen()));
+      await _settle(tester);
+      final l = _l(tester, OpenMatchesScreen);
+      expect(find.text(l.lobbyPlayersWanted(2)), findsWidgets);
+      await tester.tap(find.text(l.lobbyManage));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text(l.lobbyManageTitle), findsOneWidget);
+      expect(find.textContaining(l.lobbyPlayersWanted(2)), findsWidgets);
+      expect(
+          find.descendant(
+              of: find.byType(BottomSheet),
+              matching: find.textContaining(l.lobbyPlayersWanted(2))),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final c in [
+      (null, 'singles', 1),
+      (null, 'doubles', 3),
+      (2, 'singles', 2)
+    ]) {
+      testWidgets(
+          'invite card: players_needed ${c.$1} format ${c.$2} -> ${c.$3}',
+          (tester) async {
+        _phone(tester);
+        final lobby = Lobby.fromJson({
+          'id': 'c0000000-0000-4000-8000-000000000001',
+          'creator_id': _other,
+          'sport': 'Padel',
+          'skill_level': 'Orta',
+          'date_time': DateTime.now()
+              .toUtc()
+              .add(const Duration(days: 2))
+              .toIso8601String(),
+          'court': 'Court X',
+          'format': c.$2,
+          'players_needed': c.$1,
+          'status': 'open',
+        });
+        await tester.pumpWidget(_app(
+            'en',
+            Scaffold(
+                body: SingleChildScrollView(
+                    child: LobbyInviteCard(lobby: lobby)))));
+        await tester.pump(const Duration(milliseconds: 300));
+        final l = _l(tester, LobbyInviteCard);
+        expect(lobby.capacity, c.$3);
+        expect(find.text(l.lobbyPlayersWanted(c.$3)), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

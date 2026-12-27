@@ -138,6 +138,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openMatchesNoOthers => '目前没有其他球友的公开约球。';
 
   @override
+  String get openMatchesPlayersFilter => '所需人数';
+
+  @override
   String get navMessages => '消息';
 
   @override
@@ -949,6 +952,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openLobbyTitle => '公开约球';
 
   @override
+  String get openLobbyPlayersNeeded => '你要找几位球友？（不含你自己）';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '招募 $count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => '创建公开时段';
 
   @override
@@ -1389,9 +1405,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => '该约球已不再接受申请。';
-
-  @override
-  String get openLobbyFormat => '比赛类型';
 
   @override
   String get lobbyQueueFull => '暂时已满';

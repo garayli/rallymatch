@@ -140,6 +140,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сейчас у других игроков нет открытых матчей.';
 
   @override
+  String get openMatchesPlayersFilter => 'Нужно игроков';
+
+  @override
   String get navMessages => 'Чаты';
 
   @override
@@ -973,6 +976,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get openLobbyTitle => 'Открытый матч';
 
   @override
+  String get openLobbyPlayersNeeded => 'СКОЛЬКО ИГРОКОВ ВЫ ИЩЕТЕ? (БЕЗ ВАС)';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Нужно $count игрока',
+      many: 'Нужно $count игроков',
+      few: 'Нужно $count игрока',
+      one: 'Нужен 1 игрок',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => 'Создайте открытый слот';
 
   @override
@@ -1433,9 +1452,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => 'Этот матч больше не принимает заявки.';
-
-  @override
-  String get openLobbyFormat => 'Тип матча';
 
   @override
   String get lobbyQueueFull => 'Пока полно';

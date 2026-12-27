@@ -140,6 +140,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'अभी दूसरे खिलाड़ियों का कोई खुला मैच नहीं है।';
 
   @override
+  String get openMatchesPlayersFilter => 'कितने खिलाड़ी';
+
+  @override
   String get navMessages => 'संदेश';
 
   @override
@@ -966,6 +969,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get openLobbyTitle => 'खुला मैच';
 
   @override
+  String get openLobbyPlayersNeeded =>
+      'आप कितने खिलाड़ी ढूँढ रहे हैं? (आपके अलावा)';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खिलाड़ी चाहिए',
+      one: '1 खिलाड़ी चाहिए',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => 'खुला स्लॉट बनाएँ';
 
   @override
@@ -1423,9 +1441,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => 'यह मैच अब अनुरोध नहीं ले रहा।';
-
-  @override
-  String get openLobbyFormat => 'मैच का प्रकार';
 
   @override
   String get lobbyQueueFull => 'अभी भरी है';

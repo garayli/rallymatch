@@ -430,7 +430,7 @@ void main() {
                   dateTime: DateTime(2026, 11, 7, 18, 30),
                   court: 'Fenerbahçe SK Tenis Kortları',
                   notes: 'Toplar bende, kort ücreti bölüşülür. Isınma 15 dk.',
-                  isDoubles: true,
+                  capacity: 3,
                   pendingCount: 4,
                   acceptedCount: 2,
                 ),

@@ -138,6 +138,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openMatchesNoOthers => 'Şu an başka oyuncuların açık maçı yok.';
 
   @override
+  String get openMatchesPlayersFilter => 'Aranan oyuncu';
+
+  @override
   String get navMessages => 'Mesajlar';
 
   @override
@@ -965,6 +968,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openLobbyTitle => 'Açık Maç';
 
   @override
+  String get openLobbyPlayersNeeded => 'KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count oyuncu aranıyor',
+      one: '1 oyuncu aranıyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => 'Açık slot oluştur';
 
   @override
@@ -1424,9 +1441,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => 'Bu maç artık istek almıyor.';
-
-  @override
-  String get openLobbyFormat => 'Maç türü';
 
   @override
   String get lobbyQueueFull => 'Şimdilik dolu';

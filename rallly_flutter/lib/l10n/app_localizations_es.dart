@@ -140,6 +140,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora mismo no hay partidos abiertos de otros jugadores.';
 
   @override
+  String get openMatchesPlayersFilter => 'Jugadores buscados';
+
+  @override
   String get navMessages => 'Mensajes';
 
   @override
@@ -970,6 +973,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openLobbyTitle => 'Partido abierto';
 
   @override
+  String get openLobbyPlayersNeeded =>
+      '¿CUÁNTOS JUGADORES BUSCAS? (SIN CONTARTE)';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se buscan $count jugadores',
+      one: 'Se busca 1 jugador',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => 'Crea un hueco abierto';
 
   @override
@@ -1430,9 +1448,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => 'Este partido ya no admite solicitudes.';
-
-  @override
-  String get openLobbyFormat => 'Tipo de partido';
 
   @override
   String get lobbyQueueFull => 'Llena por ahora';

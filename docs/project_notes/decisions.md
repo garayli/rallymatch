@@ -293,6 +293,25 @@ Play's UGC policy requires reporting of users and content plus timely action. We
 
 ---
 
+## ADR-018: Open match roster = players_needed (amends ADR-013)
+**Date:** 2026-12-27
+**Status:** Accepted
+
+### Context
+The open-match form asked Tekler/Çiftler, which fixed the roster at 1 or 3. Padel is always played as doubles, so asking "Tekler" for it made no sense, and nobody could look for exactly 2 players.
+
+### Decision
+- The form asks "KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)" with 1 / 2 / 3. The default follows the sport (Padel 3; Tenis, Badminton, Squash 1), resets when the sport changes, and the user can override it.
+- New nullable `lobbies.players_needed smallint` (CHECK 1–3). Server cap = `COALESCE(players_needed, doubles 3 / singles 1)` in `lobby_guard_match()` and `lobby_recount()`. Migration: `docs/migrations/2026-12-27_lobby_players_needed_applied.sql`.
+- The app also writes `format` (n > 1 → 'doubles'). Cards, invite page and Yönet sheet show "{n} oyuncu aranıyor"; the Açık Maçlar filter is "Aranan oyuncu" Tümü / 1 / 2 / 3. `joinLobby` still writes `format: 'singles'` on the join *match* row (unchanged).
+
+### Consequences
+- **Positive:** the roster matches the sport; old builds' lobbies (NULL) keep the format rule.
+- **Negative:** old builds show a 2-player lobby as "Çiftler · x/3" (server full/open status is still right).
+- **Migration before deploy:** apply it before any app/web build that writes `players_needed` (PostgREST rejects the unknown column).
+- **No edit after create:** the app never changes `players_needed` later; there is no recount trigger on `lobbies` UPDATE (same as `format`).
+
+
 <!-- Add new ADRs above this line -->
 ---
 
@@ -308,6 +327,7 @@ Lobbies had no format, no limit on requests, no way to see/remove accepted playe
 - Rules live in DB triggers (row-locked, so no race): max **10 pending** requests, roster 1 (singles) / 3 (doubles); counters and open↔full are recomputed on every `matches` change; closing declines pending requests and notifies.
 - Client: `Lobby` model, `lobbyCardState()` (`utils/lobby_state.dart`, unit-tested), lobbies cached in `DataService` (`getLobbies`, polled by `refreshLive`), organiser `showLobbyManageSheet()`; server errors `lobby_queue_full|lobby_full|lobby_closed` map to `DataError`.
 - The cap counts *pending* only: accepting one frees a slot for exactly one more request.
+- **Amended by ADR-018:** the roster is the organiser's `players_needed` (1–3); the singles 1 / doubles 3 rule is now only the fallback.
 
 ### Consequences
 - **Positive:** every card is correct for every viewer; two people can't take the last slot.

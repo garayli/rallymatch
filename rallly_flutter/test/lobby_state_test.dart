@@ -3,7 +3,7 @@ import 'package:rallly/models/models.dart';
 import 'package:rallly/utils/lobby_state.dart';
 
 Lobby lobby({
-  bool doubles = false,
+  int capacity = 1,
   String status = 'open',
   int pending = 0,
   int accepted = 0,
@@ -15,7 +15,7 @@ Lobby lobby({
       skillLevel: 'Her seviye',
       dateTime: DateTime(2026, 10, 10, 10),
       court: 'Kort 1',
-      isDoubles: doubles,
+      capacity: capacity,
       status: status,
       pendingCount: pending,
       acceptedCount: accepted,
@@ -32,9 +32,16 @@ MatchSession request(MatchStatus status) => MatchSession(
     );
 
 void main() {
-  test('capacity: 1 singles, 3 doubles', () {
-    expect(lobby().capacity, 1);
-    expect(lobby(doubles: true).capacity, 3);
+  test('capacity: players_needed, else the format rule (old builds)', () {
+    Lobby parse(Map<String, dynamic> extra) => Lobby.fromJson(
+        {'id': 'l1', 'creator_id': 'org', 'date_time': null, ...extra});
+    expect(parse({'players_needed': 2, 'format': 'doubles'}).capacity, 2);
+    expect(parse({'players_needed': 1, 'format': 'singles'}).capacity, 1);
+    expect(parse({'players_needed': 3}).capacity, 3);
+    // Lobbies created before players_needed existed (column NULL).
+    expect(parse({'players_needed': null, 'format': 'doubles'}).capacity, 3);
+    expect(parse({'format': 'singles'}).capacity, 1);
+    expect(parse({}).capacity, 1);
   });
 
   test('organiser always sees own', () {
@@ -45,13 +52,14 @@ void main() {
   });
 
   test('9 pending can still join, 10 cannot', () {
-    expect(lobbyCardState(lobby(pending: 9), null, 'u'), LobbyCardState.canJoin);
     expect(
-        lobbyCardState(lobby(pending: 10), null, 'u'), LobbyCardState.queueFull);
+        lobbyCardState(lobby(pending: 9), null, 'u'), LobbyCardState.canJoin);
+    expect(lobbyCardState(lobby(pending: 10), null, 'u'),
+        LobbyCardState.queueFull);
   });
 
   test('10 pending, 1 accepted (doubles) → 9 pending → one more can join', () {
-    final b = lobby(doubles: true, pending: 9, accepted: 1);
+    final b = lobby(capacity: 3, pending: 9, accepted: 1);
     expect(lobbyCardState(b, null, 'u'), LobbyCardState.canJoin);
   });
 
@@ -61,9 +69,9 @@ void main() {
   });
 
   test('doubles needs 3 accepted to be full', () {
-    expect(lobbyCardState(lobby(doubles: true, accepted: 2), null, 'u'),
+    expect(lobbyCardState(lobby(capacity: 3, accepted: 2), null, 'u'),
         LobbyCardState.canJoin);
-    expect(lobbyCardState(lobby(doubles: true, accepted: 3), null, 'u'),
+    expect(lobbyCardState(lobby(capacity: 3, accepted: 3), null, 'u'),
         LobbyCardState.rosterFull);
   });
 

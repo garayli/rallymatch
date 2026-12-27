@@ -138,6 +138,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openMatchesNoOthers => '今はほかのプレイヤーの募集中の試合はありません。';
 
   @override
+  String get openMatchesPlayersFilter => '募集人数';
+
+  @override
   String get navMessages => 'メッセージ';
 
   @override
@@ -951,6 +954,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openLobbyTitle => 'オープン試合';
 
   @override
+  String get openLobbyPlayersNeeded => '何人のプレイヤーを募集しますか？（あなたを除く）';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人募集中',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => '公開の枠を作成';
 
   @override
@@ -1392,9 +1408,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => 'この試合は申請を受け付けていません。';
-
-  @override
-  String get openLobbyFormat => '試合の種類';
 
   @override
   String get lobbyQueueFull => '現在満員';
