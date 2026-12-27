@@ -1,10 +1,10 @@
 # Korta gel! (RallyMatch) — Sürüm Öncesi Manuel Test Planı
 
-> Kaynaklar: birleştirilmiş PR'lar #1–#58, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -11), `tasks/todo.md`. Son güncelleme: 2026-12-27 (açık maç kadrosu artık "Aranan oyuncu" 1/2/3, `players_needed` migration'ı 2026-12-27 uygulandı; main: 1.0.0+11; "lobi" → "açık maç" sözcüğü ve yeni Açık Maçlar sekmesi henüz sürümde değil, uncommitted).
+> Kaynaklar: birleştirilmiş PR'lar #1–#68, `rallly_flutter/lib/` kodu (beklenen sonuçlar koddan doğrulandı), `CLAUDE.md`, `docs/project_notes/` (decisions, bugs, issues, key_facts), `docs/release_notes/` (1.0.0-6 … -12), `tasks/todo.md`. Son güncelleme: 2026-12-27 akşam (main: 1.0.0+12; (12) Play'de incelemede. "lobi" → "açık maç", Açık Maçlar sekmesi ve kadro 1/2/3 (12)'de ve web'de. Ad soyad 50 karakter sınırı (PR #67) yalnız web'de, Play'e (13) ile gelecek. Eski "lobi" bildirimleri veritabanında düzeltildi).
 
 ## 1. Kısa giriş
 
-**Amaç:** Her production sürümünden önce uygulamanın kurallarını (iş mantığını) ve daha önce bozulmuş yerleri elle doğrulamak. Otomatik testler (analyze + ~411 test) mantığı kapsar; gerçek font/genişlik, gerçek cihaz, e-posta teslimi, push, Play'den kurulum ve canlı veritabanı burada test edilir.
+**Amaç:** Her production sürümünden önce uygulamanın kurallarını (iş mantığını) ve daha önce bozulmuş yerleri elle doğrulamak. Otomatik testler (analyze + ~804 test, 2026-12-27) mantığı kapsar; gerçek font/genişlik, gerçek cihaz, e-posta teslimi, push, Play'den kurulum ve canlı veritabanı burada test edilir.
 
 **Ne zaman:** Play'e (Kapalı test – Alpha) yeni `.aab` yüklemeden önce yerel/debug build'de, yükledikten sonra Play'den kurulu build'de; web için `firebase deploy` sonrası kortagel.com üzerinde.
 
@@ -198,6 +198,10 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Adımlar: 1) "İpek Çağlar Öztürk" gibi İ/Ç/Ğ/Ö içeren üç kelimeli isim gir, kaydı bitir.
   Beklenen: Kabul edilir; profilde ve başka hesabın Rakip Bul kartında doğru; avatar baş harfleri doğru (ilk iki kelime).
   Kaynak: PR #34; bugs.md "initials NOT NULL"
+- [ ] **SIGNUP-11** · P2 · Ad soyad en çok 50 karakter
+  Adımlar: 1) AD SOYAD alanına 50'den uzun bir isim yaz (ya da yapıştır), örn. "Ayşe" + uzun bir soyad 2) Kaydı bitir.
+  Beklenen: 1) Alan 50 karakterde durur, fazlası yazılmaz; Türkçe harfler (ş, ğ, İ) birer karakter sayılır, harf yarıda kesilmez. Sayaç gösterilmez. 2) Profilde ve Rakip Bul kartında isim taşmadan görünür.
+  Kaynak: PR #67 (`kNameMaxLength`, `lib/utils/name_input.dart`). Web'de 2026-12-27'den beri; Play'de 1.0.0 (13) ile.
 - [ ] **SIGNUP-03** · P2 · İsim alanı ipucu ve klavye
   Beklenen: İpucu "örn. Ayşe Yılmaz"; klavyede "bitti/done" eylemi.
   Kaynak: PR #25, #32
@@ -242,9 +246,9 @@ Senaryolardaki beklenen sonuçlar bunlara dayanır. Biri değişmiş görünürs
   Beklenen: "Profil güncellendi"; biyografi (en çok 3 satır) ve "Müsaitlik" özeti (ör. "Pzt, Çar · Akşam") güncellenir; "Profilini tamamla · %N tamamlandı · Eksik: …" banner'ı gerçek veriden hesaplanır, eksik kalmayınca kaybolur.
   Kaynak: bugs.md "Profile Not Editable…", "Profile Screen Didn't Show…"
 - [ ] **PROF-03** · P1 · Ad-soyad Düzenle'de de zorunlu
-  Adımlar: 1) Adı tek kelime yap 2) Alanı yalnız boşluk yap 3) Üç kelime yap.
-  Beklenen: 1) "Adını ve soyadını birlikte yaz", Kaydet pasif. 2) Kaydet pasif (hata metni yok). 3) Kaydet aktif. Kayıtlı adı tek kelime olan eski kullanıcıda hata ekran açılır açılmaz görünür.
-  Kaynak: PR #31, #34
+  Adımlar: 1) Adı tek kelime yap 2) Alanı yalnız boşluk yap 3) Üç kelime yap 4) Sonuna yazarak adı 50 karakterin üstüne çıkarmayı dene.
+  Beklenen: 1) "Adını ve soyadını birlikte yaz", Kaydet pasif. 2) Kaydet pasif (hata metni yok). 3) Kaydet aktif. 4) Alan 50 karakterde durur (SIGNUP-11 ile aynı kural). Kayıtlı adı tek kelime olan eski kullanıcıda hata ekran açılır açılmaz görünür. 50'den uzun kayıtlı ad açılışta kesilmez ve Kaydet engellenmez, ama alana yapılan ilk düzenlemede (tek harf silmek dahil) ad 50 karaktere kısalır (2026-12-27'de 50'yi aşan kayıtlı ad yok, en uzunu 16).
+  Kaynak: PR #31, #34, #67
 - [ ] **PROF-04** · P0 · Seviye değişimi NTRP'yi sıfırlar; diğer alanlar sıfırlamaz
   Adımlar: 1) Yalnız biyografiyi değiştir, kaydet; NTRP'ye bak 2) Seviyeyi değiştir (Orta Seviye → İleri Seviye), kaydet; bak.
   Beklenen: 1) NTRP aynı. 2) NTRP 4.5, etiket "İleri Seviye"; başka hesabın kartında da güncel.
@@ -1111,7 +1115,7 @@ Play'in kullanıcı içeriği (UGC) kuralları için. İki test hesabı (A, B) g
   Beklenen: `docs/release_notes/<sürüm>.txt` var (en-US + tr-TR, her biri <500 karakter); her madde için ilgili senaryo geçti: 1.0.0-6 → 12 dil (LANG-02/03), Arapça RTL (LANG-04), dünya çapında konum + haritada doğru yer (LOC-04, LOC-10), küçük ekran düzeltmeleri (UI-01..03); 1.0.0-7 → 6 haneli kod ve "eski sürüm 8 hane istiyorsa güncelleyin" (AUTH-03, AUTH-12) ve sayfalama (FIND, MSG, NOT); 1.0.0-8 → sade açılış ekranı ve tıklanabilir Gizlilik Politikası linki (UI-01, açılış ekranı senaryoları); 1.0.0-9 (PR #50) → gelen kutusu Türkçe arama (MSG-06), geçmiş saat engeli (REQ-03, LOB-02), Sonuç Kaydet'te rakip boş başlar (RES-07), Onayla/İtiraz Et sonrası butonlar dönmez (FLOW-03/04). 1.0.0-10 (PR #53) → "Maç Başlat" yeni düzeni, kort açılır listesi ve kort tipi (REQ-08). 1.0.0-11 (PR #56, #58) → engelleme (MOD-02/03), şikâyet (MOD-04/05), Kullanım Şartları onayı (MOD-01).
   Kaynak: PR #35, #39, #43, #48, #50, #53, #56, #58
 - [ ] **REL-03** · P0 · Supabase migration'ları canlıda
-  Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`), match_court_type, terms_accepted_at, blocks (+ blocks_verify: OK), reports (+ reports_verify: OK) — son dördü 2026-12-13'te uygulandı; no_lobi_wording (2026-12-26), lobby_players_needed (2026-12-27, `lobbies.players_needed` + `lobbies_players_needed_check`) ve court_city (2026-12-27, `lobbies.city`, `matches.city`, `city_key`, `court_suggestions` + açık maç şehir doldurma) uygulandı; DDL sonrası `NOTIFY pgrst, 'reload schema'`.
+  Beklenen: `docs/migrations/` dosyaları uygulanmış: push_tokens, notify_requester, delete_account (`delete_my_account` — panelde Database → Functions'ta görün), lobby_v2, scalable_lists (`list_players`, `my_conversations`, `fold_tr`), match_court_type, terms_accepted_at, blocks (+ blocks_verify: OK), reports (+ reports_verify: OK) — son dördü 2026-12-13'te uygulandı; no_lobi_wording (2026-12-26), lobby_players_needed (2026-12-27, `lobbies.players_needed` + `lobbies_players_needed_check`) ve court_city (2026-12-27, `lobbies.city`, `matches.city`, `city_key`, `court_suggestions` + açık maç şehir doldurma) uygulandı; reword_old_lobi_notifications (2026-12-27, yalnız veri: 10 eski katılma isteği bildirimi; `SELECT count(*) FROM notifications WHERE title ILIKE '%lobi%' OR body ILIKE '%lobi%'` → 0 (1.0.0 (11) ve öncesi yeni "… lobine katılmak istiyor" satırı yazabilir; o zaman script yeniden çalıştırılır), yedek `notifications_lobi_backup_20261227` 2027-01-31'e kadar silinmeli) uygulandı; DDL sonrası `NOTIFY pgrst, 'reload schema'`.
   Kaynak: CLAUDE.md (Supabase Column Checklist); PR #13, #14, #44
 - [ ] **REL-04** · P0 · OTP ayarı eşleşiyor
   Beklenen: Build'in kutu sayısı (`_codeLength`, şu an 6) = Supabase Email OTP length (6); web (kortagel.com) da aynı build'den deploy edilmiş — canlı sitede giriş ekranı "6 haneli kod" diyor.

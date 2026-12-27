@@ -512,3 +512,25 @@ Play UGC policy (support.google.com/googleplay/android-developer/answer/9876937)
 - [ ] `flutter analyze`, `flutter test` (widget tests for the terms gate, block menu, report sheet), 360dp real-font check, Arabic RTL
 - [ ] Two-account device test: block → hidden from each other's list/inbox, message/request/Log Result refused server-side; report row appears
 - [ ] Code Reviewer (Opus) on every PR diff; Tester before deploy
+
+## 2026-12-27 — Full-name length limit (PR #67) and old "lobi" notifications (PR #68)
+
+### Full name ≤ 50 characters
+- [x] `kNameMaxLength = 50` + `LengthLimitingTextInputFormatter` in the shared `nameInputFormatters` (`lib/utils/name_input.dart`), so signup and Edit profile both get it
+- [x] Widget test in `test/signup_name_test.dart` (105 chars → 50, prefix kept)
+- [x] Code Reviewer APPROVED; Tester before deploy: analyze clean, 804 tests pass
+- [x] Merged (PR #67, `a42136e`); web deployed and live bundle hash checked
+- [ ] Play: in **1.0.0 (13)**, built after (12) is approved and published
+- [ ] Optional: DB-side limit (`CHECK (char_length(name) <= 50)` on `profiles.name`) — not done. Survey 2026-12-27: 0 of 32 profiles over 50 (longest 16), so it would apply cleanly
+- Note: a saved name over 50 isn't cut on open, but the first edit (even one deletion) truncates it to 50 — the formatter truncates any edit that leaves it over the limit (PR #67's description said deleting works; that was wrong). Harmless today: no such names
+
+### Old "lobi" notifications
+- [x] Every old "lobi" text found in git history (trigger "Lobi Kapandı", app "Lobiden Çıkarıldın", join request "… lobine katılmak istiyor")
+- [x] Read-only survey in production: 10 join-request rows, 8 of them already accepted (title changed, body kept) → rule widened to all four titles
+- [x] Applied with backup (`notifications_lobi_backup_20261227`), verified 0 left (PR #68, `81bde4b`)
+- [ ] Re-run the script once (12) is at 100% (builds ≤ (11) still write the old text)
+- [ ] Drop the backup table by 2027-01-31
+- [ ] Not checked: n8n workflow texts and the Play store listing description
+
+### Review
+Both changes are small and done. The only surprise was that answering a request keeps its body, so a fix keyed on the request's type/title would have missed most rows — lesson logged in `bugs.md` (2026-12-27). No ADR: a 50-character input limit and a data clean-up under the existing "no lobi" decision.
