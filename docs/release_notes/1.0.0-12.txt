@@ -1,0 +1,12 @@
+<en-US>
+• New "Matches" tab: open matches have their own tab. Yours are listed first, then other players' matches, with filter, sort and a "My city" view.
+• Say how many players you need (1–3) instead of singles/doubles; padel starts at 3.
+• Type any court name, with suggestions from courts in your city and a "did you mean" hint for near-duplicates.
+• "Start a Match": pick your opponent in a sheet, so the whole form fits on one screen.
+</en-US>
+<tr-TR>
+• Yeni "Açık Maçlar" sekmesi: açtığınız maçlar en üstte, başkalarının maçları filtre, sıralama ve "Şehrim" seçeneğiyle altında.
+• Tekler/Çiftler yerine kaç oyuncu aradığınızı seçin (1–3); padelde varsayılan 3.
+• Kort adını kendiniz yazın; şehrinizdeki kortlar öneri olarak gelir, benzer isimlerde "Şunu mu demek istedin?" uyarısı çıkar.
+• "Maç Başlat": rakibi açılan pencereden seçin, form tek ekrana sığar.
+</tr-TR>
