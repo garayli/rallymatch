@@ -6,6 +6,7 @@ import 'package:rallly/l10n/app_localizations_tr.dart';
 import 'package:rallly/main.dart' show CourtThemeProvider;
 import 'package:rallly/screens/signup_screen.dart';
 import 'package:rallly/theme/app_theme.dart';
+import 'package:rallly/utils/name_input.dart' show kNameMaxLength;
 import 'package:rallly/widgets/shared_widgets.dart';
 
 import 'location_picker_helpers.dart';
@@ -45,6 +46,18 @@ void main() {
     await tester.enterText(name, real);
     await tester.pump();
     expect(current(), real);
+  });
+
+  testWidgets('name field stops at kNameMaxLength characters', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    final name = find.byType(TextFormField).at(0);
+    await tester.enterText(name, 'Ayşe ${'ş' * 100}');
+    await tester.pump();
+    final text = tester.widget<TextFormField>(name).controller!.text;
+    expect(text.length, kNameMaxLength);
+    expect(text, startsWith('Ayşe '));
   });
 
   testWidgets('a first name alone explains the surname rule instead of a dead button',
