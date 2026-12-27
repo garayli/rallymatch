@@ -301,6 +301,7 @@ Checked 2026-12-12 against the repo's Dart and SQL only (live Supabase triggers 
 | `opponent_phone` | text | nullable — unregistered opponent phone (min 10 digits) |
 | `lobby_id` | uuid | nullable FK → `lobbies.id` — set when the row is a lobby join request (lobby v2) |
 | `court_type` | text | nullable, CHECK `outdoor` / `indoor` / `any` — set by "Maç Başlat" (2026-12-13, `2026-12-12_match_court_type_applied.sql`); NULL = not asked (older rows, lobby joins, request sheet). App writes it while `kMatchCourtTypeColumn` is true |
+| `city` | text | nullable city key ("İstanbul, TR", "Baku, AZ", "Girne, KKTC"). Set by trigger `match_set_city_trg` (lobby's city for lobby requests, else player1's); never sent by the app. Added by `2026-12-27_court_city_applied.sql` — applied 2026-12-27 (ADR-022) |
 | `created_at` | timestamptz | auto |
 | `updated_at` | timestamptz | auto |
 
@@ -317,10 +318,13 @@ Checked 2026-12-12 against the repo's Dart and SQL only (live Supabase triggers 
 | `is_public` | bool | NOT NULL, default true |
 | `status` | text | `'open'` \| `'full'` \| `'closed'` \| `'cancelled'`, default `'open'` (closed/full via lobby v2 migration) |
 | `format` | text | `'singles'` \| `'doubles'`, default singles (lobby v2) |
-| `players_needed` | smallint | nullable, CHECK 1–3: roster size chosen by the organiser; NULL → `format` rule (doubles 3 / singles 1). Added by `2026-12-27_lobby_players_needed_applied.sql` — applied 2026-12-27 (ADR-018) |
+| `players_needed` | smallint | nullable, CHECK 1–3: roster size chosen by the organiser; NULL → `format` rule (doubles 3 / singles 1). Added by `2026-12-27_lobby_players_needed_applied.sql` — applied 2026-12-27 (ADR-021) |
 | `pending_count`, `accepted_count` | int | trigger-maintained, never written by the app (lobby v2) |
+| `city` | text | nullable city key, `city_key(creator's location)`. Set by trigger `lobby_set_city_trg` (client value ignored); NULL on older rows (the 7 open/full lobbies at apply time were backfilled). Added by `2026-12-27_court_city_applied.sql` — applied 2026-12-27 (ADR-022) |
 | `created_at` | timestamptz | auto |
 RLS: anyone can SELECT where `is_public=true AND status IN ('open','full')` (creator sees all own); only `creator_id=auth.uid()` can INSERT/UPDATE.
+
+**Court suggestions (applied 2026-12-27, ADR-022):** `city_key(loc)` (IMMUTABLE) maps `profiles.location` to a city key: `"<İlçe>, <İl>"` -> `"<İl>, TR"`, `"<city>, <ISO2>"` / `"<city>, KKTC"` unchanged, else NULL. `court_suggestions(p_limit int DEFAULT 30)` (SECURITY DEFINER, `authenticated` only) returns `{city, courts}` for the caller's city: public/own lobbies, own matches, and other players' matches only when >= 2 different players used the name; `'Belirtilmedi'` excluded. Rows with NULL city are resolved on the fly. File: `docs/migrations/2026-12-27_court_city_applied.sql` (applied 2026-12-27, incl. the open-lobby backfill).
 
 ### `messages`
 | Column | Type | Notes |

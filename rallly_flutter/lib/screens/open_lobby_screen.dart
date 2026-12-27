@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
-import '../config/court_options.dart';
 import '../theme/app_theme.dart';
+import '../widgets/court_field.dart';
 import '../widgets/shared_widgets.dart';
 import '../main.dart' show supabase;
 import '../services/analytics_service.dart';
@@ -40,7 +40,6 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
   /// Padel is played in fours; the others usually one on one.
   static int _defaultPlayers(String sport) => sport == 'Padel' ? 3 : 1;
   static const _skillLevels = ['Her seviye', 'Başlangıç', 'Orta Seviye', 'İleri Seviye'];
-  static const _courts = courtOptions;
 
   bool get _canSubmit => _date != null && _time != null && _court.isNotEmpty;
 
@@ -100,6 +99,7 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
         format: _format,
         skillLevel: _skillLevel,
       ));
+      dataService.refreshCourtSuggestions();
       if (!mounted) return;
       // Land on Açık Maçlar, where the new lobby shows (also when it was
       // started from Rakip Bul via Maç Oluştur).
@@ -220,30 +220,8 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
             const SizedBox(height: 20),
             _Label(l.openLobbyCourt),
             const SizedBox(height: 8),
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: _courts.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, i) {
-                  final c = _courts[i];
-                  final sel = _court == c;
-                  return GestureDetector(
-                    onTap: () => setState(() => _court = c),
-                    child: AnimatedContainer(
-                      duration: 160.ms,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: sel ? RallyColors.accent : RallyColors.white,
-                        borderRadius: BorderRadius.circular(100),
-                        border: Border.all(color: sel ? RallyColors.accent : RallyColors.border2, width: 1.5),
-                      ),
-                      child: Text(c, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sel ? Colors.white : RallyColors.textPrimary)),
-                    ),
-                  );
-                },
-              ),
+            CourtField(
+              onChanged: (c) => setState(() => _court = c),
             ).animate().fadeIn(delay: 160.ms),
 
             const SizedBox(height: 20),

@@ -141,6 +141,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openMatchesPlayersFilter => '所需人数';
 
   @override
+  String get courtFieldLabel => '球场名称';
+
+  @override
+  String get courtFieldHint => '输入球场名称';
+
+  @override
+  String courtDidYouMean(String name) {
+    return '你是指 $name 吗？';
+  }
+
+  @override
+  String get openMatchesCityFilter => '城市';
+
+  @override
+  String openMatchesMyCity(String city) {
+    return '我的城市（$city）';
+  }
+
+  @override
+  String get openMatchesAllCities => '显示所有城市';
+
+  @override
+  String openMatchesNoneInCity(String city) {
+    return '$city暂无公开约球。';
+  }
+
+  @override
   String get navMessages => '消息';
 
   @override

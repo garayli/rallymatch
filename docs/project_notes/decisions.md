@@ -293,7 +293,7 @@ Play's UGC policy requires reporting of users and content plus timely action. We
 
 ---
 
-## ADR-018: Open match roster = players_needed (amends ADR-013)
+## ADR-021: Open match roster = players_needed (amends ADR-013)
 **Date:** 2026-12-27
 **Status:** Accepted
 
@@ -312,6 +312,34 @@ The open-match form asked Tekler/Çiftler, which fixed the roster at 1 or 3. Pad
 - **No edit after create:** the app never changes `players_needed` later; there is no recount trigger on `lobbies` UPDATE (same as `format`).
 
 
+## ADR-022: Typed courts + city suggestions
+**Date:** 2026-12-27
+**Status:** Accepted
+
+### Context
+The three court pickers (open match form, "Maç Başlat", match request sheet) offered six hard-coded İstanbul courts. A player in Çanakkale, or abroad, could not name their own court, and everybody else saw İstanbul courts.
+
+### Decision
+- **Typed field.** All three pickers use one `CourtField` (`lib/widgets/court_field.dart`): required, max 60 chars, with autocomplete suggestions. Matching ignores case, spacing and Turkish letters, and typing a name that matches a suggestion adopts that suggestion's spelling. The `'Belirtilmedi'` sentinel is unchanged.
+- **Suggestions are per city**, from RPC `court_suggestions()` -> `{city, courts}`: courts of public lobbies and of the user's own lobbies, the user's own matches, and other people's matches only when **>= 2 different players** used the name **and the match is not from a lobby** (`lobby_id` NULL). A typed court can be a home or a private club: one stranger's match is never revealed, and lobby courts come only from public (or the caller's own) lobbies, so a private lobby's court cannot leak through its join-request matches. The old six courts (`court_options.dart`) are added only for İstanbul.
+- **City key:** Türkiye `"<İl>, TR"` (province level, so all of İstanbul shares one list), abroad `"<city>, <ISO2>"`, Northern Cyprus `"<city>, KKTC"`. It is derived **on the server** from `profiles.location` by `city_key()`; there is no Dart copy of the rule (the app only displays keys via `displayCityKey`).
+- **City is server-owned.** New nullable `lobbies.city` and `matches.city` (+ indexes). BEFORE INSERT / UPDATE OF city triggers always overwrite it (lobby = creator's city; match = its lobby's city, else player1's), so the app never sends `city` and a client cannot file a court under another city. Backfill of open/full lobbies (section 6 of the migration, commented out / opt-in) covers lobbies only; matches are not backfilled (it would fire the n8n webhooks once per row), the RPC derives old rows' city on the fly.
+- **Açık Maçlar filter:** a city row, "Şehrim (<city>)" (default) / "Tümü". Lobbies without a city show only under "Tümü". City-only empty state: "<city> için açık maç yok." + "Tüm şehirleri göster". Under "Tümü" others' cards show "court · city".
+- **Fresh list after a save:** `DataService.refreshCourtSuggestions()` (non-blocking, keeps the last list on failure) runs after a successful open-match create and after `sendMatchRequest` (the request sheet and "Maç Başlat"), so a court just used is suggested next time without an app restart.
+- **"Did you mean" (client-side only):** when the typed name has no exact/contains suggestion but is within a small edit distance of one (folded keys, min 4 chars, distance 1, or 2 when both keys are longer than 8 chars, never when the digit sequences differ: "Kort 1" vs "Kort 2"), a tappable prompt under the field offers that suggestion (`courtDidYouMean`). Tap adopts the existing spelling; ignoring keeps what was typed.
+- Out of scope: `map_screen`'s own marker list.
+
+### Consequences
+- **Migration needed, app degrades gracefully:** `docs/migrations/2026-12-27_court_city_applied.sql` (applied 2026-12-27) is required for suggestions and the city filter. Without it the RPC fails (returns empty suggestions, no city row, every lobby shows) and typing still works. Apply it before any build that selects `city`.
+- **Old builds:** old Play builds keep sending one of the six courts and still get a city from the trigger.
+- **Run the lobby backfill:** it is opt-in, but it is the normal path whenever the migration's trigger pre-check is clean. Skipping it leaves lobbies that are open at apply time with a NULL city, so they vanish from the default "my city" view (they show only under "Tümü") until they expire.
+- **City frozen at creation:** a row is not re-derived when the player moves; NULL-city rows (before the migration, or a location with no city) show only under "Tümü".
+- **Province-level TR key:** a big province (İstanbul) is one list; a user whose location has no comma gets no city and no suggestions.
+- **Cost:** `court_suggestions()` joins `profiles` for every row with a NULL city on each call; fine at the current size, a matches backfill with webhooks paused would remove it. The app caches the result per user (`warmCache` reloads it).
+- **No uniqueness of courts:** spellings are only merged by suggestion; different typings of the same court can still coexist.
+
+---
+
 <!-- Add new ADRs above this line -->
 ---
 
@@ -327,7 +355,7 @@ Lobbies had no format, no limit on requests, no way to see/remove accepted playe
 - Rules live in DB triggers (row-locked, so no race): max **10 pending** requests, roster 1 (singles) / 3 (doubles); counters and open↔full are recomputed on every `matches` change; closing declines pending requests and notifies.
 - Client: `Lobby` model, `lobbyCardState()` (`utils/lobby_state.dart`, unit-tested), lobbies cached in `DataService` (`getLobbies`, polled by `refreshLive`), organiser `showLobbyManageSheet()`; server errors `lobby_queue_full|lobby_full|lobby_closed` map to `DataError`.
 - The cap counts *pending* only: accepting one frees a slot for exactly one more request.
-- **Amended by ADR-018:** the roster is the organiser's `players_needed` (1–3); the singles 1 / doubles 3 rule is now only the fallback.
+- **Amended by ADR-021:** the roster is the organiser's `players_needed` (1–3); the singles 1 / doubles 3 rule is now only the fallback.
 
 ### Consequences
 - **Positive:** every card is correct for every viewer; two people can't take the last slot.

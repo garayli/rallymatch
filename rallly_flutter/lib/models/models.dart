@@ -443,6 +443,11 @@ class Lobby {
   final String court;
   final String? notes;
 
+  /// City key the server trigger fills from the organiser's profile
+  /// ("İstanbul, TR", "Baku, AZ", "Girne, KKTC"); null for older rows or
+  /// before the migration. Never written by the app.
+  final String? city;
+
   /// Players the organiser looks for besides themself (1–3): the roster
   /// size. `players_needed`, or for lobbies made by older builds the format
   /// rule (singles 1, doubles 3) — the server applies the same fallback.
@@ -459,6 +464,7 @@ class Lobby {
     required this.dateTime,
     required this.court,
     this.notes,
+    this.city,
     this.capacity = 1,
     this.status = 'open',
     this.pendingCount = 0,
@@ -476,12 +482,39 @@ class Lobby {
         dateTime: DateTime.tryParse(j['date_time'] as String? ?? '')?.toLocal(),
         court: j['court'] as String? ?? '',
         notes: j['notes'] as String?,
+        city: j['city'] as String?,
         capacity: (j['players_needed'] as num?)?.toInt() ??
             (j['format'] == 'doubles' ? 3 : 1),
         status: j['status'] as String? ?? 'open',
         pendingCount: (j['pending_count'] as num?)?.toInt() ?? 0,
         acceptedCount: (j['accepted_count'] as num?)?.toInt() ?? 0,
       );
+}
+
+/// Court names suggested for the user's own city (RPC `court_suggestions`).
+/// [city] is the server's city key ("İstanbul, TR", "Baku, AZ",
+/// "Girne, KKTC"), null when the profile has no usable location.
+class CourtSuggestions {
+  final String? city;
+  final List<String> courts;
+  const CourtSuggestions({required this.city, required this.courts});
+
+  static const empty = CourtSuggestions(city: null, courts: []);
+
+  factory CourtSuggestions.fromJson(Object? json) {
+    if (json is! Map) return empty;
+    final city = json['city'];
+    final courts = json['courts'];
+    return CourtSuggestions(
+      city: city is String && city.trim().isNotEmpty ? city : null,
+      courts: courts is List
+          ? [
+              for (final c in courts)
+                if (c is String && c.trim().isNotEmpty) c,
+            ]
+          : const [],
+    );
+  }
 }
 
 /// Someone who asked to join a lobby (pending) or was accepted (confirmed).

@@ -254,6 +254,21 @@ abstract class DataService {
   /// false. Throws on failure.
   Future<void> blockUser(String userId);
 
+  /// Court names for the court field, from my own city (RPC
+  /// `court_suggestions`). Loaded once per signed-in user and per
+  /// [warmCache]; never throws — a failure (RPC missing, offline) returns
+  /// [CourtSuggestions.empty] and is retried on the next call.
+  Future<CourtSuggestions> courtSuggestions();
+
+  /// Reloads [courtSuggestions] in the background (keeping the last good
+  /// list until it lands), so a court just saved is offered next time.
+  /// Never throws.
+  void refreshCourtSuggestions();
+
+  /// My city key from the last successful [courtSuggestions] load, e.g.
+  /// "İstanbul, TR"; null until loaded or when my location has no city.
+  String? get myCityKey;
+
   /// Removes my block on [userId]. Does nothing while [kBlocksTable] is
   /// false. Throws on failure.
   Future<void> unblockUser(String userId);
@@ -467,6 +482,8 @@ class MockDataService implements DataService {
       final myNtrp = uid == null ? 3.0 : await _fetchMyNtrp(uid);
       _myNtrp = myNtrp;
       await Future.wait([
+        // Reload: my location (and so my city) may have just changed.
+        _reloadCourtSuggestions(),
         _refreshCurrentPlayer(uid),
         _refreshConversations(myNtrp),
         _refreshUpcomingSessions(myNtrp),
@@ -1418,6 +1435,7 @@ class MockDataService implements DataService {
       format: format,
       opponentType: isUuid(opponentId) ? 'registered' : 'guest',
     ));
+    refreshCourtSuggestions();
 
     if (isUuid(opponentId)) {
       await _notifyMatchRequest(
@@ -1473,6 +1491,69 @@ class MockDataService implements DataService {
     } catch (e) {
       // Keep the last good set: a flaky poll must not bring the input back.
       debugPrint('BLOCKS REFRESH ERROR: $e');
+    }
+  }
+
+  // Court suggestions: per user ([_courtSuggestionsUid]); a failed load
+  // isn't cached, so the next call retries.
+  String? _courtSuggestionsUid;
+  CourtSuggestions? _courtSuggestions;
+  Future<CourtSuggestions?>? _courtSuggestionsLoad;
+
+  /// Drops the cache when another user signed in.
+  void _checkCourtSuggestionsUser() {
+    final uid = currentUserId;
+    if (uid == _courtSuggestionsUid) return;
+    _courtSuggestionsUid = uid;
+    _courtSuggestions = null;
+    _courtSuggestionsLoad = null;
+  }
+
+  @override
+  String? get myCityKey =>
+      _courtSuggestionsUid == currentUserId ? _courtSuggestions?.city : null;
+
+  @override
+  Future<CourtSuggestions> courtSuggestions() async {
+    _checkCourtSuggestionsUser();
+    return _courtSuggestions ?? await _loadCourtSuggestions();
+  }
+
+  @override
+  void refreshCourtSuggestions() => unawaited(_reloadCourtSuggestions());
+
+  /// Fetches again, keeping the last good value (and [myCityKey]) until the
+  /// new one lands.
+  Future<CourtSuggestions> _reloadCourtSuggestions() {
+    _checkCourtSuggestionsUser();
+    _courtSuggestionsLoad = null;
+    return _loadCourtSuggestions();
+  }
+
+  Future<CourtSuggestions> _loadCourtSuggestions() async {
+    final load = _courtSuggestionsLoad ??= _fetchCourtSuggestions();
+    final result = await load;
+    // A sign-out/sign-in or warmCache meanwhile started a newer load.
+    if (identical(load, _courtSuggestionsLoad)) {
+      _courtSuggestionsLoad = null;
+      if (result != null) {
+        final cityChanged = result.city != _courtSuggestions?.city;
+        _courtSuggestions = result;
+        // Açık Maçlar's city filter reads myCityKey.
+        if (cityChanged) _cacheVersion.value++;
+      }
+    }
+    return result ?? _courtSuggestions ?? CourtSuggestions.empty;
+  }
+
+  Future<CourtSuggestions?> _fetchCourtSuggestions() async {
+    try {
+      final res =
+          await supabase.rpc('court_suggestions', params: {'p_limit': 30});
+      return CourtSuggestions.fromJson(res);
+    } catch (e) {
+      debugPrint('COURT SUGGESTIONS ERROR: $e');
+      return null;
     }
   }
 

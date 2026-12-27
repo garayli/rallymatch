@@ -143,6 +143,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openMatchesPlayersFilter => 'Joueurs recherchés';
 
   @override
+  String get courtFieldLabel => 'Nom du court';
+
+  @override
+  String get courtFieldHint => 'Saisir le nom du court';
+
+  @override
+  String courtDidYouMean(String name) {
+    return 'Vouliez-vous dire $name ?';
+  }
+
+  @override
+  String get openMatchesCityFilter => 'Ville';
+
+  @override
+  String openMatchesMyCity(String city) {
+    return 'Ma ville ($city)';
+  }
+
+  @override
+  String get openMatchesAllCities => 'Voir toutes les villes';
+
+  @override
+  String openMatchesNoneInCity(String city) {
+    return 'Aucun match ouvert à $city.';
+  }
+
+  @override
   String get navMessages => 'Messages';
 
   @override

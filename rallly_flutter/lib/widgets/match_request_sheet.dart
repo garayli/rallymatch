@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../config/court_options.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 import '../theme/app_theme.dart';
 import '../main.dart' show CourtThemeProvider;
+import 'court_field.dart';
 import 'shared_widgets.dart';
 import '../l10n/l10n.dart';
 import '../l10n/data_error_message.dart';
@@ -53,10 +53,12 @@ class _MatchRequestSheetState extends State<MatchRequestSheet> {
   String _selectedFormat = 'Tekler';
   late DateTime _selectedDateTime = _nextSaturdayAt10();
   // Default to a court the opponent already plays at, if any.
-  late String _selectedCourt = widget.player.preferredCourts
-          .where(courtOptions.contains)
+  late final String _initialCourt = normaliseCourtName(widget
+          .player.preferredCourts
+          .where((c) => c.trim().isNotEmpty)
           .firstOrNull ??
-      courtOptions.first;
+      '');
+  late String _selectedCourt = _initialCourt;
   late bool _sent = widget.alreadySent;
   bool _loading = false;
 
@@ -75,12 +77,6 @@ class _MatchRequestSheetState extends State<MatchRequestSheet> {
     final picked = await _pickFromList(
         context.l10n.format, _formats, _selectedFormat, _formatLabel);
     if (picked != null) setState(() => _selectedFormat = picked);
-  }
-
-  Future<void> _pickCourt() async {
-    final picked = await _pickFromList(
-        context.l10n.court, courtOptions, _selectedCourt, (_, c) => c);
-    if (picked != null) setState(() => _selectedCourt = picked);
   }
 
   Future<void> _pickDateTime() async {
@@ -148,7 +144,7 @@ class _MatchRequestSheetState extends State<MatchRequestSheet> {
       format == 'Tekler' ? l.formatSingles : l.formatDoubles;
 
   Future<void> _sendRequest() async {
-    if (_sent || _loading) return;
+    if (_sent || _loading || _selectedCourt.isEmpty) return;
     // A sheet left open can let the picked slot slip into the past.
     if (isPastDateTime(_selectedDateTime)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -215,71 +211,85 @@ class _MatchRequestSheetState extends State<MatchRequestSheet> {
           MediaQuery.of(context).viewInsets.bottom +
               MediaQuery.of(context).padding.bottom +
               28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                  color: cp.muted2,
-                  borderRadius: BorderRadius.circular(2)),
+      // Scrolls when the keyboard (court field) leaves too little room.
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: cp.muted2,
+                    borderRadius: BorderRadius.circular(2)),
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              PlayerAvatar(
-                initials: widget.player.initials,
-                gradientStart: widget.player.avatarGradientStart,
-                gradientEnd: widget.player.avatarGradientEnd,
-                size: 46,
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                PlayerAvatar(
+                  initials: widget.player.initials,
+                  gradientStart: widget.player.avatarGradientStart,
+                  gradientEnd: widget.player.avatarGradientEnd,
+                  size: 46,
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.l10n.matchRequestTitle,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w700, color: cp.text)),
+                    Text(widget.player.name,
+                        style: TextStyle(color: cp.text2, fontSize: 13)),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            _SheetRow(
+                cp: cp,
+                icon: Icons.sports_tennis,
+                label: context.l10n.format,
+                value: _formatLabel(context.l10n, _selectedFormat),
+                onTap: _sent ? () {} : _pickFormat),
+            Divider(height: 1, color: cp.border),
+            _SheetRow(
+                cp: cp,
+                icon: Icons.schedule,
+                label: context.l10n.dateAndTime,
+                value: _formatDateTime(_selectedDateTime, context.localeName),
+                onTap: _sent ? () {} : _pickDateTime),
+            Divider(height: 1, color: cp.border),
+            const SizedBox(height: 14),
+            CourtField(
+              initialValue: _initialCourt,
+              enabled: !_sent,
+              style: TextStyle(
+                  fontWeight: FontWeight.w600, fontSize: 14, color: cp.text),
+              decoration: InputDecoration(
+                labelText: context.l10n.courtFieldLabel,
+                hintText: context.l10n.courtFieldHint,
+                prefixIcon:
+                    Icon(Icons.location_on_outlined, size: 18, color: cp.muted),
               ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l10n.matchRequestTitle,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w700, color: cp.text)),
-                  Text(widget.player.name,
-                      style: TextStyle(color: cp.text2, fontSize: 13)),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          _SheetRow(
-              cp: cp,
-              icon: Icons.sports_tennis,
-              label: context.l10n.format,
-              value: _formatLabel(context.l10n, _selectedFormat),
-              onTap: _sent ? () {} : _pickFormat),
-          Divider(height: 1, color: cp.border),
-          _SheetRow(
-              cp: cp,
-              icon: Icons.schedule,
-              label: context.l10n.dateAndTime,
-              value: _formatDateTime(_selectedDateTime, context.localeName),
-              onTap: _sent ? () {} : _pickDateTime),
-          Divider(height: 1, color: cp.border),
-          _SheetRow(
-              cp: cp,
-              icon: Icons.location_on_outlined,
-              label: context.l10n.court,
-              value: _selectedCourt,
-              onTap: _sent ? () {} : _pickCourt),
-          const SizedBox(height: 24),
-          RallyButton(
-            label: _sent ? context.l10n.requestSent : context.l10n.sendRequest,
-            loading: _loading,
-            onPressed: (_sent || _loading) ? null : _sendRequest,
-          ),
-        ],
+              onChanged: (c) => setState(() => _selectedCourt = c),
+            ),
+            const SizedBox(height: 24),
+            RallyButton(
+              label:
+                  _sent ? context.l10n.requestSent : context.l10n.sendRequest,
+              loading: _loading,
+              onPressed: (_sent || _loading || _selectedCourt.isEmpty)
+                  ? null
+                  : _sendRequest,
+            ),
+          ],
+        ),
       ),
     );
   }

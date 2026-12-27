@@ -1,5 +1,6 @@
-// Courts offered in every court picker (match request, open lobby, doubles),
-// so all of them write the same `court` strings.
+// Seed suggestions for the court field (`CourtField`), offered only to users
+// whose city is İstanbul, on top of the courts other players already used
+// (RPC `court_suggestions`). Courts are typed freely; this is not a whitelist.
 const courtOptions = [
   'Beşiktaş JK Tenis Kortları',
   'Caddebostan Tenis Kortları',

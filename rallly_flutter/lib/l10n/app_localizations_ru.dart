@@ -143,6 +143,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get openMatchesPlayersFilter => 'Нужно игроков';
 
   @override
+  String get courtFieldLabel => 'Название корта';
+
+  @override
+  String get courtFieldHint => 'Введите название корта';
+
+  @override
+  String courtDidYouMean(String name) {
+    return 'Возможно, вы имели в виду $name?';
+  }
+
+  @override
+  String get openMatchesCityFilter => 'Город';
+
+  @override
+  String openMatchesMyCity(String city) {
+    return 'Мой город ($city)';
+  }
+
+  @override
+  String get openMatchesAllCities => 'Показать все города';
+
+  @override
+  String openMatchesNoneInCity(String city) {
+    return 'Нет открытых матчей: $city.';
+  }
+
+  @override
   String get navMessages => 'Чаты';
 
   @override

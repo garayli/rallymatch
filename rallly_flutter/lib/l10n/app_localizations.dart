@@ -382,6 +382,48 @@ abstract class AppLocalizations {
   /// **'Aranan oyuncu'**
   String get openMatchesPlayersFilter;
 
+  /// No description provided for @courtFieldLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kort adı'**
+  String get courtFieldLabel;
+
+  /// No description provided for @courtFieldHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kortun adını yaz'**
+  String get courtFieldHint;
+
+  /// No description provided for @courtDidYouMean.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şunu mu demek istedin: {name}?'**
+  String courtDidYouMean(String name);
+
+  /// No description provided for @openMatchesCityFilter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehir'**
+  String get openMatchesCityFilter;
+
+  /// No description provided for @openMatchesMyCity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehrim ({city})'**
+  String openMatchesMyCity(String city);
+
+  /// No description provided for @openMatchesAllCities.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm şehirleri göster'**
+  String get openMatchesAllCities;
+
+  /// No description provided for @openMatchesNoneInCity.
+  ///
+  /// In tr, this message translates to:
+  /// **'{city} için açık maç yok.'**
+  String openMatchesNoneInCity(String city);
+
   /// No description provided for @navMessages.
   ///
   /// In tr, this message translates to:

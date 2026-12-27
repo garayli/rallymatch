@@ -141,6 +141,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openMatchesPlayersFilter => '募集人数';
 
   @override
+  String get courtFieldLabel => 'コート名';
+
+  @override
+  String get courtFieldHint => 'コート名を入力';
+
+  @override
+  String courtDidYouMean(String name) {
+    return 'もしかして：$name';
+  }
+
+  @override
+  String get openMatchesCityFilter => '都市';
+
+  @override
+  String openMatchesMyCity(String city) {
+    return '自分の都市（$city）';
+  }
+
+  @override
+  String get openMatchesAllCities => 'すべての都市を表示';
+
+  @override
+  String openMatchesNoneInCity(String city) {
+    return '$cityで募集中の試合はありません。';
+  }
+
+  @override
   String get navMessages => 'メッセージ';
 
   @override

@@ -23,6 +23,7 @@ import 'package:rallly/services/push_service.dart';
 import 'package:rallly/screens/open_lobby_screen.dart';
 import 'package:rallly/services/data_service.dart';
 import 'package:rallly/theme/app_theme.dart';
+import 'package:rallly/widgets/court_field.dart';
 import 'package:rallly/widgets/onboarding_overlay.dart';
 import 'package:rallly/theme/design_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -533,8 +534,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('Beşiktaş JK Tenis Kortları'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await _enterCourt(tester, 'Beşiktaş JK Tenis Kortları');
 
     await tester.ensureVisible(create);
     await tester.pump();
@@ -1064,7 +1064,7 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      await tapChip(tester, 'Beşiktaş JK Tenis Kortları');
+      await _enterCourt(tester, 'Beşiktaş JK Tenis Kortları');
       final create = find.text(l.openLobbyCreateButton);
       await tester.ensureVisible(create);
       await tester.pump();
@@ -1203,4 +1203,14 @@ void main() {
       });
     }
   });
+}
+
+/// Types [name] into the court field.
+Future<void> _enterCourt(WidgetTester tester, String name) async {
+  final field = find.descendant(
+      of: find.byType(CourtField), matching: find.byType(TextField));
+  await tester.ensureVisible(field);
+  await tester.pump();
+  await tester.enterText(field, name);
+  await tester.pump(const Duration(milliseconds: 300));
 }
