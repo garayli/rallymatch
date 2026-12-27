@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../utils/text_direction.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -11,6 +12,7 @@ import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../l10n/data_error_message.dart';
 import '../data/locations.dart';
+import '../main.dart' show CourtThemeProvider;
 import '../utils/player_pager.dart';
 import '../utils/past_time.dart';
 
@@ -39,25 +41,36 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
   CourtType _courtType = CourtType.any;
   bool _loading = false;
 
-  // Player pickers: first page of a debounced search.
-  final _searchCtrl = TextEditingController();
-  List<Player> _players = [];
-  late final _search = PlayerSearch((players) {
-    if (mounted) setState(() => _players = players);
-  }, fetch: widget.fetchPlayers);
-
-  @override
-  void initState() {
-    super.initState();
-    _search.search('', immediate: true);
+  Future<Player?> _openPlayerSheet(String title, {String? excludeId}) {
+    return showModalBottomSheet<Player>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _PlayerPickerSheet(
+        title: title,
+        excludeId: excludeId,
+        fetchPlayers: widget.fetchPlayers,
+      ),
+    );
   }
 
-  /// Search results plus [selected] when the search leaves it out.
-  List<Player> _withSelected(Player? selected) => [
-        if (selected != null && !_players.any((p) => p.id == selected.id))
-          selected,
-        ..._players,
-      ];
+  Future<void> _pickOpponent() async {
+    final p = await _openPlayerSheet(context.l10n.pickOpponentLabel,
+        excludeId: _partner?.id);
+    if (p == null || !mounted) return;
+    setState(() {
+      _opponent = p;
+      if (_partner?.id == p.id) _partner = null;
+    });
+  }
+
+  Future<void> _pickPartner() async {
+    final p = await _openPlayerSheet(context.l10n.partnerLabel,
+        excludeId: _opponent?.id);
+    if (p == null || !mounted) return;
+    setState(() => _partner = p);
+  }
 
   Future<void> _pickDate() async {
     final dt = await showDatePicker(
@@ -150,13 +163,6 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
   }
 
   @override
-  void dispose() {
-    _search.dispose();
-    _searchCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final title = widget.isSingles ? l.singlesMatchTitle : l.doublesMatchTitle;
@@ -179,50 +185,20 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
             // Opponent
             _SectionLabel(l.pickOpponentLabel),
             const SizedBox(height: 8),
-            PlayerPickerSection(
-              players: _withSelected(_opponent),
-              selected: _opponent,
-              searchField: TextField(
-                controller: _searchCtrl,
-                onChanged: _search.search,
-                decoration: InputDecoration(
-                  hintText: l.searchNameOrLocation,
-                  prefixIcon: const Icon(Icons.search),
-                ),
-              ),
-              onSelect: (p) {
-                FocusScope.of(context).unfocus();
-                // The partner list shares these results; don't leave it
-                // filtered by the opponent's name.
-                if (_searchCtrl.text.isNotEmpty) {
-                  _searchCtrl.clear();
-                  _search.search('', immediate: true);
-                }
-                setState(() {
-                  _opponent = p;
-                  if (_partner?.id == p.id) _partner = null;
-                });
-              },
-              onClear: () {
-                _searchCtrl.clear();
-                _search.search('', immediate: true);
-                setState(() => _opponent = null);
-              },
+            _PlayerSlot(
+              label: l.pickOpponentLabel,
+              player: _opponent,
+              onTap: _pickOpponent,
             ),
 
             if (!widget.isSingles) ...[
               const SizedBox(height: 24),
               _SectionLabel(l.partnerLabel),
               const SizedBox(height: 8),
-              PlayerPickerSection(
-                players: _withSelected(_partner)
-                    .where((p) => p.id != _opponent?.id)
-                    .toList(),
-                selected: _partner,
-                onSelect: (p) {
-                  FocusScope.of(context).unfocus();
-                  setState(() => _partner = p);
-                },
+              _PlayerSlot(
+                label: l.partnerLabel,
+                player: _partner,
+                onTap: _pickPartner,
                 onClear: () => setState(() => _partner = null),
               ),
             ],
@@ -304,59 +280,118 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
   }
 }
 
-/// Player picker: [players] (with an optional [searchField] above) until one is
-/// chosen, then only the chosen player's card with a "Değiştir" button.
-@visibleForTesting
-class PlayerPickerSection extends StatelessWidget {
-  final List<Player> players;
-  final Player? selected;
-  final ValueChanged<Player> onSelect;
-  final VoidCallback onClear;
-  final Widget? searchField;
+/// A player slot in the form: a hint row until a player is chosen, then the
+/// player's tile. Tapping either opens the picker sheet; [onClear] (optional
+/// slots) shows a clear button next to "Değiştir".
+class _PlayerSlot extends StatelessWidget {
+  final String label;
+  final Player? player;
+  final VoidCallback onTap;
+  final VoidCallback? onClear;
 
-  const PlayerPickerSection({
-    super.key,
-    required this.players,
-    required this.selected,
-    required this.onSelect,
-    required this.onClear,
-    this.searchField,
+  const _PlayerSlot(
+      {required this.label,
+      required this.player,
+      required this.onTap,
+      this.onClear});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = player;
+    if (p == null) {
+      return Semantics(
+          button: true,
+          label: label,
+          excludeSemantics: true,
+          onTap: onTap,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
+              decoration: BoxDecoration(
+                color: RallyColors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: RallyColors.border2, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.search, size: 18, color: RallyColors.muted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l.searchNameOrLocation,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 14, color: RallyColors.muted),
+                    ),
+                  ),
+                  const Icon(Icons.keyboard_arrow_down,
+                      size: 22, color: RallyColors.muted),
+                ],
+              ),
+            ),
+          ));
+    }
+    return Semantics(
+      label: label,
+      child: _PlayerTile(
+        player: p,
+        selected: true,
+        onTap: onTap,
+        trailing: [
+          TextButton(
+            onPressed: onTap,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(48, 48),
+            ),
+            child: Text(l.change),
+          ),
+          if (onClear != null)
+            IconButton(
+              onPressed: onClear,
+              tooltip: l.clear,
+              icon: const Icon(Icons.close, size: 20),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Avatar, name, level and location. [selected] only changes the styling.
+class _PlayerTile extends StatelessWidget {
+  final Player player;
+  final bool selected;
+  final VoidCallback onTap;
+  final List<Widget> trailing;
+
+  const _PlayerTile({
+    required this.player,
+    required this.onTap,
+    this.selected = false,
+    this.trailing = const [],
   });
 
   @override
   Widget build(BuildContext context) {
-    final sel = selected;
-    return AnimatedSize(
-      duration: 200.ms,
-      curve: Curves.easeOut,
-      alignment: AlignmentDirectional.topStart,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: sel != null
-            ? [_tile(context, sel, true, onClear)]
-            : [
-                if (searchField != null) searchField!,
-                for (final p in players)
-                  _tile(context, p, false, () => onSelect(p)),
-              ],
-      ),
-    );
-  }
-
-  Widget _tile(
-      BuildContext context, Player p, bool isSelected, VoidCallback onTap) {
+    final p = player;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: 160.ms,
-        margin: const EdgeInsetsDirectional.only(top: 8),
+      child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isSelected ? RallyColors.accentLight : RallyColors.white,
+          color: selected ? RallyColors.accentLight : RallyColors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? RallyColors.accent : RallyColors.border,
-            width: isSelected ? 1.5 : 1,
+            color: selected ? RallyColors.accent : RallyColors.border,
+            width: selected ? 1.5 : 1,
           ),
         ),
         child: Row(
@@ -387,23 +422,134 @@ class PlayerPickerSection extends StatelessWidget {
                 ],
               ),
             ),
-            if (isSelected) ...[
-              const SizedBox(width: 4),
-              const Icon(Icons.check_circle,
-                  color: RallyColors.accent, size: 22),
-              TextButton(
-                onPressed: onTap,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  minimumSize: const Size(48, 48),
-                ),
-                child: Text(context.l10n.change),
-              ),
-            ],
+            ...trailing,
           ],
         ),
       ),
     );
+  }
+}
+
+/// Bottom sheet body: debounced search + result list. Owns its search state,
+/// so each opening starts fresh. Pops the tapped player.
+class _PlayerPickerSheet extends StatefulWidget {
+  final String title;
+  final String? excludeId;
+  final Future<PlayerPage> Function(String query)? fetchPlayers;
+
+  const _PlayerPickerSheet(
+      {required this.title, this.excludeId, this.fetchPlayers});
+
+  @override
+  State<_PlayerPickerSheet> createState() => _PlayerPickerSheetState();
+}
+
+class _PlayerPickerSheetState extends State<_PlayerPickerSheet> {
+  final _ctrl = TextEditingController();
+  List<Player> _players = [];
+  bool _loaded = false;
+  late final _search = PlayerSearch((players) {
+    if (mounted) {
+      setState(() {
+        _players = players;
+        _loaded = true;
+      });
+    }
+  }, fetch: widget.fetchPlayers);
+
+  @override
+  void initState() {
+    super.initState();
+    _search.search('', immediate: true);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cp = CourtThemeProvider.of(context);
+    final mq = MediaQuery.of(context);
+    final keyboard = mq.viewInsets.bottom;
+    final visible = _players.where((p) => p.id != widget.excludeId).toList();
+    return LayoutBuilder(builder: (context, box) {
+      // box.maxHeight is the screen below the status bar (useSafeArea).
+      // Clamped at 0: a very short window (split screen) with a tall
+      // keyboard must not give the Container a negative height.
+      final height = math.max(
+          0.0, math.min(box.maxHeight * 0.85, box.maxHeight - keyboard));
+      return Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            color: cp.bg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: RallyColors.border2,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _SectionLabel(widget.title),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: TextField(
+                  controller: _ctrl,
+                  onChanged: _search.search,
+                  decoration: InputDecoration(
+                    hintText: l.searchNameOrLocation,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: visible.isEmpty
+                    ? (_loaded
+                        ? Center(
+                            child: Text(l.noResults,
+                                style: const TextStyle(
+                                    fontSize: 14, color: RallyColors.muted)))
+                        : const SizedBox.shrink())
+                    : ListView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: EdgeInsetsDirectional.fromSTEB(24, 0, 24,
+                            16 + (keyboard > 0 ? 0 : mq.padding.bottom)),
+                        children: [
+                          for (final p in visible)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(top: 8),
+                              child: _PlayerTile(
+                                player: p,
+                                onTap: () => Navigator.pop(context, p),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 }
 
