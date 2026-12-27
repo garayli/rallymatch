@@ -29,10 +29,16 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
   String _court = '';
   final _notesCtrl = TextEditingController();
   bool _isPublic = true;
-  String _format = 'singles';
+  /// Players wanted besides the organiser; follows the sport until changed.
+  int _playersNeeded = _defaultPlayers('Tenis');
+
+  String get _format => _playersNeeded > 1 ? 'doubles' : 'singles';
   bool _loading = false;
 
   static const _sports = ['Tenis', 'Padel', 'Badminton', 'Squash'];
+
+  /// Padel is played in fours; the others usually one on one.
+  static int _defaultPlayers(String sport) => sport == 'Padel' ? 3 : 1;
   static const _skillLevels = ['Her seviye', 'Başlangıç', 'Orta Seviye', 'İleri Seviye'];
   static const _courts = courtOptions;
 
@@ -83,7 +89,9 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
         'date_time': dt.toUtc().toIso8601String(),
         'court': _court,
         'notes': _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
+        // Older builds read only `format`; keep it in step for them.
         'format': _format,
+        'players_needed': _playersNeeded,
         'is_public': _isPublic,
         'status': 'open',
       });
@@ -160,17 +168,20 @@ class _OpenLobbyScreenState extends State<OpenLobbyScreen> {
               items: _sports,
               labelOf: (v) => sportLabel(l, v),
               selected: _sport,
-              onSelect: (v) => setState(() => _sport = v),
+              onSelect: (v) => setState(() {
+                _sport = v;
+                _playersNeeded = _defaultPlayers(v);
+              }),
             ).animate().fadeIn(delay: 100.ms),
 
             const SizedBox(height: 20),
-            _Label(l.openLobbyFormat),
+            _Label(l.openLobbyPlayersNeeded),
             const SizedBox(height: 8),
             _ChipRow(
-              items: const ['singles', 'doubles'],
-              labelOf: (v) => v == 'doubles' ? l.formatDoubles : l.formatSingles,
-              selected: _format,
-              onSelect: (v) => setState(() => _format = v),
+              items: const ['1', '2', '3'],
+              labelOf: (v) => v,
+              selected: '$_playersNeeded',
+              onSelect: (v) => setState(() => _playersNeeded = int.parse(v)),
             ).animate().fadeIn(delay: 110.ms),
 
             const SizedBox(height: 20),

@@ -302,7 +302,7 @@ class LobbyInviteCard extends StatelessWidget {
           const SizedBox(height: Spacing.md),
           Wrap(spacing: Spacing.xs, runSpacing: Spacing.xs, children: [
             chip(skillLevelLabel(l, lobby.skillLevel)),
-            chip(lobby.isDoubles ? l.formatDoubles : l.formatSingles),
+            chip(l.lobbyPlayersWanted(lobby.capacity)),
           ]),
           const SizedBox(height: Spacing.xs),
           info(Icons.place_outlined, lobby.court),

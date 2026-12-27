@@ -33,15 +33,16 @@ class _Filters {
   final String? sport;
   final _DateFilter date;
   final String? level;
-  final bool? doubles;
+  /// Players the organiser looks for (the lobby's capacity), 1–3.
+  final int? players;
   const _Filters(
-      {this.sport, this.date = _DateFilter.all, this.level, this.doubles});
+      {this.sport, this.date = _DateFilter.all, this.level, this.players});
 
   bool get isDefault =>
       sport == null &&
       date == _DateFilter.all &&
       level == null &&
-      doubles == null;
+      players == null;
 
   bool matches(Lobby lobby, DateTime now) {
     if (sport != null && lobby.sport != sport) return false;
@@ -51,7 +52,7 @@ class _Filters {
         lobby.skillLevel != 'Her seviye') {
       return false;
     }
-    if (doubles != null && lobby.isDoubles != doubles) return false;
+    if (players != null && lobby.capacity != players) return false;
     final dt = lobby.dateTime;
     return switch (date) {
       _DateFilter.all => true,
@@ -428,13 +429,13 @@ class _FilterSheetState extends State<_FilterSheet> {
     Object? sport = _keep,
     _DateFilter? date,
     Object? level = _keep,
-    Object? doubles = _keep,
+    Object? players = _keep,
   }) =>
       _Filters(
         sport: identical(sport, _keep) ? _f.sport : sport as String?,
         date: date ?? _f.date,
         level: identical(level, _keep) ? _f.level : level as String?,
-        doubles: identical(doubles, _keep) ? _f.doubles : doubles as bool?,
+        players: identical(players, _keep) ? _f.players : players as int?,
       );
   static const _keep = Object();
 
@@ -483,16 +484,15 @@ class _FilterSheetState extends State<_FilterSheet> {
           selected: _f.level,
           onSelect: (v) => setState(() => _f = _with(level: v)),
         ),
-        _ChoiceRow<bool?>(
+        _ChoiceRow<int?>(
           cp: cp,
-          label: l.openLobbyFormat,
+          label: l.openMatchesPlayersFilter,
           options: [
             (null, l.all),
-            (false, l.formatSingles),
-            (true, l.formatDoubles),
+            for (final n in const [1, 2, 3]) (n, '$n'),
           ],
-          selected: _f.doubles,
-          onSelect: (v) => setState(() => _f = _with(doubles: v)),
+          selected: _f.players,
+          onSelect: (v) => setState(() => _f = _with(players: v)),
         ),
         const SizedBox(height: 4),
         FilledButton(
@@ -679,7 +679,7 @@ class _LobbyCardState extends State<_LobbyCard> {
           const SizedBox(height: 6),
           Wrap(spacing: 4, runSpacing: 4, children: [
             _chip(skillLevelLabel(l, lobby.skillLevel)),
-            _chip(lobby.isDoubles ? l.formatDoubles : l.formatSingles),
+            _chip(l.lobbyPlayersWanted(lobby.capacity)),
           ]),
           const SizedBox(height: 8),
           Text(lobby.court,

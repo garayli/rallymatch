@@ -139,6 +139,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No other players have open matches right now.';
 
   @override
+  String get openMatchesPlayersFilter => 'Players wanted';
+
+  @override
   String get navMessages => 'Messages';
 
   @override
@@ -969,6 +972,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openLobbyTitle => 'Open Match';
 
   @override
+  String get openLobbyPlayersNeeded => 'PLAYERS NEEDED (BESIDES YOU)';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Looking for $count players',
+      one: 'Looking for 1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => 'Create an open slot';
 
   @override
@@ -1429,9 +1446,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => 'This match no longer takes requests.';
-
-  @override
-  String get openLobbyFormat => 'Match type';
 
   @override
   String get lobbyQueueFull => 'Full for now';

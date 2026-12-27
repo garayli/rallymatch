@@ -140,6 +140,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد حاليًا مباريات مفتوحة للاعبين آخرين.';
 
   @override
+  String get openMatchesPlayersFilter => 'عدد اللاعبين المطلوب';
+
+  @override
   String get navMessages => 'الرسائل';
 
   @override
@@ -972,6 +975,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openLobbyTitle => 'مباراة مفتوحة';
 
   @override
+  String get openLobbyPlayersNeeded => 'كم لاعبًا تبحث عنه؟ (من دونك)';
+
+  @override
+  String lobbyPlayersWanted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مطلوب $count لاعب',
+      few: 'مطلوب $count لاعبين',
+      two: 'مطلوب لاعبان',
+      one: 'مطلوب لاعب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openLobbyHeadline => 'أنشئ موعدًا مفتوحًا';
 
   @override
@@ -1428,9 +1447,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorLobbyClosed => 'هذه المباراة لم تعد تستقبل طلبات.';
-
-  @override
-  String get openLobbyFormat => 'نوع المباراة';
 
   @override
   String get lobbyQueueFull => 'ممتلئة حاليًا';

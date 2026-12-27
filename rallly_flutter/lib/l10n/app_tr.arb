@@ -43,6 +43,7 @@
   "openMatchesSortMostSpots": "En çok boş yer",
   "openMatchesNoFilterMatch": "Bu filtrelere uyan açık maç yok.",
   "openMatchesNoOthers": "Şu an başka oyuncuların açık maçı yok.",
+  "openMatchesPlayersFilter": "Aranan oyuncu",
   "navMessages": "Mesajlar",
   "navNotifications": "Bildirim",
   "navProfile": "Profil",
@@ -436,6 +437,15 @@
     }
   },
   "openLobbyTitle": "Açık Maç",
+  "openLobbyPlayersNeeded": "KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)",
+  "lobbyPlayersWanted": "{count, plural, =1{1 oyuncu aranıyor} other{{count} oyuncu aranıyor}}",
+  "@lobbyPlayersWanted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "openLobbyHeadline": "Açık slot oluştur",
   "openLobbySubtitle": "Diğer oyuncular oturumuna katılmak için istekte bulunabilir",
   "openLobbySport": "SPOR",
@@ -664,7 +674,6 @@
   "errorLobbyQueueFull": "Bu maçta bekleyen istek sınırına ulaşıldı. Organizatör yanıtlayınca tekrar dene.",
   "errorLobbyFull": "Bu maçın kadrosu dolu.",
   "errorLobbyClosed": "Bu maç artık istek almıyor.",
-  "openLobbyFormat": "Maç türü",
   "lobbyQueueFull": "Şimdilik dolu",
   "lobbyQueueFullHint": "Organizatör yanıtlayınca yer açılır",
   "lobbyRosterFull": "Kadro dolu",

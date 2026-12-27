@@ -376,6 +376,12 @@ abstract class AppLocalizations {
   /// **'Şu an başka oyuncuların açık maçı yok.'**
   String get openMatchesNoOthers;
 
+  /// No description provided for @openMatchesPlayersFilter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aranan oyuncu'**
+  String get openMatchesPlayersFilter;
+
   /// No description provided for @navMessages.
   ///
   /// In tr, this message translates to:
@@ -1906,6 +1912,18 @@ abstract class AppLocalizations {
   /// **'Açık Maç'**
   String get openLobbyTitle;
 
+  /// No description provided for @openLobbyPlayersNeeded.
+  ///
+  /// In tr, this message translates to:
+  /// **'KAÇ OYUNCU ARIYORSUN? (SEN HARİÇ)'**
+  String get openLobbyPlayersNeeded;
+
+  /// No description provided for @lobbyPlayersWanted.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 oyuncu aranıyor} other{{count} oyuncu aranıyor}}'**
+  String lobbyPlayersWanted(int count);
+
   /// No description provided for @openLobbyHeadline.
   ///
   /// In tr, this message translates to:
@@ -2727,12 +2745,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu maç artık istek almıyor.'**
   String get errorLobbyClosed;
-
-  /// No description provided for @openLobbyFormat.
-  ///
-  /// In tr, this message translates to:
-  /// **'Maç türü'**
-  String get openLobbyFormat;
 
   /// No description provided for @lobbyQueueFull.
   ///

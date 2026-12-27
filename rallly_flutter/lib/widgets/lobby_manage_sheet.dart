@@ -240,7 +240,7 @@ class _LobbyManageSheetState extends State<_LobbyManageSheet> {
               Text(
                 [
                   '${sportLabel(l, lobby.sport)} · '
-                      '${lobby.isDoubles ? l.formatDoubles : l.formatSingles}',
+                      '${l.lobbyPlayersWanted(lobby.capacity)}',
                   if (dt != null)
                     DateFormat('EEE d MMM, HH:mm', context.localeName)
                         .format(dt),
