@@ -92,6 +92,17 @@ String displayLocation(String value, String languageCode) {
   };
 }
 
+/// Display form of a server city key (`court_suggestions`, `lobbies.city`):
+/// Türkiye "<İl>, TR" shows as "<İl>"; abroad and KKTC keys are stored
+/// locations, shown by [displayLocation].
+String displayCityKey(String key, String languageCode) {
+  final parts = key.split(',');
+  if (parts.length == 2 && parts[1].trim().toUpperCase() == turkeyCode) {
+    return parts[0].trim();
+  }
+  return displayLocation(key, languageCode);
+}
+
 /// Text to match a search query against: the stored value plus its display
 /// form in every UI language ("Baku, AZ" is found by "Azerbaycan" and
 /// "Azerbaijan"; KKTC also by "Kuzey Kıbrıs"). Folded with [foldTr]: fold

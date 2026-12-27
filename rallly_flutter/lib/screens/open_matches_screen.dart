@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../data/locations.dart' show displayCityKey;
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../main.dart' show CourtThemeProvider;
@@ -33,18 +34,45 @@ class _Filters {
   final String? sport;
   final _DateFilter date;
   final String? level;
+
   /// Players the organiser looks for (the lobby's capacity), 1–3.
   final int? players;
-  const _Filters(
-      {this.sport, this.date = _DateFilter.all, this.level, this.players});
 
-  bool get isDefault =>
-      sport == null &&
-      date == _DateFilter.all &&
-      level == null &&
-      players == null;
+  /// Every city, or (the default) only my city — see [cityKey].
+  final bool allCities;
+  const _Filters({
+    this.sport,
+    this.date = _DateFilter.all,
+    this.level,
+    this.players,
+    this.allCities = false,
+  });
 
-  bool matches(Lobby lobby, DateTime now) {
+  bool get isDefault => !hasNonCityFilter && !allCities;
+
+  /// Whether anything besides the city is set.
+  bool get hasNonCityFilter =>
+      sport != null ||
+      date != _DateFilter.all ||
+      level != null ||
+      players != null;
+
+  /// These filters, over every city.
+  _Filters withAllCities() => _Filters(
+      sport: sport,
+      date: date,
+      level: level,
+      players: players,
+      allCities: true);
+
+  /// The city lobbies must be in: [myCity] unless [allCities] (null = any
+  /// city; also while my city is unknown).
+  String? cityKey(String? myCity) => allCities ? null : myCity;
+
+  bool matches(Lobby lobby, DateTime now, String? myCity) {
+    final city = cityKey(myCity);
+    // Lobbies without a city (older rows) show only under "all cities".
+    if (city != null && lobby.city != city) return false;
     if (sport != null && lobby.sport != sport) return false;
     // An open-level match ('Her seviye') suits every level.
     if (level != null &&
@@ -72,11 +100,11 @@ class _OpenMatchesScreenState extends State<OpenMatchesScreen> {
 
   /// Others' matches after filters and sort. The cached list is soonest
   /// first; "most spots" keeps that order among equals.
-  List<Lobby> _visible(List<Lobby> others) {
+  List<Lobby> _visible(List<Lobby> others, String? myCity) {
     final now = DateTime.now();
     final list = [
       for (final (i, lobby) in others.indexed)
-        if (_filters.matches(lobby, now)) (i, lobby)
+        if (_filters.matches(lobby, now, myCity)) (i, lobby)
     ];
     if (_sort == _Sort.mostSpots) {
       int spots(Lobby l) => l.capacity - l.acceptedCount;
@@ -88,12 +116,13 @@ class _OpenMatchesScreenState extends State<OpenMatchesScreen> {
     return [for (final (_, lobby) in list) lobby];
   }
 
-  void _openFilters(CourtPalette cp) => showModalBottomSheet(
+  void _openFilters(CourtPalette cp, String? myCity) => showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (_) => _FilterSheet(
           cp: cp,
+          myCity: myCity,
           initial: _filters,
           onApply: (f) => setState(() => _filters = f),
         ),
@@ -142,11 +171,16 @@ class _OpenMatchesScreenState extends State<OpenMatchesScreen> {
             for (final x in lobbies)
               if (x.creatorId != me) x
           ];
-          final visible = _visible(others);
-          Widget card(Lobby lobby) => Padding(
+          final myCity = dataService.myCityKey;
+          final cityFilter = _filters.cityKey(myCity);
+          final visible = _visible(others, myCity);
+          Widget card(Lobby lobby, {bool showCity = false}) => Padding(
                 padding: const EdgeInsets.only(bottom: Spacing.sm),
-                child:
-                    _LobbyCard(key: ValueKey(lobby.id), lobby: lobby, cp: cp),
+                child: _LobbyCard(
+                    key: ValueKey(lobby.id),
+                    lobby: lobby,
+                    cp: cp,
+                    showCity: showCity),
               );
           return RefreshIndicator(
             onRefresh: dataService.refreshLive,
@@ -183,7 +217,7 @@ class _OpenMatchesScreenState extends State<OpenMatchesScreen> {
                           label: l.filterTitle,
                           active: !_filters.isDefault,
                           cp: cp,
-                          onTap: () => _openFilters(cp),
+                          onTap: () => _openFilters(cp, myCity),
                         ),
                       ),
                       const SizedBox(width: Spacing.sm),
@@ -201,11 +235,20 @@ class _OpenMatchesScreenState extends State<OpenMatchesScreen> {
                   if (visible.isEmpty)
                     _NoFilterMatch(
                       cp: cp,
-                      onClear: () =>
-                          setState(() => _filters = const _Filters()),
+                      city: cityFilter,
+                      // Clearing keeps the default city filter: useless when
+                      // that is all that's set.
+                      onClear: cityFilter == null || _filters.hasNonCityFilter
+                          ? () => setState(() => _filters = const _Filters())
+                          : null,
+                      onAllCities: cityFilter == null
+                          ? null
+                          : () => setState(
+                              () => _filters = _filters.withAllCities()),
                     )
                   else
-                    for (final lobby in visible) card(lobby),
+                    for (final lobby in visible)
+                      card(lobby, showCity: cityFilter == null),
                 ],
               ],
             ),
@@ -279,24 +322,52 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// Others exist but none pass the filters.
+/// Others exist but none pass the filters. [city] is the active city
+/// filter; [onClear] / [onAllCities] are null when they wouldn't help.
 class _NoFilterMatch extends StatelessWidget {
   final CourtPalette cp;
-  final VoidCallback onClear;
-  const _NoFilterMatch({required this.cp, required this.onClear});
+  final String? city;
+  final VoidCallback? onClear;
+  final VoidCallback? onAllCities;
+  const _NoFilterMatch({
+    required this.cp,
+    required this.city,
+    required this.onClear,
+    required this.onAllCities,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final city = this.city;
+    final onClear = this.onClear;
+    final onAllCities = this.onAllCities;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
       child: Column(children: [
-        Text(l.openMatchesNoFilterMatch,
+        Text(
+            city != null && onClear == null
+                ? l.openMatchesNoneInCity(
+                    displayCityKey(city, context.languageCode))
+                : l.openMatchesNoFilterMatch,
             textAlign: TextAlign.center,
             style: RallyType.bodySM.copyWith(color: cp.muted)),
-        TextButton(
-          onPressed: onClear,
-          child: Text(l.clear, style: TextStyle(color: cp.accent)),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: Spacing.sm,
+          children: [
+            if (onAllCities != null)
+              TextButton(
+                onPressed: onAllCities,
+                child: Text(l.openMatchesAllCities,
+                    style: TextStyle(color: cp.accent)),
+              ),
+            if (onClear != null)
+              TextButton(
+                onPressed: onClear,
+                child: Text(l.clear, style: TextStyle(color: cp.accent)),
+              ),
+          ],
         ),
       ]),
     );
@@ -411,10 +482,17 @@ class _ChoiceRow<T> extends StatelessWidget {
 
 class _FilterSheet extends StatefulWidget {
   final CourtPalette cp;
+
+  /// My city key; null hides the city row.
+  final String? myCity;
   final _Filters initial;
   final ValueChanged<_Filters> onApply;
-  const _FilterSheet(
-      {required this.cp, required this.initial, required this.onApply});
+  const _FilterSheet({
+    required this.cp,
+    required this.myCity,
+    required this.initial,
+    required this.onApply,
+  });
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
@@ -430,12 +508,14 @@ class _FilterSheetState extends State<_FilterSheet> {
     _DateFilter? date,
     Object? level = _keep,
     Object? players = _keep,
+    bool? allCities,
   }) =>
       _Filters(
         sport: identical(sport, _keep) ? _f.sport : sport as String?,
         date: date ?? _f.date,
         level: identical(level, _keep) ? _f.level : level as String?,
         players: identical(players, _keep) ? _f.players : players as int?,
+        allCities: allCities ?? _f.allCities,
       );
   static const _keep = Object();
 
@@ -443,6 +523,7 @@ class _FilterSheetState extends State<_FilterSheet> {
   Widget build(BuildContext context) {
     final cp = widget.cp;
     final l = context.l10n;
+    final myCity = widget.myCity;
     return _Sheet(
       cp: cp,
       title: l.filterTitle,
@@ -453,6 +534,21 @@ class _FilterSheetState extends State<_FilterSheet> {
                 .copyWith(color: cp.accent, fontWeight: FontWeight.w600)),
       ),
       children: [
+        if (myCity != null)
+          _ChoiceRow<bool>(
+            cp: cp,
+            label: l.openMatchesCityFilter,
+            options: [
+              (
+                false,
+                l.openMatchesMyCity(
+                    displayCityKey(myCity, context.languageCode))
+              ),
+              (true, l.all),
+            ],
+            selected: _f.allCities,
+            onSelect: (v) => setState(() => _f = _with(allCities: v)),
+          ),
         _ChoiceRow<String?>(
           cp: cp,
           label: l.openMatchesSport,
@@ -599,7 +695,14 @@ class _EmptyTile extends StatelessWidget {
 class _LobbyCard extends StatefulWidget {
   final Lobby lobby;
   final CourtPalette cp;
-  const _LobbyCard({super.key, required this.lobby, required this.cp});
+
+  /// Adds the lobby's city to the court line (when listing every city).
+  final bool showCity;
+  const _LobbyCard(
+      {super.key,
+      required this.lobby,
+      required this.cp,
+      this.showCity = false});
 
   @override
   State<_LobbyCard> createState() => _LobbyCardState();
@@ -682,7 +785,12 @@ class _LobbyCardState extends State<_LobbyCard> {
             _chip(l.lobbyPlayersWanted(lobby.capacity)),
           ]),
           const SizedBox(height: 8),
-          Text(lobby.court,
+          Text(
+              switch (lobby.city) {
+                final city? when widget.showCity =>
+                  '${lobby.court} · ${displayCityKey(city, context.languageCode)}',
+                _ => lobby.court,
+              },
               style: RallyType.bodySM.copyWith(color: cp.muted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis),

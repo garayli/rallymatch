@@ -141,6 +141,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openMatchesPlayersFilter => 'Aranan oyuncu';
 
   @override
+  String get courtFieldLabel => 'Kort adı';
+
+  @override
+  String get courtFieldHint => 'Kortun adını yaz';
+
+  @override
+  String courtDidYouMean(String name) {
+    return 'Şunu mu demek istedin: $name?';
+  }
+
+  @override
+  String get openMatchesCityFilter => 'Şehir';
+
+  @override
+  String openMatchesMyCity(String city) {
+    return 'Şehrim ($city)';
+  }
+
+  @override
+  String get openMatchesAllCities => 'Tüm şehirleri göster';
+
+  @override
+  String openMatchesNoneInCity(String city) {
+    return '$city için açık maç yok.';
+  }
+
+  @override
   String get navMessages => 'Mesajlar';
 
   @override

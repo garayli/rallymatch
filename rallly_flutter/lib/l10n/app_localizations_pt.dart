@@ -143,6 +143,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get openMatchesPlayersFilter => 'Jogadores procurados';
 
   @override
+  String get courtFieldLabel => 'Nome da quadra';
+
+  @override
+  String get courtFieldHint => 'Digite o nome da quadra';
+
+  @override
+  String courtDidYouMean(String name) {
+    return 'Você quis dizer $name?';
+  }
+
+  @override
+  String get openMatchesCityFilter => 'Cidade';
+
+  @override
+  String openMatchesMyCity(String city) {
+    return 'Minha cidade ($city)';
+  }
+
+  @override
+  String get openMatchesAllCities => 'Ver todas as cidades';
+
+  @override
+  String openMatchesNoneInCity(String city) {
+    return 'Nenhuma partida aberta em $city.';
+  }
+
+  @override
   String get navMessages => 'Mensagens';
 
   @override

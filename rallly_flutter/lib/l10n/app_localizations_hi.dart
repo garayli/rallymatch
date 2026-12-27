@@ -143,6 +143,33 @@ class AppLocalizationsHi extends AppLocalizations {
   String get openMatchesPlayersFilter => 'कितने खिलाड़ी';
 
   @override
+  String get courtFieldLabel => 'कोर्ट का नाम';
+
+  @override
+  String get courtFieldHint => 'कोर्ट का नाम लिखें';
+
+  @override
+  String courtDidYouMean(String name) {
+    return 'क्या आपका मतलब $name था?';
+  }
+
+  @override
+  String get openMatchesCityFilter => 'शहर';
+
+  @override
+  String openMatchesMyCity(String city) {
+    return 'मेरा शहर ($city)';
+  }
+
+  @override
+  String get openMatchesAllCities => 'सभी शहर दिखाएँ';
+
+  @override
+  String openMatchesNoneInCity(String city) {
+    return '$city में कोई खुला मैच नहीं।';
+  }
+
+  @override
   String get navMessages => 'संदेश';
 
   @override

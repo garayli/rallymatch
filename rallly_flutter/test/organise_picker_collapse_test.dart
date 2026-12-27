@@ -7,6 +7,7 @@ import 'package:rallly/models/models.dart';
 import 'package:rallly/screens/doubles_organise_screen.dart';
 import 'package:rallly/services/data_service.dart' show PlayerPage;
 import 'package:rallly/theme/app_theme.dart';
+import 'package:rallly/widgets/court_field.dart';
 
 Player _p(String id, String name) => Player(
       id: id,
@@ -31,8 +32,7 @@ class _FakeSearch {
   Future<PlayerPage> call(String q) async {
     queries.add(q);
     final lower = q.toLowerCase();
-    return PlayerPage(
-        players: [
+    return PlayerPage(players: [
       for (final p in players)
         if (p.name.toLowerCase().contains(lower)) p
     ]);
@@ -78,6 +78,10 @@ Future<void> _tapVisible(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+/// The player search field (the court field is a TextField too).
+final _searchField = find.descendant(
+    of: find.byType(PlayerPickerSection), matching: find.byType(TextField));
+
 bool _submitEnabled(WidgetTester tester) =>
     tester.widget<FilledButton>(find.byType(FilledButton)).onPressed != null;
 
@@ -87,7 +91,7 @@ void main() {
         (tester) async {
       final players = _basePlayers();
       await _pumpScreen(tester, players: players);
-      expect(find.byType(TextField), findsOneWidget);
+      expect(_searchField, findsOneWidget);
       for (final p in players) {
         expect(find.text(p.name), findsOneWidget);
       }
@@ -97,7 +101,7 @@ void main() {
       expect(find.text('Mehmet Demir'), findsOneWidget);
       expect(find.text('Ayşe Kaya'), findsNothing);
       expect(find.text('Zeynep Çelik'), findsNothing);
-      expect(find.byType(TextField), findsNothing);
+      expect(_searchField, findsNothing);
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
       expect(find.text('Değiştir'), findsOneWidget);
 
@@ -105,15 +109,14 @@ void main() {
       for (final p in players) {
         expect(find.text(p.name), findsOneWidget);
       }
-      expect(find.byType(TextField), findsOneWidget);
+      expect(_searchField, findsOneWidget);
       expect(find.text('Değiştir'), findsNothing);
     });
 
     testWidgets('Değiştir is at least 48dp tall', (tester) async {
       await _pumpScreen(tester);
       await _tapVisible(tester, find.text('Ayşe Kaya'));
-      final size =
-          tester.getSize(find.widgetWithText(TextButton, 'Değiştir'));
+      final size = tester.getSize(find.widgetWithText(TextButton, 'Değiştir'));
       expect(size.height, greaterThanOrEqualTo(48));
       expect(size.width, greaterThanOrEqualTo(48));
     });
@@ -122,7 +125,7 @@ void main() {
         'doubles: picking the opponent clears the search, so the partner '
         'list is not stuck on the opponent query', (tester) async {
       final search = await _pumpScreen(tester, isSingles: false);
-      await tester.enterText(find.byType(TextField), 'Mehmet');
+      await tester.enterText(_searchField, 'Mehmet');
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       expect(search.queries.last, 'Mehmet');
@@ -131,7 +134,7 @@ void main() {
 
       await _tapVisible(tester, find.text('Mehmet Demir').first);
       expect(search.queries.last, '');
-      expect(find.byType(TextField), findsNothing); // opponent collapsed
+      expect(_searchField, findsNothing); // opponent collapsed
       // Partner list: everyone but the opponent.
       expect(find.text('Ayşe Kaya'), findsOneWidget);
       expect(find.text('Zeynep Çelik'), findsOneWidget);
@@ -158,16 +161,15 @@ void main() {
   });
 
   group('court and court type', () {
-    testWidgets('court is a dropdown, not a horizontal carousel',
+    testWidgets('court is a text field, not a horizontal carousel',
         (tester) async {
       await _pumpScreen(tester);
-      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
-      expect(find.text('Kort seç'), findsOneWidget);
+      expect(find.byType(CourtField), findsOneWidget);
+      expect(find.text('Kortun adını yaz'), findsOneWidget);
       expect(
-          find.byWidgetPredicate((w) =>
-              w is ListView && w.scrollDirection == Axis.horizontal),
+          find.byWidgetPredicate(
+              (w) => w is ListView && w.scrollDirection == Axis.horizontal),
           findsNothing);
-      // Courts are only in the (closed) menu, not laid out on the screen.
       expect(find.text('Caddebostan Tenis Kortları'), findsNothing);
     });
 
@@ -187,10 +189,14 @@ void main() {
       expect(_submitEnabled(tester), isFalse,
           reason: 'opponent, date and time set, court missing');
 
-      await _tapVisible(tester, find.byType(DropdownButtonFormField<String>));
-      await tester.tap(find.text('Caddebostan Tenis Kortları').last);
+      final court = find.descendant(
+          of: find.byType(CourtField), matching: find.byType(TextField));
+      await tester.ensureVisible(court);
+      await tester.enterText(court, '   ');
       await tester.pumpAndSettle();
-      expect(find.text('Caddebostan Tenis Kortları'), findsOneWidget);
+      expect(_submitEnabled(tester), isFalse, reason: 'blank court');
+      await tester.enterText(court, 'Caddebostan Tenis Kortları');
+      await tester.pumpAndSettle();
       expect(_submitEnabled(tester), isTrue);
     });
 

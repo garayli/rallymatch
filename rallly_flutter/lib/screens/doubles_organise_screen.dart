@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../utils/text_direction.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
-import '../config/court_options.dart';
 import '../theme/app_theme.dart';
+import '../widgets/court_field.dart';
 import '../widgets/shared_widgets.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
@@ -33,7 +33,7 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
   Player? _partner;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
-  String? _court;
+  String _court = '';
   // "Fark etmez" until the user says otherwise: no extra required tap, and
   // it is stored as 'any', telling it apart from rows that never asked.
   CourtType _courtType = CourtType.any;
@@ -58,8 +58,6 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
           selected,
         ..._players,
       ];
-
-  static const _courts = courtOptions;
 
   Future<void> _pickDate() async {
     final dt = await showDatePicker(
@@ -95,7 +93,7 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
       _opponent != null &&
       _selectedDate != null &&
       _selectedTime != null &&
-      _court != null;
+      _court.isNotEmpty;
 
   Future<void> _submit() async {
     if (_loading) return;
@@ -118,7 +116,7 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
       await dataService.sendMatchRequest(
         opponentId: opponent.id,
         proposedDate: dt,
-        court: _court!,
+        court: _court,
         format: widget.isSingles ? 'singles' : 'doubles',
         courtType: _courtType,
       );
@@ -260,28 +258,7 @@ class _DoublesOrganiseScreenState extends State<DoublesOrganiseScreen> {
             const SizedBox(height: 24),
             _SectionLabel(l.openLobbyCourt),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              initialValue: _court,
-              isExpanded: true,
-              hint: Text(l.pickCourtHint, overflow: TextOverflow.ellipsis),
-              icon: const Icon(Icons.keyboard_arrow_down,
-                  color: RallyColors.muted),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.place_outlined,
-                    size: 18, color: RallyColors.muted),
-              ),
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: RallyColors.textPrimary),
-              borderRadius: BorderRadius.circular(14),
-              items: [
-                for (final c in _courts)
-                  DropdownMenuItem(
-                    value: c,
-                    child: Text(c, overflow: TextOverflow.ellipsis),
-                  ),
-              ],
+            CourtField(
               onChanged: (c) => setState(() => _court = c),
             ).animate().fadeIn(delay: 160.ms),
 
